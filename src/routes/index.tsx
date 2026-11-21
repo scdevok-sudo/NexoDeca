@@ -7,22 +7,32 @@
  * PERMISOS: el guard solo mejora la UX; la seguridad real está en RLS / Edge Functions.
  */
 
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireRole } from '../auth/RequireRole';
 import { AppShell } from '../components/layout/AppShell';
 import { EmptyState } from '../components/ui/EmptyState';
-import { LoginPage, TrainerUsersPage } from '../modules/login';
-import { PersonnelListPage, PersonnelDetailPage } from '../modules/personnel';
-import { PositionsPage } from '../modules/positions';
-import { TopicsPage } from '../modules/topics';
-import { PlanPage } from '../modules/plan';
-import { TrainingsListPage, TrainingFormPage, TrainingDetailPage } from '../modules/trainings';
-import { CertificateVerifyPage, PublicLookupPage, SignatureSettingsPage } from '../modules/certificates';
-import { CompliancePage } from '../modules/compliance';
-import { ReportsPage } from '../modules/reports';
+
+// Cada página se carga bajo demanda (code splitting por ruta) para que el bundle inicial no pese casi 1 MB.
+const LoginPage = lazy(() => import('../modules/login').then((m) => ({ default: m.LoginPage })));
+const TrainerUsersPage = lazy(() => import('../modules/login').then((m) => ({ default: m.TrainerUsersPage })));
+const PersonnelListPage = lazy(() => import('../modules/personnel').then((m) => ({ default: m.PersonnelListPage })));
+const PersonnelDetailPage = lazy(() => import('../modules/personnel').then((m) => ({ default: m.PersonnelDetailPage })));
+const PositionsPage = lazy(() => import('../modules/positions').then((m) => ({ default: m.PositionsPage })));
+const TopicsPage = lazy(() => import('../modules/topics').then((m) => ({ default: m.TopicsPage })));
+const PlanPage = lazy(() => import('../modules/plan').then((m) => ({ default: m.PlanPage })));
+const TrainingsListPage = lazy(() => import('../modules/trainings').then((m) => ({ default: m.TrainingsListPage })));
+const TrainingFormPage = lazy(() => import('../modules/trainings').then((m) => ({ default: m.TrainingFormPage })));
+const TrainingDetailPage = lazy(() => import('../modules/trainings').then((m) => ({ default: m.TrainingDetailPage })));
+const CertificateVerifyPage = lazy(() => import('../modules/certificates').then((m) => ({ default: m.CertificateVerifyPage })));
+const PublicLookupPage = lazy(() => import('../modules/certificates').then((m) => ({ default: m.PublicLookupPage })));
+const SignatureSettingsPage = lazy(() => import('../modules/certificates').then((m) => ({ default: m.SignatureSettingsPage })));
+const CompliancePage = lazy(() => import('../modules/compliance').then((m) => ({ default: m.CompliancePage })));
+const ReportsPage = lazy(() => import('../modules/reports').then((m) => ({ default: m.ReportsPage })));
 
 export function AppRoutes() {
   return (
+    <Suspense fallback={<p role="status" className="p-6 text-sm text-slate-600">Cargando...</p>}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/consulta" element={<PublicLookupPage />} />
@@ -142,5 +152,6 @@ export function AppRoutes() {
       </Route>
       <Route path="*" element={<EmptyState title="Página no encontrada" />} />
     </Routes>
+    </Suspense>
   );
 }
