@@ -8,7 +8,6 @@
  */
 
 // PERMISOS: gerente, capacitador (el guard está en routes/index.tsx; la verificación real es de RLS / Edge Functions).
-// TODO(M3): Capacitador: solo consulta.
 import { CHECKBOX_CLASS } from '../../../components/ui/styles';
 import { useState } from 'react';
 import { useAuth } from '../../../auth/useAuth';

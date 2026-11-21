@@ -2,16 +2,6 @@
  * components/PositionForm.tsx — Alta/edición de puesto.
  * Módulo: M3 · Puestos y Tipos de Personal (spec §3)
  *
- * Qué tiene que hacer:
- *  - react-hook-form + positionSchema.
- */
-
-// TODO(M3): react-hook-form + positionSchema.
-
-/**
- * components/PositionForm.tsx — Alta/edición de puesto.
- * Módulo: M3 · Puestos y Tipos de Personal (spec §3)
- *
  * PERMISOS: solo lo renderiza el Gerente; igual RLS rechaza la escritura de cualquier otro rol.
  */
 

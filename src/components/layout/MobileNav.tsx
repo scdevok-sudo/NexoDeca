@@ -16,9 +16,9 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { X } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
-import { NAV_ITEMS } from '../../routes/navItems';
+import { buildNav } from '../../routes/navItems';
+import { NavEntries } from './NavEntries';
 import logoBlanco from '../../assets/logo-deca-blanco.png';
 
 interface Props {
@@ -30,7 +30,7 @@ const TRANSITION = { duration: 0.12, ease: 'easeOut' } as const;
 
 export function MobileNav({ open, onClose }: Props) {
   const { user } = useAuth();
-  const items = NAV_ITEMS.filter((i) => user && i.roles.includes(user.rol));
+  const entries = buildNav(user?.rol);
 
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
@@ -65,19 +65,7 @@ export function MobileNav({ open, onClose }: Props) {
                     </Dialog.Close>
                   </div>
                   <Dialog.Title className="sr-only">Menú de navegación</Dialog.Title>
-                  {items.map((i) => (
-                    <NavLink
-                      key={i.to}
-                      to={i.to}
-                      onClick={onClose}
-                      className={({ isActive }) =>
-                        'rounded-md px-3 py-2 transition-colors duration-150 active:bg-brand-800 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300 ' +
-                        (isActive ? 'bg-brand-700 font-medium' : 'text-brand-100 hover:bg-brand-800 hover:text-white')
-                      }
-                    >
-                      {i.label}
-                    </NavLink>
-                  ))}
+                  <NavEntries entries={entries} onNavigate={onClose} />
                 </motion.div>
               </Dialog.Content>
             </Dialog.Portal>
