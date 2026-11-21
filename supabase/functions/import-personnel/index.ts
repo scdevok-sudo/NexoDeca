@@ -4,6 +4,8 @@
  *
  * POST multipart/form-data, campo "file" (.csv, máx. 1 MB, máx. 2000 filas).
  * Formato: primera fila = encabezado con las columnas dni, nombre, apellido, puesto, fecha_ingreso
+ *   y, opcional, tipo_contrato (Obras eléctricas 2026 | Retrofit | Ypf Luz | Proyecto NSE05, sin importar mayúsculas;
+ *   vacío = sin dato; si no matchea ninguno, la fila se rechaza con motivo)
  *   (en cualquier orden, sin importar mayúsculas/acentos). Separador "," o ";" (Excel en español usa ";").
  *   Codificación UTF-8 o Windows-1252. Fecha AAAA-MM-DD o DD/MM/AAAA. Puesto por nombre.
  * Respuesta: { procesados, importados, rechazados: [{ fila, motivo }] } (fila = línea del archivo).
@@ -22,7 +24,14 @@ import { log } from '../_shared/logger.ts';
 import { readFormDataLimited } from '../_shared/body.ts';
 import { decode, detectSeparator, normalizeHeader, normalizeKey, parseCsv } from '../_shared/csv.ts';
 import { userClient } from '../_shared/supabase.ts';
-import { normalizeDate, normalizeDni, normalizeName } from '../_shared/validation.ts';
+import {
+  FECHA_INGRESO_MIN,
+  normalizeDate,
+  normalizeDni,
+  normalizeName,
+  normalizeTipoContrato,
+  todayArgentina,
+} from '../_shared/validation.ts';
 
 const FN = 'import-personnel';
 const MAX_BYTES = 1024 * 1024;
@@ -43,6 +52,7 @@ interface ValidRow {
   apellido: string;
   position_id: string;
   fecha_ingreso: string;
+  tipo_contrato: string | null;
 }
 
 Deno.serve(async (req) => {
@@ -72,9 +82,12 @@ Deno.serve(async (req) => {
       if (i === -1) throw badRequest(`Falta la columna "${col}" en el encabezado`, { esperadas: REQUIRED });
       index[col] = i;
     }
+    // Columna opcional: tipo_contrato (o "contrato").
+    const contratoIdx = Math.max(header.indexOf('tipo_contrato'), header.indexOf('contrato'));
     const dataRows = rows.slice(1);
     if (dataRows.length > MAX_ROWS) throw badRequest(`Máximo ${MAX_ROWS} filas por archivo`);
 
+    const today = todayArgentina();
     const db = userClient(caller.jwt);
 
     // Puestos: nombre normalizado → { id, activo }.
@@ -95,12 +108,17 @@ Deno.serve(async (req) => {
       const fecha = normalizeDate(get('fecha_ingreso'));
       const puestoNombre = get('puesto');
       const position = positionByName.get(normalizeKey(puestoNombre));
+      const contratoRaw = contratoIdx >= 0 ? (cells[contratoIdx] ?? '').trim() : '';
+      const tipoContrato = contratoRaw === '' ? null : normalizeTipoContrato(contratoRaw);
 
       const reasons: string[] = [];
       if (!dni) reasons.push('DNI inválido (7 u 8 dígitos)');
       if (!nombre) reasons.push('nombre inválido');
       if (!apellido) reasons.push('apellido inválido');
       if (!fecha) reasons.push('fecha de ingreso inválida');
+      else if (fecha > today) reasons.push('la fecha de ingreso no puede ser futura');
+      else if (fecha < FECHA_INGRESO_MIN) reasons.push('la fecha de ingreso no puede ser anterior a 1950');
+      if (contratoRaw !== '' && !tipoContrato) reasons.push('tipo de contrato inválido (Obras eléctricas 2026, Retrofit, Ypf Luz o Proyecto NSE05)');
       if (!puestoNombre) reasons.push('falta el puesto');
       else if (!position) reasons.push('el puesto no existe');
       else if (!position.activo) reasons.push('el puesto está inactivo');
@@ -118,6 +136,7 @@ Deno.serve(async (req) => {
         apellido: apellido!,
         position_id: position!.id,
         fecha_ingreso: fecha!,
+        tipo_contrato: tipoContrato,
       });
     }
 

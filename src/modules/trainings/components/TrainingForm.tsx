@@ -14,7 +14,8 @@ import { parseForm, faltaAlgo } from '../../../lib/forms';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
-import { todayISO, trainingSchema } from '../schemas';
+import { FECHA_DICTADO_MIN, todayISO } from '../../../lib/dates';
+import { trainingSchema } from '../schemas';
 import { useCreateTraining, useTopicOptions, useUpdateTraining } from '../hooks';
 import type { TrainingDetail } from '../types';
 import { AttendeePicker, type SelectedAttendee } from './AttendeePicker';
@@ -102,12 +103,13 @@ export function TrainingForm({ training, onSaved, onCancel }: Props) {
             {...register('topicId')}
           />
         </div>
-        <Input label="Fecha de dictado" type="date" max={todayISO()} error={errors.fecha?.message} {...register('fecha')} />
+        <Input label="Fecha de dictado" type="date" min={FECHA_DICTADO_MIN} max={todayISO()} error={errors.fecha?.message} {...register('fecha')} />
         <Input
           label="Duración real (horas)"
           type="number"
           inputMode="decimal"
           min={0}
+          max={24}
           step="0.5"
           error={errors.duracionHoras?.message}
           {...register('duracionHoras')}

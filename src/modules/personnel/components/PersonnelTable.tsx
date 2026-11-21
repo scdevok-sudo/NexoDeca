@@ -36,6 +36,7 @@ export function PersonnelTable({ rows, canEdit, onDeactivate }: Props) {
     },
     { header: 'DNI', render: (p) => p.dni, mono: true },
     { header: 'Puesto', render: (p) => p.puestoNombre ?? 'Sin asignar' },
+    { header: 'Contrato', render: (p) => p.tipoContrato ?? '—' },
     { header: 'Ingreso', render: (p) => formatDate(p.fechaIngreso) },
     {
       header: 'Estado',

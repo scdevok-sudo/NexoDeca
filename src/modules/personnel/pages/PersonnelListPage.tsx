@@ -20,7 +20,7 @@ import { PersonnelFilters } from '../components/PersonnelFilters';
 import { PersonnelImportModal } from '../components/PersonnelImportModal';
 import { PersonnelTable } from '../components/PersonnelTable';
 import { useDeactivatePerson, useListPersonnel } from '../hooks';
-import type { Person, PersonnelFilters as Filters } from '../types';
+import { TIPOS_CONTRATO, type Person, type PersonnelFilters as Filters } from '../types';
 
 const ESTADOS = ['activos', 'inactivos', 'todos'] as const;
 const ORDENES = ['apellido_nombre', 'fecha_ingreso'] as const;
@@ -33,6 +33,7 @@ function readFilters(params: URLSearchParams): Filters {
     dni: params.get('dni') || undefined,
     q: params.get('q') || undefined,
     puestoId: params.get('puesto') || undefined,
+    tipoContrato: TIPOS_CONTRATO.find((t) => t === params.get('contrato')),
     estado: ESTADOS.find((e) => e === estado),
     orden: ORDENES.find((o) => o === orden),
     page: Number.isInteger(page) && page >= 1 ? page : 1,
@@ -44,6 +45,7 @@ function writeFilters(f: Filters): URLSearchParams {
   if (f.dni) p.set('dni', f.dni);
   if (f.q) p.set('q', f.q);
   if (f.puestoId) p.set('puesto', f.puestoId);
+  if (f.tipoContrato) p.set('contrato', f.tipoContrato);
   if (f.estado && f.estado !== 'activos') p.set('estado', f.estado);
   if (f.orden && f.orden !== 'apellido_nombre') p.set('orden', f.orden);
   if (f.page > 1) p.set('page', String(f.page));

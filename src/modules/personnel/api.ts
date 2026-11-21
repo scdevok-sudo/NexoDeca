@@ -17,7 +17,7 @@ import { IMPORT_MAX_BYTES, personSchema, personnelFiltersSchema } from './schema
 
 // TODO(M3): cuando exista la tabla positions (y la FK personnel_position_id_fkey), volver a embeber el nombre del puesto:
 //   agregar `, positions(nombre)` a COLUMNS, `positions: { nombre: string } | null` a PersonRow y `puestoNombre: r.positions?.nombre` en toPerson.
-const COLUMNS = 'id, dni, nombre, apellido, position_id, fecha_ingreso, activo, created_at, updated_at';
+const COLUMNS = 'id, dni, nombre, apellido, position_id, fecha_ingreso, tipo_contrato, activo, created_at, updated_at';
 
 interface PersonRow {
   id: string;
@@ -26,6 +26,7 @@ interface PersonRow {
   apellido: string;
   position_id: string;
   fecha_ingreso: string;
+  tipo_contrato: Person['tipoContrato'];
   activo: boolean;
   created_at: string;
   updated_at: string;
@@ -47,6 +48,7 @@ function toPerson(r: PersonRow): Person {
     apellido: r.apellido,
     puestoId: r.position_id,
     fechaIngreso: r.fecha_ingreso,
+    tipoContrato: r.tipo_contrato,
     activo: r.activo,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -71,6 +73,8 @@ function parsePersonInput(input: PersonInput) {
     apellido: d.apellido,
     position_id: d.puestoId,
     fecha_ingreso: d.fechaIngreso,
+    // null = sin dato (al editar permite borrar el contrato).
+    tipo_contrato: d.tipoContrato ?? null,
     activo: d.activo,
   };
 }
@@ -95,6 +99,7 @@ export async function listPersonnel(filters: PersonnelFilters): Promise<Paginate
   for (const w of words) query = query.or(`nombre.ilike.*${w}*,apellido.ilike.*${w}*`);
 
   if (f.puestoId) query = query.eq('position_id', f.puestoId);
+  if (f.tipoContrato) query = query.eq('tipo_contrato', f.tipoContrato);
 
   const estado = f.estado ?? 'activos';
   if (estado === 'activos') query = query.eq('activo', true);

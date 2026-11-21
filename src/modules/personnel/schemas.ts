@@ -8,6 +8,8 @@
  */
 
 import { z } from 'zod';
+import { FECHA_INGRESO_MIN, todayISO } from '../../lib/dates';
+import { TIPOS_CONTRATO } from './types';
 
 /** Tope del CSV de importación (el servidor corta en el mismo valor). */
 export const IMPORT_MAX_BYTES = 1024 * 1024;
@@ -41,6 +43,11 @@ const fechaISO = z
     return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
   }, 'La fecha no existe');
 
+/** Fecha de ingreso: no puede ser futura ni anterior a 1950 (espejo del trigger personnel_validate_fecha y de import-personnel). */
+const fechaIngreso = fechaISO
+  .refine((s) => s <= todayISO(), 'La fecha de ingreso no puede ser futura')
+  .refine((s) => s >= FECHA_INGRESO_MIN, 'La fecha de ingreso no puede ser anterior a 1950');
+
 const puestoId = z.string().min(1, 'Seleccioná un puesto').pipe(z.uuid('Puesto inválido'));
 
 export const personSchema = z.object({
@@ -49,7 +56,12 @@ export const personSchema = z.object({
   apellido: nombrePersona('apellido'),
   // REGLA DE NEGOCIO: el puesto debe existir y estar activo (se verifica en el servidor, no solo acá).
   puestoId,
-  fechaIngreso: fechaISO,
+  fechaIngreso,
+  // Opcional: lista cerrada de 4 valores (null = sin dato).
+  tipoContrato: z.preprocess(
+    (v) => (v === '' ? null : v), // el select manda '' cuando no se eligió nada
+    z.enum(TIPOS_CONTRATO, 'Tipo de contrato inválido').nullable().optional(),
+  ),
   // Solo en edición (reactivar/desactivar). Si no viene, la base usa su default (true).
   activo: z.boolean().optional(),
 });
@@ -72,9 +84,13 @@ export const personnelFiltersSchema = z.object({
     .optional(),
   q: z.string().max(100, 'Máximo 100 caracteres').optional(),
   puestoId: z.uuid('Puesto inválido').optional(),
+  tipoContrato: z.enum(TIPOS_CONTRATO, 'Tipo de contrato inválido').optional(),
   estado: z.enum(['activos', 'inactivos', 'todos']).optional(),
   orden: z.enum(['apellido_nombre', 'fecha_ingreso']).optional(),
   page: z.number().int().min(1),
 });
+
+/** Para validar el DNI solo (al salir del campo). */
+export const dniFieldSchema = dni;
 
 export type PersonFormValues = z.infer<typeof personSchema>;

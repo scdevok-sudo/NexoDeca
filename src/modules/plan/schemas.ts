@@ -9,8 +9,10 @@
 import { z } from 'zod';
 
 /** Mismo rango que el CHECK de training_plans.anio (0013). */
-export const PLAN_YEAR_MIN = 2020;
-export const PLAN_YEAR_MAX = 2100;
+// REGLA DE NEGOCIO: año actual ± 2 (trigger training_plans_validate_anio en la base, al crear).
+const CURRENT_YEAR = new Date().getFullYear();
+export const PLAN_YEAR_MIN = CURRENT_YEAR - 2;
+export const PLAN_YEAR_MAX = CURRENT_YEAR + 2;
 
 export const planYearSchema = z
   .number('Año inválido')

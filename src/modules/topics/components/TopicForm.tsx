@@ -99,6 +99,7 @@ export function TopicForm({ topic, onSaved, onCancel }: Props) {
         type="number"
         inputMode="decimal"
         min={0}
+        max={24}
         step="0.5"
         error={errors.duracionHoras?.message}
         {...register('duracionHoras')}
@@ -109,6 +110,7 @@ export function TopicForm({ topic, onSaved, onCancel }: Props) {
           type="number"
           inputMode="numeric"
           min={1}
+          max={120}
           step={1}
           placeholder="Vacío = no vence"
           error={errors.periodicidadMeses?.message}

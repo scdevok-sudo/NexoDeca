@@ -8,16 +8,11 @@
  */
 
 import { z } from 'zod';
+import { FECHA_DICTADO_MIN, todayISO } from '../../lib/dates';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Fecha de hoy en la hora local, en formato AAAA-MM-DD (comparable como texto). */
-export function todayISO(): string {
-  const d = new Date();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
-}
 
 const toNumberOrNull = (v: unknown) => (v === '' || v === null || v === undefined ? null : Number(v));
 
@@ -28,11 +23,12 @@ export const trainingSchema = z.object({
   fecha: z
     .string()
     .regex(ISO_DATE, 'Ingresá la fecha de dictado')
-    .refine((f) => f <= todayISO(), 'La fecha de dictado no puede ser futura'),
-  // numeric(5,2) en la base: hasta 999,99 h.
+    .refine((f) => f <= todayISO(), 'La fecha de dictado no puede ser futura')
+    .refine((f) => f >= FECHA_DICTADO_MIN, 'La fecha de dictado no puede ser anterior a 2020'),
+  // Tope de 24 h (CHECK trainings_duracion_tope + trigger trainings_validate).
   duracionHoras: z.preprocess(
     toNumberOrNull,
-    z.number('Ingresá la duración real en horas').positive('Tiene que ser mayor a 0').max(999.99, 'Máximo 999,99 horas'),
+    z.number('Ingresá la duración real en horas').positive('Tiene que ser mayor a 0').max(24, 'Máximo 24 horas'),
   ),
   // Spec: "temario desarrollado (texto libre breve)".
   temario: z.string().trim().max(2000, 'Máximo 2000 caracteres'),

@@ -13,19 +13,30 @@ const toNumberOrNull = (v: unknown) => (v === '' || v === null || v === undefine
 
 export const topicSchema = z.object({
   // REGLA DE NEGOCIO: nombre único (lo garantiza el índice training_topics_nombre_lower_key → 409).
-  nombre: z.string().trim().min(1, 'Ingresá el nombre del tema').max(150, 'Máximo 150 caracteres'),
+  nombre: z
+    .string()
+    .trim()
+    .min(1, 'Ingresá el nombre del tema')
+    .max(150, 'Máximo 150 caracteres')
+    // El nombre sale al Excel del reporte: evita inyección de fórmulas (CHECK training_topics_nombre_formato).
+    .refine((s) => !/^[=+\-@]/.test(s), 'No puede empezar con =, +, - ni @'),
   tipo: z.enum(['obligatorio', 'electivo'], 'Elegí el tipo'),
   // REGLA DE NEGOCIO: spec §4 "puestos a los que aplica (uno o varios)" → al menos uno.
   puestoIds: z.array(z.uuid()).min(1, 'Elegí al menos un puesto'),
   // Vacío (null) = el tema no vence (ej. inducción única).
   periodicidadMeses: z.preprocess(
     toNumberOrNull,
-    z.number('Tiene que ser un número').int('Tiene que ser un número entero').positive('Tiene que ser mayor a 0').nullable(),
+    z
+      .number('Tiene que ser un número')
+      .int('Tiene que ser un número entero')
+      .positive('Tiene que ser mayor a 0')
+      .max(120, 'Máximo 120 meses (10 años)')
+      .nullable(),
   ),
-  // numeric(5,2) en la base: hasta 999,99 h (la base redondea a 2 decimales).
+  // Tope de 24 h (CHECK training_topics_duracion_tope).
   duracionHoras: z.preprocess(
     toNumberOrNull,
-    z.number('Ingresá la duración en horas').positive('Tiene que ser mayor a 0').max(999.99, 'Máximo 999,99 horas'),
+    z.number('Ingresá la duración en horas').positive('Tiene que ser mayor a 0').max(24, 'Máximo 24 horas'),
   ),
   activo: z.boolean(),
 });

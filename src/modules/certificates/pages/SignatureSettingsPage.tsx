@@ -65,10 +65,10 @@ export function SignatureSettingsPage() {
         certificado sale con la línea en blanco para firmar a mano. Los certificados ya emitidos no cambian.
       </p>
       <form onSubmit={onSubmit} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4" noValidate>
-        <Input label="Nombre y apellido" error={errors.nombre?.message} {...register('nombre')} />
+        <Input label="Nombre y apellido" maxLength={120} error={errors.nombre?.message} {...register('nombre')} />
         <div className="grid gap-4 md:grid-cols-2">
-          <Input label="Cargo" error={errors.cargo?.message} {...register('cargo')} />
-          <Input label="Matrícula" error={errors.matricula?.message} {...register('matricula')} />
+          <Input label="Cargo" maxLength={120} error={errors.cargo?.message} {...register('cargo')} />
+          <Input label="Matrícula" maxLength={60} error={errors.matricula?.message} {...register('matricula')} />
         </div>
         <FileInput
           label="Imagen de la firma (PNG, máx. 512 KB)"

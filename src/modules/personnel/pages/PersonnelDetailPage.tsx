@@ -78,6 +78,10 @@ export function PersonnelDetailPage() {
                 <dd>{p.puestoNombre ?? 'Sin asignar'}</dd>
               </div>
               <div>
+                <dt className="text-slate-500">Contrato</dt>
+                <dd>{p.tipoContrato ?? '—'}</dd>
+              </div>
+              <div>
                 <dt className="text-slate-500">Fecha de ingreso</dt>
                 <dd>{formatDate(p.fechaIngreso)}</dd>
               </div>

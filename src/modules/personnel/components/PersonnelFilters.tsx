@@ -11,9 +11,9 @@ import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
 import { useListPositions } from '../../positions';
-import type { PersonnelFilters as Filters } from '../types';
+import { TIPOS_CONTRATO, type PersonnelFilters as Filters } from '../types';
 
-type FilterValues = Required<Pick<Filters, 'estado' | 'orden'>> & { dni: string; q: string; puestoId: string };
+type FilterValues = Required<Pick<Filters, 'estado' | 'orden'>> & { dni: string; q: string; puestoId: string; tipoContrato: string };
 
 interface Props {
   value: Filters;
@@ -27,6 +27,7 @@ export function PersonnelFilters({ value, onChange }: Props) {
       dni: value.dni ?? '',
       q: value.q ?? '',
       puestoId: value.puestoId ?? '',
+      tipoContrato: value.tipoContrato ?? '',
       estado: value.estado ?? 'activos',
       orden: value.orden ?? 'apellido_nombre',
     },
@@ -37,6 +38,7 @@ export function PersonnelFilters({ value, onChange }: Props) {
       dni: v.dni.trim() || undefined,
       q: v.q.trim() || undefined,
       puestoId: v.puestoId || undefined,
+      tipoContrato: TIPOS_CONTRATO.find((t) => t === v.tipoContrato),
       estado: v.estado,
       orden: v.orden,
       page: 1,
@@ -49,7 +51,7 @@ export function PersonnelFilters({ value, onChange }: Props) {
   };
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-3 md:grid-cols-3 lg:grid-cols-6" role="search">
+    <form onSubmit={onSubmit} className="grid gap-3 md:grid-cols-3 lg:grid-cols-4" role="search">
       <Input label="DNI" inputMode="numeric" maxLength={10} {...register('dni')} />
       <Input label="Nombre o apellido" maxLength={100} {...register('q')} />
       <Select
@@ -60,6 +62,11 @@ export function PersonnelFilters({ value, onChange }: Props) {
           (positions.data ?? []).map((p) => ({ value: p.id, label: p.activo ? p.nombre : p.nombre + ' (inactivo)' })),
         )}
         {...register('puestoId')}
+      />
+      <Select
+        label="Contrato"
+        options={[{ value: '', label: 'Todos' }].concat(TIPOS_CONTRATO.map((t) => ({ value: t, label: t })))}
+        {...register('tipoContrato')}
       />
       <Select
         label="Estado"
@@ -78,7 +85,7 @@ export function PersonnelFilters({ value, onChange }: Props) {
         ]}
         {...register('orden')}
       />
-      <div className="flex items-end gap-2">
+      <div className="flex items-end gap-2 lg:col-span-2">
         <Button type="submit" className="flex-1">
           Buscar
         </Button>

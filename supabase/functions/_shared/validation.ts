@@ -36,3 +36,24 @@ export function normalizeDate(raw: string): string | null {
   const d = new Date(iso + 'T00:00:00Z');
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso ? iso : null;
 }
+
+/** Hoy en Argentina como AAAA-MM-DD (la base valida las fechas con esta zona horaria). */
+export function todayArgentina(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
+}
+
+/** Fecha de ingreso mínima (espejo del CHECK personnel_fecha_ingreso_piso, migración 0027). */
+export const FECHA_INGRESO_MIN = '1950-01-01';
+
+/** Lista cerrada de tipos de contrato (espejo del CHECK personnel_tipo_contrato_valido, migración 0028). */
+export const TIPOS_CONTRATO = ['Obras eléctricas 2026', 'Retrofit', 'Ypf Luz', 'Proyecto NSE05'] as const;
+
+function keyOf(s: string): string {
+  return s.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ');
+}
+
+/** Match case-insensitive (y sin acentos) contra los 4 valores. Devuelve el valor canónico o null si no matchea. */
+export function normalizeTipoContrato(raw: string): (typeof TIPOS_CONTRATO)[number] | null {
+  const k = keyOf(raw);
+  return TIPOS_CONTRATO.find((t) => keyOf(t) === k) ?? null;
+}

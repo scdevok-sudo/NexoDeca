@@ -47,7 +47,7 @@ export function PersonnelImportModal({ open, onClose }: Props) {
     <Modal open={open} title="Importar personal (CSV)" onClose={close}>
       <div className="space-y-4 text-sm">
         <p className="text-slate-600">
-          Columnas: <code>dni, nombre, apellido, puesto, fecha_ingreso</code>. Separador coma o punto y coma. Fecha
+          Columnas: <code>dni, nombre, apellido, puesto, fecha_ingreso</code> y, opcional, <code>tipo_contrato</code> (Obras eléctricas 2026, Retrofit, Ypf Luz o Proyecto NSE05). Separador coma o punto y coma. Fecha
           AAAA-MM-DD o DD/MM/AAAA. Máximo 1 MB.
         </p>
         <FileInput

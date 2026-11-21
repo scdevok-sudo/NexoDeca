@@ -10,14 +10,15 @@ import { CHECKBOX_CLASS } from '../../../components/ui/styles';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { errorMessage } from '../../../lib/apiError';
+import { FECHA_INGRESO_MIN, todayISO } from '../../../lib/dates';
 import { parseForm, faltaAlgo } from '../../../lib/forms';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
 import { useListPositions } from '../../positions';
-import { personSchema, type PersonFormValues } from '../schemas';
+import { dniFieldSchema, personSchema, type PersonFormValues } from '../schemas';
 import { useCreatePerson, useUpdatePerson } from '../hooks';
-import type { Person } from '../types';
+import { TIPOS_CONTRATO, type Person } from '../types';
 
 interface Props {
   /** Si viene, es edición. */
@@ -25,6 +26,8 @@ interface Props {
   onSaved: (person: Person) => void;
   onCancel: () => void;
 }
+
+type FormValues = Omit<PersonFormValues, 'tipoContrato'> & { tipoContrato: string };
 
 export function PersonForm({ person, onSaved, onCancel }: Props) {
   const isEdit = Boolean(person);
@@ -38,14 +41,16 @@ export function PersonForm({ person, onSaved, onCancel }: Props) {
     handleSubmit,
     control,
     setError,
+    clearErrors,
     formState: { errors, isSubmitting },
-  } = useForm<PersonFormValues>({
+  } = useForm<FormValues>({
     defaultValues: {
       dni: person?.dni ?? '',
       nombre: person?.nombre ?? '',
       apellido: person?.apellido ?? '',
       puestoId: person?.puestoId ?? '',
       fechaIngreso: person?.fechaIngreso ?? '',
+      tipoContrato: person?.tipoContrato ?? '',
       activo: person?.activo ?? true,
     },
   });
@@ -60,6 +65,14 @@ export function PersonForm({ person, onSaved, onCancel }: Props) {
   if (person && !options.some((o) => o.value === person.puestoId)) {
     options.push({ value: person.puestoId, label: (person.puestoNombre ?? 'Puesto actual') + ' (inactivo)' });
   }
+
+  // Validación al salir del campo DNI (el submit sigue validando todo con zod).
+  const checkDni = (value: string) => {
+    const r = dniFieldSchema.safeParse(value);
+    if (value.trim() === '') clearErrors('dni');
+    else if (!r.success) setError('dni', { message: r.error.issues[0]?.message });
+    else clearErrors('dni');
+  };
 
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
@@ -77,16 +90,36 @@ export function PersonForm({ person, onSaved, onCancel }: Props) {
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4 md:grid-cols-2" noValidate>
-      <Input label="DNI" inputMode="numeric" autoComplete="off" error={errors.dni?.message} {...register('dni')} />
-      <Input label="Fecha de ingreso" type="date" error={errors.fechaIngreso?.message} {...register('fechaIngreso')} />
-      <Input label="Nombre" autoComplete="off" error={errors.nombre?.message} {...register('nombre')} />
-      <Input label="Apellido" autoComplete="off" error={errors.apellido?.message} {...register('apellido')} />
+      <Input
+        label="DNI"
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={10}
+        error={errors.dni?.message}
+        {...register('dni', { onBlur: (e) => checkDni(e.target.value) })}
+      />
+      <Input
+        label="Fecha de ingreso"
+        type="date"
+        min={FECHA_INGRESO_MIN}
+        max={todayISO()}
+        error={errors.fechaIngreso?.message}
+        {...register('fechaIngreso')}
+      />
+      <Input label="Nombre" autoComplete="off" maxLength={80} error={errors.nombre?.message} {...register('nombre')} />
+      <Input label="Apellido" autoComplete="off" maxLength={80} error={errors.apellido?.message} {...register('apellido')} />
       <Select
         label="Puesto"
         options={options}
         disabled={positions.isLoading}
         error={errors.puestoId?.message ?? (positions.isError ? 'No se pudieron cargar los puestos' : undefined)}
         {...register('puestoId')}
+      />
+      <Select
+        label="Tipo de contrato (opcional)"
+        options={[{ value: '', label: 'Sin especificar' }].concat(TIPOS_CONTRATO.map((t) => ({ value: t, label: t })))}
+        error={errors.tipoContrato?.message}
+        {...register('tipoContrato')}
       />
       {isEdit && (
         <label className="flex items-center gap-2 self-end text-sm">
