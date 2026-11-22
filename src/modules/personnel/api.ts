@@ -15,9 +15,8 @@ import type { Paginated, UUID } from '../../types/common';
 import type { Person, PersonnelFilters, PersonInput, ImportReport } from './types';
 import { IMPORT_MAX_BYTES, personSchema, personnelFiltersSchema } from './schemas';
 
-// TODO(M3): cuando exista la tabla positions (y la FK personnel_position_id_fkey), volver a embeber el nombre del puesto:
-//   agregar `, positions(nombre)` a COLUMNS, `positions: { nombre: string } | null` a PersonRow y `puestoNombre: r.positions?.nombre` en toPerson.
-const COLUMNS = 'id, dni, nombre, apellido, position_id, fecha_ingreso, tipo_contrato, activo, created_at, updated_at';
+// El nombre del puesto se embebe con la FK personnel_position_id_fkey (positions existe desde la migración 0011).
+const COLUMNS = 'id, dni, nombre, apellido, position_id, fecha_ingreso, tipo_contrato, activo, created_at, updated_at, positions(nombre)';
 
 interface PersonRow {
   id: string;
@@ -25,6 +24,8 @@ interface PersonRow {
   nombre: string;
   apellido: string;
   position_id: string;
+  /** Puesto embebido (many-to-one: un objeto, o null si no se pudo leer). */
+  positions: { nombre: string } | null;
   fecha_ingreso: string;
   tipo_contrato: Person['tipoContrato'];
   activo: boolean;
@@ -47,6 +48,7 @@ function toPerson(r: PersonRow): Person {
     nombre: r.nombre,
     apellido: r.apellido,
     puestoId: r.position_id,
+    puestoNombre: r.positions?.nombre,
     fechaIngreso: r.fecha_ingreso,
     tipoContrato: r.tipo_contrato,
     activo: r.activo,
