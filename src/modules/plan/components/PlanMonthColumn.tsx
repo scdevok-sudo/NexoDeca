@@ -41,7 +41,7 @@ interface Props {
 
 export function PlanMonthColumn({ entry, onSelectTopic, edit }: Props) {
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-3">
+    <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white shadow-card p-3">
       <h2 className="text-sm font-semibold text-slate-900">{MES_NOMBRES[entry.mes - 1]}</h2>
 
       {entry.topics.length === 0 ? (

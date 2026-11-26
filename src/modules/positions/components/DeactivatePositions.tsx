@@ -12,6 +12,7 @@ import { Button } from '../../../components/ui/Button';
 import { Modal } from '../../../components/ui/Modal';
 import { useCountActivePersonnel, useDeletePosition } from '../hooks';
 import type { Position } from '../types';
+import { Aviso } from '../../../components/ui/Aviso';
 
 interface Props {
   position: Position | null;
@@ -49,14 +50,14 @@ export function DeactivatePosition({ position, onClose }: Props) {
         {count.isLoading ? (
           <p className="text-slate-500">Revisando personal asignado…</p>
         ) : count.data ? (
-          <p className="text-amber-700">
+          <Aviso tono="ambar">
             Hay {count.data} {count.data === 1 ? 'persona activa' : 'personas activas'} con este puesto: lo conservan.
-          </p>
+          </Aviso>
         ) : null}
         {error && (
-          <p role="alert" className="text-red-600">
+          <Aviso tono="rojo" role="alert">
             {error}
-          </p>
+          </Aviso>
         )}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={close}>

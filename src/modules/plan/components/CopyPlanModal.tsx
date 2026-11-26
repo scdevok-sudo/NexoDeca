@@ -13,6 +13,7 @@ import { Input } from '../../../components/ui/Input';
 import { Modal } from '../../../components/ui/Modal';
 import { useCopyPlan } from '../hooks';
 import type { CopyPlanResult } from '../types';
+import { Aviso } from '../../../components/ui/Aviso';
 
 interface Props {
   open: boolean;
@@ -72,9 +73,9 @@ export function CopyPlanModal({ open, year, hasTopics, onClose }: Props) {
             están inactivos no se copian.
           </p>
           {hasTopics && (
-            <p role="alert" className="rounded-md border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">
+            <Aviso tono="ambar" role="alert">
               {year} ya tiene temas planificados: se van a <strong>reemplazar</strong> por los del año que elijas.
-            </p>
+            </Aviso>
           )}
           <Input
             label="Copiar desde el año"
@@ -84,9 +85,9 @@ export function CopyPlanModal({ open, year, hasTopics, onClose }: Props) {
             onChange={(e) => setSource(e.target.value)}
           />
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            <Aviso tono="rojo" role="alert">
               {error}
-            </p>
+            </Aviso>
           )}
           <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-end">
             <Button type="button" variant="secondary" onClick={close}>

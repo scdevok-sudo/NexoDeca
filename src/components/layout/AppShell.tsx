@@ -1,31 +1,29 @@
 /**
- * components/layout/AppShell.tsx — Estructura de las pantallas internas (sidebar + topbar + contenido).
+ * components/layout/AppShell.tsx — Estructura de las pantallas internas (header con nav horizontal + contenido).
  * Módulo: Setup (layout compartido).
  *
- * Responsive: en <768px el menú vive en un drawer con hamburguesa (MobileNav); desde 768px pasa a
- * barra lateral fija (Sidebar). TODO(SETUP) de menú colapsable en mobile: cerrado.
- * PERMISOS: la vista pública /consulta (M7) NO usa este layout.
+ * Responsive: en <768px el menú es la barra inferior fija (BottomNav); desde 768px es la
+ * fila de pestañas del Topbar. El footer lleva margen abajo en mobile para que la barra fija no lo tape. PERMISOS: la vista pública /consulta (M7) NO usa este layout.
  */
 
-import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
-import { MobileNav } from './MobileNav';
+import { BottomNav } from './BottomNav';
+import { PieMarca } from '../ui/PieMarca';
 
 export function AppShell() {
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      <Sidebar />
-      <MobileNav open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar onMenuClick={() => setMobileNavOpen(true)} />
-        <main className="flex-1 bg-slate-50 p-4 lg:p-6">
-          <Outlet />
-        </main>
-      </div>
+    <div className="flex min-h-screen flex-col">
+      <Topbar />
+      <main className="mx-auto w-full max-w-[90rem] flex-1 p-4 lg:p-6">
+        <Outlet />
+      </main>
+      <footer className="no-print border-t border-slate-200 bg-white mb-[calc(4.25rem+env(safe-area-inset-bottom))] md:mb-0">
+        <div className="mx-auto max-w-[90rem] px-4 py-4 lg:px-6">
+          <PieMarca compacto />
+        </div>
+      </footer>
+      <BottomNav />
     </div>
   );
 }

@@ -47,6 +47,7 @@ export function PersonnelTable({ rows, canEdit, onDeactivate }: Props) {
   if (canEdit) {
     columns.push({
       header: 'Acciones',
+      actions: true,
       render: (p) =>
         p.activo ? (
           <Button variant="secondary" className="relative z-10 px-2 py-1 text-xs" onClick={() => onDeactivate(p)}>

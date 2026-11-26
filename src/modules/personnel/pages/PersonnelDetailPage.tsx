@@ -50,7 +50,7 @@ export function PersonnelDetailPage() {
         Volver a Personal
       </Link>
 
-      <div className="rounded-lg border border-slate-200 bg-white p-4">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
         {editing ? (
           <PersonForm person={p} onCancel={() => setEditing(false)} onSaved={() => setEditing(false)} />
         ) : (
@@ -90,7 +90,7 @@ export function PersonnelDetailPage() {
         )}
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white p-4">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
         <h2 className="mb-3 font-medium text-slate-900">Certificados</h2>
         <PersonCertificatesPanel personId={p.id} />
       </div>

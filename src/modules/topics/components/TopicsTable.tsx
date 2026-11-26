@@ -53,6 +53,7 @@ export function TopicsTable({ rows, positionNames, canEdit, onEdit, onDeactivate
   if (canEdit) {
     columns.push({
       header: 'Acciones',
+      actions: true,
       render: (t) => (
         <div className="flex gap-2">
           <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => onEdit(t)}>

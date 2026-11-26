@@ -16,6 +16,7 @@ import { useListPositions } from '../../positions';
 import { useSearchPersonnel } from '../hooks';
 import type { PersonOption, TopicOption } from '../types';
 import { ApplicabilityBadge, previewApplicability } from './ApplicabilityBadge';
+import { Aviso } from '../../../components/ui/Aviso';
 
 /** Asistente elegido en el form: los datos de la persona para mostrar + el resultado. */
 export interface SelectedAttendee extends PersonOption {
@@ -80,7 +81,7 @@ export function AttendeePicker({ topic, value, onChange, error }: Props) {
           />
         </div>
         {results.isError ? (
-          <p className="text-sm text-red-600">No se pudo buscar el personal</p>
+          <Aviso tono="rojo">No se pudo buscar el personal</Aviso>
         ) : (
           <ul className="max-h-56 divide-y divide-slate-100 overflow-y-auto">
             {(results.data ?? []).map((p) => (
@@ -116,10 +117,10 @@ export function AttendeePicker({ topic, value, onChange, error }: Props) {
       <div className="space-y-2">
         <p className="text-sm font-medium text-slate-700">Asistentes ({value.length})</p>
         {noCorresponden > 0 && (
-          <p role="status" className="rounded-md border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">
+          <Aviso tono="ambar" role="status">
             A {noCorresponden === 1 ? '1 persona' : `${noCorresponden} personas`} este tema no le correspondía según su
             puesto. Se puede guardar igual: es solo un aviso.
-          </p>
+          </Aviso>
         )}
         {value.length === 0 ? (
           <p className="text-sm text-slate-500">Todavía no agregaste asistentes.</p>

@@ -21,10 +21,10 @@ interface Props extends ComponentProps<'select'> {
 export function Select({ label, error, options, className = '', ...rest }: Props) {
   return (
     <label className="block text-sm">
-      {label && <span className="mb-1 block font-medium text-slate-700">{label}</span>}
+      {label && <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">{label}</span>}
       <select
         className={
-          'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 ' +
+          'w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 ' +
           className
         }
         {...rest}

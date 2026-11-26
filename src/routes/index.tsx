@@ -29,6 +29,11 @@ const PublicLookupPage = lazy(() => import('../modules/certificates').then((m) =
 const SignatureSettingsPage = lazy(() => import('../modules/certificates').then((m) => ({ default: m.SignatureSettingsPage })));
 const CompliancePage = lazy(() => import('../modules/compliance').then((m) => ({ default: m.CompliancePage })));
 const ReportsPage = lazy(() => import('../modules/reports').then((m) => ({ default: m.ReportsPage })));
+const DashboardPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.DashboardPage })));
+const EquiposPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.EquiposPage })));
+const OpsPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.OpsPage })));
+const ConsultasPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.ConsultasPage })));
+const HistorialPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.HistorialPage })));
 
 export function AppRoutes() {
   return (
@@ -146,6 +151,46 @@ export function AppRoutes() {
           element={
             <RequireRole roles={['gerente', 'capacitador']}>
               <ReportsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <RequireRole roles={['gerente']}>
+              <DashboardPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/equipos"
+          element={
+            <RequireRole roles={['gerente']}>
+              <EquiposPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/ops"
+          element={
+            <RequireRole roles={['gerente']}>
+              <OpsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/comunicaciones"
+          element={
+            <RequireRole roles={['gerente']}>
+              <ConsultasPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/historial"
+          element={
+            <RequireRole roles={['gerente']}>
+              <HistorialPage />
             </RequireRole>
           }
         />

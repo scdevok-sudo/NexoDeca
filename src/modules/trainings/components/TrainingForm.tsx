@@ -19,6 +19,7 @@ import { trainingSchema } from '../schemas';
 import { useCreateTraining, useTopicOptions, useUpdateTraining } from '../hooks';
 import type { TrainingDetail } from '../types';
 import { AttendeePicker, type SelectedAttendee } from './AttendeePicker';
+import { Aviso } from '../../../components/ui/Aviso';
 
 /** Lo que maneja el form: la duración como texto (los inputs devuelven string); zod la convierte. */
 interface FormValues {
@@ -91,7 +92,7 @@ export function TrainingForm({ training, onSaved, onCancel }: Props) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-6" noValidate>
-      <div className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 rounded-lg border border-slate-200 bg-white shadow-card p-4 md:grid-cols-2 lg:grid-cols-3">
         <div className="md:col-span-2 lg:col-span-1">
           <Select
             label="Tema"
@@ -127,7 +128,7 @@ export function TrainingForm({ training, onSaved, onCancel }: Props) {
         </label>
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white p-4">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
         {!selectedTopic && (
           <p className="mb-3 text-sm text-slate-500">Elegí el tema para ver si a cada persona le correspondía.</p>
         )}
@@ -146,9 +147,9 @@ export function TrainingForm({ training, onSaved, onCancel }: Props) {
       </div>
 
       {serverError && (
-        <p role="alert" className="text-sm text-red-600">
+        <Aviso tono="rojo" role="alert">
           {serverError}
-        </p>
+        </Aviso>
       )}
       <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-end">
         <Button type="button" variant="secondary" onClick={onCancel}>

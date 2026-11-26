@@ -12,6 +12,7 @@ import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { createTrainerSchema, type CreateTrainerFormValues } from '../schemas';
 import { useCreateTrainerUser } from '../hooks';
+import { Aviso } from '../../../components/ui/Aviso';
 
 export function CreateTrainerForm() {
   const create = useCreateTrainerUser();
@@ -59,14 +60,14 @@ export function CreateTrainerForm() {
         </Button>
       </div>
       {serverError && (
-        <p role="alert" className="text-sm text-red-600 md:col-span-2">
+        <Aviso tono="rojo" className="md:col-span-2" role="alert">
           {serverError}
-        </p>
+        </Aviso>
       )}
       {created && (
-        <p role="status" className="text-sm text-green-700 md:col-span-2">
+        <Aviso tono="verde" className="md:col-span-2" role="status">
           Cuenta creada para {created}. Pasale la contraseña inicial por un canal privado.
-        </p>
+        </Aviso>
       )}
     </form>
   );

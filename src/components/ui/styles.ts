@@ -1,7 +1,7 @@
 /**
  * components/ui/styles.ts — Clases compartidas de botones y links (una sola fuente de verdad visual).
  *
- * Criterio: acento único brand-700, color 150ms, presión con scale 0.97 en 160ms ease-out, sin `transition: all`.
+ * Criterio (alineado con la demo): acento único brand-700 (hover brand-800), color 150ms, presión con scale 0.97 en 160ms ease-out, sin `transition: all`.
  * Los `hover:` están acotados a (hover: hover) and (pointer: fine) en index.css (@custom-variant).
  */
 
@@ -10,15 +10,15 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger';
 export const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500';
 
 const BUTTON_BASE =
-  'inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium ' +
+  'inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-semibold min-h-11 sm:min-h-0 ' +
   '[transition:color_150ms_ease,background-color_150ms_ease,border-color_150ms_ease,transform_160ms_ease-out] ' +
   'active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 ' +
   FOCUS_RING +
   ' disabled:cursor-not-allowed disabled:opacity-50';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-800 text-white hover:bg-brand-700 active:bg-brand-900',
-  secondary: 'border border-slate-300 bg-white text-slate-900 hover:bg-slate-50 active:bg-slate-100',
+  primary: 'bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900',
+  secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100',
   danger: 'bg-red-600 text-white hover:bg-red-500 active:bg-red-700',
 };
 
@@ -48,4 +48,4 @@ export const CHECKBOX_CLASS =
 
 /** Textarea con la misma línea que Input. */
 export const TEXTAREA_CLASS =
-  'w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500';
+  'w-full min-h-11 rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 sm:min-h-0 focus-visible:outline-2 focus-visible:outline-brand-500';

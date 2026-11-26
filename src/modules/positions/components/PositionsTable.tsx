@@ -31,6 +31,7 @@ export function PositionsTable({ rows, canEdit, onEdit, onDeactivate }: Props) {
   if (canEdit) {
     columns.push({
       header: 'Acciones',
+      actions: true,
       render: (p) => (
         <div className="flex gap-2">
           <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => onEdit(p)}>

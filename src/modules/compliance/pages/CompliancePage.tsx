@@ -57,7 +57,7 @@ export function CompliancePage() {
         </p>
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white p-4">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
         <ComplianceFilters value={filters} onChange={(f) => setParams(writeFilters(f))} />
       </div>
 
@@ -66,7 +66,7 @@ export function CompliancePage() {
       ) : list.isError ? (
         <EmptyState tone="error" title="No se pudieron calcular los vencimientos" description={errorMessage(list.error)} />
       ) : items.length === 0 ? (
-        <div className="rounded-lg border border-slate-200 bg-white">
+        <div className="rounded-lg border border-slate-200 bg-white shadow-card">
           <EmptyState title="Todo al día" description="No hay capacitaciones vencidas ni por vencer con esos filtros." />
         </div>
       ) : (
@@ -85,7 +85,7 @@ export function CompliancePage() {
 
 function Resumen({ label, valor }: { label: string; valor: number }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3">
+    <div className="rounded-lg border border-slate-200 bg-white shadow-card p-3">
       <p className="text-sm text-slate-500">{label}</p>
       <p className="text-2xl font-semibold text-slate-900">{valor}</p>
     </div>

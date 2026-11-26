@@ -13,6 +13,7 @@ import { Button } from '../../../components/ui/Button';
 import { Modal } from '../../../components/ui/Modal';
 import { useImportPersonnel } from '../hooks';
 import type { ImportReport } from '../types';
+import { Aviso } from '../../../components/ui/Aviso';
 
 interface Props {
   open: boolean;
@@ -61,9 +62,9 @@ export function PersonnelImportModal({ open, onClose }: Props) {
           }}
         />
         {error && (
-          <p role="alert" className="text-red-600">
+          <Aviso tono="rojo" role="alert">
             {error}
-          </p>
+          </Aviso>
         )}
         {report && (
           <div role="status" className="space-y-2">

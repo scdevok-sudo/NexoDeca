@@ -68,11 +68,11 @@ export function TrainingsListPage() {
         </Link>
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white p-4">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
         <TrainingFilters value={filters} onChange={(f) => setParams(writeFilters(f))} showTrainerFilter={isGerente} />
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white p-2">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-card p-2">
         {list.isLoading ? (
           <EmptyState tone="loading" title="Cargando…" />
         ) : list.isError ? (

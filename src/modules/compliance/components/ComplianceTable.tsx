@@ -54,7 +54,7 @@ export function ComplianceTable({ items }: { items: ComplianceItem[] }) {
   return (
     <div className="space-y-4">
       {[...grupos.entries()].map(([topicId, g]) => (
-        <section key={topicId} className="rounded-lg border border-slate-200 bg-white p-2">
+        <section key={topicId} className="rounded-lg border border-slate-200 bg-white shadow-card p-2">
           <h2 className="px-2 pt-2 font-medium text-slate-900">
             {g.nombre}{' '}
             <span className="text-sm font-normal text-slate-500">

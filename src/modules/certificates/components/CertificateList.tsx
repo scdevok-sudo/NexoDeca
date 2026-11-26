@@ -57,6 +57,7 @@ export function CertificateList({ items, onDownload, downloadingId, emptyText = 
   }
   columns.push({
     header: 'PDF',
+    actions: true,
     render: (c) =>
       c.downloadUrl ? (
         <a

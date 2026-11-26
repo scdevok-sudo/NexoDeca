@@ -18,6 +18,7 @@ import { useListPositions } from '../../positions';
 import { topicSchema } from '../schemas';
 import { useCreateTopic, useUpdateTopic } from '../hooks';
 import type { TrainingTopic } from '../types';
+import { Aviso } from '../../../components/ui/Aviso';
 
 /** Lo que maneja el form: los números como texto (los inputs devuelven string); zod los convierte. */
 interface FormValues {
@@ -123,7 +124,7 @@ export function TopicForm({ topic, onSaved, onCancel }: Props) {
         {positions.isLoading ? (
           <p className="text-sm text-slate-500">Cargando puestos…</p>
         ) : positions.isError ? (
-          <p className="text-sm text-red-600">No se pudieron cargar los puestos</p>
+          <Aviso tono="rojo">No se pudieron cargar los puestos</Aviso>
         ) : options.length === 0 ? (
           <p className="text-sm text-slate-500">No hay puestos activos cargados</p>
         ) : (
@@ -161,9 +162,9 @@ export function TopicForm({ topic, onSaved, onCancel }: Props) {
         </label>
       )}
       {serverError && (
-        <p role="alert" className="text-sm text-red-600 md:col-span-2">
+        <Aviso tono="rojo" className="md:col-span-2" role="alert">
           {serverError}
-        </p>
+        </Aviso>
       )}
       <div className="flex flex-col-reverse gap-2 md:col-span-2 md:flex-row md:justify-end">
         <Button type="button" variant="secondary" onClick={onCancel}>

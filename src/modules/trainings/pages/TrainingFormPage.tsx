@@ -68,7 +68,7 @@ export function TrainingFormPage() {
     <section className="space-y-6">
       {header(`Editar capacitación Nro. ${t.nroRegistro}`)}
       {motivo ? (
-        <div className="rounded-lg border border-slate-200 bg-white">
+        <div className="rounded-lg border border-slate-200 bg-white shadow-card">
           <EmptyState title="No se puede editar" description={motivo} />
         </div>
       ) : (

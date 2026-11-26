@@ -13,6 +13,7 @@ import { Button } from '../../../components/ui/Button';
 import { Modal } from '../../../components/ui/Modal';
 import { useVoidTraining } from '../hooks';
 import type { Training } from '../types';
+import { Aviso } from '../../../components/ui/Aviso';
 
 interface Props {
   training: Training | null;
@@ -47,16 +48,16 @@ export function VoidTrainingModal({ training, onClose }: Props) {
         deshacer.
       </p>
       {training?.tieneCertificados && (
-        <p className="mt-2 rounded border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">
+        <Aviso tono="ambar" className="mt-2">
           Ya tiene certificados generados: van a quedar <strong>anulados</strong> y dejan de aparecer en la consulta por
           DNI (los PDF se conservan como histórico). Si había un error, registrá después una capacitación nueva con los
           datos correctos.
-        </p>
+        </Aviso>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <Aviso tono="rojo" className="mt-2" role="alert">
           {error}
-        </p>
+        </Aviso>
       )}
       <div className="mt-4 flex justify-end gap-2">
         <Button variant="secondary" onClick={close}>

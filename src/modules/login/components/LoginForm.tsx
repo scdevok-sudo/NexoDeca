@@ -9,6 +9,7 @@ import { parseForm, faltaAlgo } from '../../../lib/forms';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { loginSchema, type LoginFormValues } from '../schemas';
+import { Aviso } from '../../../components/ui/Aviso';
 
 interface Props {
   onSuccess: () => void;
@@ -56,9 +57,9 @@ export function LoginForm({ onSuccess }: Props) {
         {...register('password')}
       />
       {serverError && (
-        <p role="alert" className="text-sm text-red-600">
+        <Aviso tono="rojo" role="alert">
           {serverError}
-        </p>
+        </Aviso>
       )}
       <Button type="submit" className="w-full" disabled={isSubmitting || incompleto}>
         {isSubmitting ? 'Ingresando…' : 'Ingresar'}

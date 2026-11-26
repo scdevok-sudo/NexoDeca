@@ -26,6 +26,7 @@ import { formatDate } from '../components/TrainingsTable';
 import { VoidTrainingModal } from '../components/VoidTrainingModal';
 import { useGetTraining } from '../hooks';
 import type { TrainingAttendee } from '../types';
+import { Aviso } from '../../../components/ui/Aviso';
 
 const baseColumns: Column<TrainingAttendee>[] = [
   { header: 'Apellido y nombre', render: (a) => `${a.apellido}, ${a.nombre}` },
@@ -93,6 +94,7 @@ export function TrainingDetailPage() {
     const porPersona = certificatesByPerson(certs.data ?? []);
     columns.push({
       header: 'Certificado',
+      actions: true,
       render: (a) => {
         const c = porPersona.get(a.personId);
         if (!c) return a.resultado === 'aprobado' && certs.isLoading ? '…' : '—';
@@ -146,10 +148,10 @@ export function TrainingDetailPage() {
       </div>
 
       {t.estado === 'anulada' && (
-        <p className="rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-800">
+        <Aviso tono="rojo">
           Esta capacitación está anulada. Se conserva en el historial y su número de registro no se reutiliza.
           {t.tieneCertificados && ' Sus certificados quedaron anulados.'}
-        </p>
+        </Aviso>
       )}
       {activa && !t.tieneCertificados && (isOwn || isGerente) && aprobados === 0 && (
         <p className="rounded-md border border-slate-200 bg-slate-50 p-2 text-sm text-slate-700">
@@ -157,7 +159,7 @@ export function TrainingDetailPage() {
         </p>
       )}
 
-      <dl className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 text-sm md:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-4 rounded-lg border border-slate-200 bg-white shadow-card p-4 text-sm md:grid-cols-2 lg:grid-cols-4">
         <div>
           <dt className="text-slate-500">Tema</dt>
           <dd className="font-medium text-slate-900">{t.topicNombre}</dd>
@@ -180,15 +182,15 @@ export function TrainingDetailPage() {
         </div>
       </dl>
 
-      <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-2">
+      <div className="space-y-2 rounded-lg border border-slate-200 bg-white shadow-card p-2">
         <p className="px-2 pt-2 text-sm text-slate-700">
           {t.asistentes.length} {t.asistentes.length === 1 ? 'asistente' : 'asistentes'} · {aprobados}{' '}
           {aprobados === 1 ? 'aprobado' : 'aprobados'}
         </p>
         {downloadError && (
-          <p role="alert" className="px-2 text-sm text-red-600">
+          <Aviso tono="rojo" role="alert">
             {downloadError}
-          </p>
+          </Aviso>
         )}
         <Table columns={columns} rows={t.asistentes} rowKey={(a) => a.personId} emptyText="Sin asistentes" />
       </div>

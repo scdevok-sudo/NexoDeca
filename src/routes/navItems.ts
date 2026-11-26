@@ -1,60 +1,68 @@
 /**
- * routes/navItems.ts — Ítems del menú lateral según rol.
+ * routes/navItems.ts — Ítems del menú (barra horizontal en desktop, drawer plano en mobile) según rol.
  * Módulo: Setup / M1.
  *
- * PERMISOS: el menú se arma según el rol, pero ocultar un ítem NO es seguridad.
- * Los ítems con `group` se muestran agrupados (acordeón) en Sidebar/MobileNav: es solo
- * agrupación visual, los roles de cada ítem no cambian.
+ * Orden fijo acordado con el cliente (igual que la demo). Los ítems `fase2: true` son placeholders sin datos.
+ * Los de Fase 2 no tienen datos ni Supabase: son solo estructura para que se vea el sistema completo.
+ * PERMISOS: el menú se arma según el rol, pero ocultar un ítem NO es seguridad (RLS / Edge Functions).
  */
 
+import {
+  AlertTriangle,
+  BookOpen,
+  Briefcase,
+  Calendar,
+  Eye,
+  FileBarChart,
+  FileSignature,
+  GraduationCap,
+  History,
+  LayoutDashboard,
+  ListChecks,
+  MessageCircle,
+  Truck,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import type { Role } from '../types/common';
 
 export interface NavItem {
   label: string;
   to: string;
+  Icono: LucideIcon;
   roles: Role[];
-  /** Si está, el ítem se muestra dentro de ese grupo del menú. */
-  group?: 'capacitaciones';
+  /** Placeholder "Disponible en la Fase 2" (sin datos). */
+  fase2?: boolean;
+  /** En el nav de escritorio va dentro del dropdown "Administración" (en el drawer mobile queda en la lista plana). */
+  grupo?: 'administracion';
 }
 
-/** Entrada del menú ya armada para un rol: ítem suelto o grupo (acordeón) con hijos. */
-export type NavEntry =
-  | { kind: 'item'; item: NavItem }
-  | { kind: 'group'; id: NonNullable<NavItem['group']>; label: string; children: NavItem[] };
-
-const GROUP_LABELS: Record<NonNullable<NavItem['group']>, string> = {
-  capacitaciones: 'Capacitaciones',
-};
+const AMBOS: Role[] = ['gerente', 'capacitador'];
+const GERENTE: Role[] = ['gerente'];
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Dictado', to: '/trainings', roles: ['gerente', 'capacitador'], group: 'capacitaciones' },
-  { label: 'Personal', to: '/personnel', roles: ['gerente', 'capacitador'], group: 'capacitaciones' },
-  { label: 'Puestos', to: '/positions', roles: ['gerente', 'capacitador'], group: 'capacitaciones' },
-  { label: 'Temas', to: '/topics', roles: ['gerente', 'capacitador'], group: 'capacitaciones' },
-  { label: 'Plan anual', to: '/plan', roles: ['gerente', 'capacitador'], group: 'capacitaciones' },
-  { label: 'Vencimientos', to: '/compliance', roles: ['gerente', 'capacitador'], group: 'capacitaciones' },
-  { label: 'Capacitadores', to: '/trainers', roles: ['gerente'] },
-  { label: 'Firma certificados', to: '/certificate-signature', roles: ['gerente'] },
-  { label: 'Reporte YPF', to: '/reports', roles: ['gerente', 'capacitador'] },
+  { label: 'Dashboard', to: '/dashboard', Icono: LayoutDashboard, roles: GERENTE, fase2: true },
+  { label: 'Personal', to: '/personnel', Icono: Users, roles: AMBOS },
+  { label: 'Puestos', to: '/positions', Icono: Briefcase, roles: AMBOS },
+  { label: 'Equipos', to: '/equipos', Icono: Truck, roles: GERENTE, fase2: true },
+  { label: 'Capacitaciones', to: '/trainings', Icono: BookOpen, roles: AMBOS },
+  { label: 'Catálogo', to: '/topics', Icono: ListChecks, roles: AMBOS },
+  { label: 'Plan Anual', to: '/plan', Icono: Calendar, roles: AMBOS },
+  { label: 'Vencimientos', to: '/compliance', Icono: AlertTriangle, roles: AMBOS },
+  { label: 'Reporte Mensual', to: '/reports', Icono: FileBarChart, roles: AMBOS },
+  { label: 'OPS', to: '/ops', Icono: Eye, roles: GERENTE, fase2: true },
+  { label: 'Consultas', to: '/comunicaciones', Icono: MessageCircle, roles: GERENTE, fase2: true },
+  { label: 'Historial', to: '/historial', Icono: History, roles: GERENTE, fase2: true },
+  { label: 'Capacitadores', to: '/trainers', Icono: GraduationCap, roles: GERENTE, grupo: 'administracion' },
+  { label: 'Firma certificados', to: '/certificate-signature', Icono: FileSignature, roles: GERENTE, grupo: 'administracion' },
 ];
+
+/** Ítems que el rol puede ver, en el orden del menú. */
+export function buildNav(rol: Role | undefined): NavItem[] {
+  return rol ? NAV_ITEMS.filter((i) => i.roles.includes(rol)) : [];
+}
 
 /** ¿La ruta actual es `to` o cuelga de `to`? */
 export function isPathActive(pathname: string, to: string): boolean {
   return pathname === to || pathname.startsWith(to + '/');
-}
-
-/** Arma el menú para un rol: filtra por permiso y agrupa los ítems con `group`. */
-export function buildNav(rol: Role | undefined): NavEntry[] {
-  const entries: NavEntry[] = [];
-  for (const item of NAV_ITEMS) {
-    if (!rol || !item.roles.includes(rol)) continue;
-    if (!item.group) {
-      entries.push({ kind: 'item', item });
-      continue;
-    }
-    const existing = entries.find((e) => e.kind === 'group' && e.id === item.group);
-    if (existing && existing.kind === 'group') existing.children.push(item);
-    else entries.push({ kind: 'group', id: item.group, label: GROUP_LABELS[item.group], children: [item] });
-  }
-  return entries;
 }

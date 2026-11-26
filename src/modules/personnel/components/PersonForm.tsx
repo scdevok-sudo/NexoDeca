@@ -19,6 +19,7 @@ import { useListPositions } from '../../positions';
 import { dniFieldSchema, personSchema, type PersonFormValues } from '../schemas';
 import { useCreatePerson, useUpdatePerson } from '../hooks';
 import { TIPOS_CONTRATO, type Person } from '../types';
+import { Aviso } from '../../../components/ui/Aviso';
 
 interface Props {
   /** Si viene, es edición. */
@@ -128,9 +129,9 @@ export function PersonForm({ person, onSaved, onCancel }: Props) {
         </label>
       )}
       {serverError && (
-        <p role="alert" className="text-sm text-red-600 md:col-span-2">
+        <Aviso tono="rojo" className="md:col-span-2" role="alert">
           {serverError}
-        </p>
+        </Aviso>
       )}
       <div className="flex flex-col-reverse gap-2 md:col-span-2 md:flex-row md:justify-end">
         <Button type="button" variant="secondary" onClick={onCancel}>

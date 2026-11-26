@@ -7,20 +7,22 @@
  *  - Ruta: /certificado/:id · roles: público (fuera del AppShell)
  */
 
+import { PieMarca } from '../../../components/ui/PieMarca';
 import { useParams } from 'react-router-dom';
 import { errorMessage } from '../../../lib/apiError';
 import { useVerifyCertificate } from '../hooks';
 import type { VerifyStatus } from '../types';
+import { Aviso, type AvisoTono } from '../../../components/ui/Aviso';
 
 function formatDate(iso: string): string {
   const [y, m, d] = iso.split('-');
   return `${d}/${m}/${y}`;
 }
 
-const ESTADO: Record<VerifyStatus, { texto: string; clase: string }> = {
-  vigente: { texto: 'Certificado auténtico y vigente', clase: 'bg-green-100 text-green-800' },
-  vencido: { texto: 'Certificado auténtico, pero vencido', clase: 'bg-amber-100 text-amber-800' },
-  anulado: { texto: 'Certificado anulado: ya no es válido', clase: 'bg-red-100 text-red-800' },
+const ESTADO: Record<VerifyStatus, { texto: string; tono: AvisoTono }> = {
+  vigente: { texto: 'Certificado auténtico y vigente', tono: 'verde' },
+  vencido: { texto: 'Certificado auténtico, pero vencido', tono: 'ambar' },
+  anulado: { texto: 'Certificado anulado: ya no es válido', tono: 'rojo' },
 };
 
 // PERMISOS: público, sin login. La Edge Function certificate-verify decide qué se devuelve (datos mínimos).
@@ -31,8 +33,8 @@ export function CertificateVerifyPage() {
   const cert = verify.data;
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 md:py-16">
-      <div className="mx-auto max-w-2xl space-y-6">
+    <main className="flex min-h-screen flex-col bg-slate-100">
+      <div className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8 md:py-12">
         <header className="space-y-1 text-center">
           <p className="text-sm font-semibold tracking-wide text-slate-500">DECA ELECTROMECÁNICA · NEXORIS</p>
           <h1 className="text-2xl font-semibold text-slate-900">Verificación de certificado</h1>
@@ -41,22 +43,21 @@ export function CertificateVerifyPage() {
         {verify.isLoading && <p className="text-center text-sm text-slate-600">Verificando…</p>}
 
         {verify.isError && (
-          <p role="alert" className="text-center text-sm text-red-600">
+          <Aviso tono="rojo" className="text-center" role="alert">
             {errorMessage(verify.error)}
-          </p>
+          </Aviso>
         )}
 
         {verify.isSuccess && !cert && (
-          <p className="rounded-lg border border-slate-200 bg-white p-6 text-center text-sm text-slate-700">
+          <p className="rounded-lg border border-slate-200 bg-white shadow-card p-6 text-center text-sm text-slate-700">
             No encontramos ese certificado. Revisá que el código QR esté completo o consultalo con tu capacitador.
           </p>
         )}
 
         {cert && (
-          <div className="overflow-hidden rounded-lg border-4 border-double border-slate-400 bg-white">
-            <p className={'px-4 py-3 text-center text-sm font-semibold ' + ESTADO[cert.estado].clase}>
-              {ESTADO[cert.estado].texto}
-            </p>
+          <div className="space-y-4">
+            <Aviso tono={ESTADO[cert.estado].tono} titulo={ESTADO[cert.estado].texto} />
+          <div className="overflow-hidden rounded-lg border-4 border-double border-brand-800 bg-white shadow-card">
             <div className="space-y-4 p-6 text-center md:p-10">
               <p className="text-sm text-slate-500">Se certifica que</p>
               <p className="text-2xl font-bold text-slate-900 md:text-3xl">{cert.nombreCompleto}</p>
@@ -78,8 +79,14 @@ export function CertificateVerifyPage() {
               </dl>
             </div>
           </div>
+          </div>
         )}
       </div>
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
+          <PieMarca compacto />
+        </div>
+      </footer>
     </main>
   );
 }

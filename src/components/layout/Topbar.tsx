@@ -1,21 +1,25 @@
 /**
- * components/layout/Topbar.tsx — Barra superior con usuario, cierre de sesión y botón de menú.
- * Módulo: Setup / M1 (cierre de sesión).
+ * components/layout/Topbar.tsx — Header: franja brand-900 con logo, usuario y salir; debajo, nav horizontal (md+).
+ * Módulo: Setup / M1 (cierre de sesión). Mismo patrón que la demo (Layout.jsx).
+ *
+ * PERMISOS: se muestran solo los ítems que el rol puede ver (routes/navItems.ts). Ocultar NO es seguridad.
  */
 
 import { useState } from 'react';
-import { Menu } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
+import { buildNav } from '../../routes/navItems';
 import { Button } from '../ui/Button';
-import logo from '../../assets/logo-deca.png';
+import { Avatar } from '../ui/Avatar';
+import { AdminMenu } from './AdminMenu';
+import logoBlanco from '../../assets/logo-deca-blanco.png';
 
-interface Props {
-  onMenuClick: () => void;
-}
-
-export function Topbar({ onMenuClick }: Props) {
+export function Topbar() {
   const { user, signOut } = useAuth();
   const [busy, setBusy] = useState(false);
+  const items = buildNav(user?.rol);
+  const mainItems = items.filter((i) => !i.grupo);
+  const adminItems = items.filter((i) => i.grupo === 'administracion');
   const handleSignOut = () => {
     setBusy(true);
     void signOut()
@@ -23,25 +27,54 @@ export function Topbar({ onMenuClick }: Props) {
       .finally(() => setBusy(false));
   };
   return (
-    <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2 text-sm">
-      {/* En desktop/tablet el menú está en el Sidebar fijo: este botón y el logo solo se muestran en mobile. */}
-      <div className="flex shrink-0 items-center gap-3 md:hidden">
-        <button
-          type="button"
-          onClick={onMenuClick}
-          aria-label="Abrir menú"
-          className="rounded-md p-1.5 text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 motion-reduce:transition-none"
-        >
-          <Menu className="h-5 w-5" aria-hidden="true" />
-        </button>
-        <img src={logo} alt="Deca Electromecánica" className="h-6 w-auto shrink-0" />
+    <header className="no-print sticky top-0 z-30 bg-brand-900 text-sm text-white">
+      <div className="mx-auto max-w-[90rem] px-4 lg:px-6">
+        <div className="flex h-14 items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <img src={logoBlanco} alt="Deca Electromecánica" className="h-7 w-auto shrink-0" />
+            <span className="hidden min-w-0 truncate border-l border-white/20 pl-3 leading-tight sm:block">
+              <span className="block truncate text-sm font-semibold">SGI</span>
+              <span className="block truncate text-[11px] text-brand-300">Capacitaciones</span>
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            <div className="hidden min-w-0 text-right leading-tight sm:block">
+              <p className="truncate text-xs font-semibold">{user?.nombre}</p>
+              <p className="text-[11px] capitalize text-brand-300">{user?.rol}</p>
+            </div>
+            <Avatar nombre={user?.nombre ?? '?'} />
+            <Button
+              variant="secondary"
+              className="border-white/20! bg-transparent! text-white! hover:bg-brand-800! active:bg-brand-700!"
+              onClick={handleSignOut}
+              loading={busy}
+            >
+              Salir
+            </Button>
+          </div>
+        </div>
+
+        {/* Nav de escritorio/tablet: fila principal + dropdown "Administración" al final. En tablet, si la fila no entra,
+            se desplaza sin barra (el dropdown queda afuera del scroll para que el menú no se recorte). */}
+        <nav aria-label="Principal" className="hidden items-center gap-0.5 pb-2 md:flex">
+          <div className="flex min-w-0 items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {mainItems.map((i) => (
+              <NavLink
+                key={i.to}
+                to={i.to}
+                className={({ isActive }) =>
+                  'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-300 ' +
+                  (isActive ? 'bg-brand-800 text-white' : 'text-brand-100 hover:bg-brand-800/60 hover:text-white')
+                }
+              >
+                <i.Icono className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {i.label}
+              </NavLink>
+            ))}
+          </div>
+          <AdminMenu items={adminItems} />
+        </nav>
       </div>
-      <span className="ml-auto min-w-0 truncate text-slate-900 md:ml-0">
-        {user?.nombre} <span className="text-slate-500">({user?.rol})</span>
-      </span>
-      <Button variant="secondary" className="shrink-0" onClick={handleSignOut} loading={busy}>
-        Salir
-      </Button>
     </header>
   );
 }

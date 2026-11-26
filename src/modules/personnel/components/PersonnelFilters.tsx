@@ -6,10 +6,11 @@
  *  - Sincronizar con query params de la URL.
  */
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
+import { FilterChip, FilterChipGroup } from '../../../components/ui/FilterChip';
 import { useListPositions } from '../../positions';
 import { TIPOS_CONTRATO, type PersonnelFilters as Filters } from '../types';
 
@@ -22,7 +23,7 @@ interface Props {
 
 export function PersonnelFilters({ value, onChange }: Props) {
   const positions = useListPositions({ incluirInactivos: true });
-  const { register, handleSubmit, reset } = useForm<FilterValues>({
+  const { register, handleSubmit, reset, getValues, control } = useForm<FilterValues>({
     values: {
       dni: value.dni ?? '',
       q: value.q ?? '',
@@ -33,17 +34,21 @@ export function PersonnelFilters({ value, onChange }: Props) {
     },
   });
 
-  const onSubmit = handleSubmit((v) =>
-    onChange({
-      dni: v.dni.trim() || undefined,
-      q: v.q.trim() || undefined,
-      puestoId: v.puestoId || undefined,
-      tipoContrato: TIPOS_CONTRATO.find((t) => t === v.tipoContrato),
-      estado: v.estado,
-      orden: v.orden,
-      page: 1,
-    }),
-  );
+  const toFilters = (v: FilterValues): Filters => ({
+    dni: v.dni.trim() || undefined,
+    q: v.q.trim() || undefined,
+    puestoId: v.puestoId || undefined,
+    tipoContrato: TIPOS_CONTRATO.find((t) => t === v.tipoContrato),
+    estado: v.estado,
+    orden: v.orden,
+    page: 1,
+  });
+  const onSubmit = handleSubmit((v) => onChange(toFilters(v)));
+
+  // Los chips (estado y orden) aplican al toque, conservando lo que ya se escribió en el resto de los campos.
+  const estado = useWatch({ control, name: 'estado' });
+  const orden = useWatch({ control, name: 'orden' });
+  const applyChip = (patch: Partial<FilterValues>) => onChange(toFilters({ ...getValues(), ...patch }));
 
   const clear = () => {
     reset();
@@ -68,30 +73,29 @@ export function PersonnelFilters({ value, onChange }: Props) {
         options={[{ value: '', label: 'Todos' }].concat(TIPOS_CONTRATO.map((t) => ({ value: t, label: t })))}
         {...register('tipoContrato')}
       />
-      <Select
-        label="Estado"
-        options={[
-          { value: 'activos', label: 'Activos' },
-          { value: 'inactivos', label: 'Inactivos' },
-          { value: 'todos', label: 'Todos' },
-        ]}
-        {...register('estado')}
-      />
-      <Select
-        label="Ordenar por"
-        options={[
-          { value: 'apellido_nombre', label: 'Apellido y nombre' },
-          { value: 'fecha_ingreso', label: 'Fecha de ingreso' },
-        ]}
-        {...register('orden')}
-      />
-      <div className="flex items-end gap-2 lg:col-span-2">
+      <div className="flex items-end gap-2 md:col-span-3 lg:col-span-2">
         <Button type="submit" className="flex-1">
           Buscar
         </Button>
         <Button type="button" variant="secondary" onClick={clear}>
           Limpiar
         </Button>
+      </div>
+      <div className="flex flex-col gap-2 md:col-span-3 lg:col-span-4 sm:flex-row sm:flex-wrap sm:gap-x-6">
+        <FilterChipGroup label="Estado">
+          {([['activos', 'Activos'], ['inactivos', 'Inactivos'], ['todos', 'Todos']] as const).map(([v, l]) => (
+            <FilterChip key={v} active={estado === v} onClick={() => applyChip({ estado: v })}>
+              {l}
+            </FilterChip>
+          ))}
+        </FilterChipGroup>
+        <FilterChipGroup label="Ordenar por">
+          {([['apellido_nombre', 'Apellido y nombre'], ['fecha_ingreso', 'Fecha de ingreso']] as const).map(([v, l]) => (
+            <FilterChip key={v} active={orden === v} onClick={() => applyChip({ orden: v })}>
+              {l}
+            </FilterChip>
+          ))}
+        </FilterChipGroup>
       </div>
     </form>
   );

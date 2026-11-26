@@ -21,6 +21,7 @@ import { TopicForm } from '../components/TopicForm';
 import { TopicsTable } from '../components/TopicsTable';
 import { useDeactivateTopic, useListTopics } from '../hooks';
 import type { TopicFilters as Filters, TrainingTopic } from '../types';
+import { Aviso } from '../../../components/ui/Aviso';
 
 const TIPOS = ['obligatorio', 'electivo'] as const;
 
@@ -85,11 +86,11 @@ export function TopicsPage() {
         {canEdit && <Button onClick={() => setCreating(true)}>Nuevo tema</Button>}
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white p-4">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
         <TopicFilters value={filters} onChange={(f) => setParams(writeFilters(f))} />
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white p-2">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-card p-2">
         {list.isLoading ? (
           <EmptyState tone="loading" title="Cargando…" />
         ) : list.isError ? (
@@ -134,9 +135,9 @@ export function TopicsPage() {
               este tema mantienen su historial, y se puede reactivar editándolo.
             </p>
             {actionError && (
-              <p role="alert" className="mt-2 text-sm text-red-600">
+              <Aviso tono="rojo" className="mt-2" role="alert">
                 {actionError}
-              </p>
+              </Aviso>
             )}
             <div className="mt-4 flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setToDeactivate(null)}>

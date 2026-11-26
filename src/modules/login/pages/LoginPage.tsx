@@ -11,6 +11,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../auth/useAuth';
 import { safeInternalPath } from '../../../lib/forms';
 import { EmptyState } from '../../../components/ui/EmptyState';
+import { PieMarca } from '../../../components/ui/PieMarca';
 import { LoginForm } from '../components/LoginForm';
 
 export function LoginPage() {
@@ -23,18 +24,31 @@ export function LoginPage() {
   if (user) return <Navigate to={from} replace />;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
-      <section className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-6">
-        <h1 className="text-xl font-semibold text-slate-900">SGI · Deca</h1>
-        <p className="mb-6 mt-1 text-sm text-slate-600">Ingresá con tu cuenta de Gerente o Capacitador.</p>
-        <LoginForm onSuccess={() => navigate(from, { replace: true })} />
-        <p className="mt-6 text-center text-sm text-slate-600">
-          ¿Querés ver tus certificados?{' '}
-          <Link to="/consulta" className={LINK_CLASS}>
-            Consultá por DNI
-          </Link>
-        </p>
-      </section>
+    <main className="flex min-h-screen flex-col bg-slate-100">
+      <div className="flex flex-1 items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md">
+          <header className="mb-8 text-center">
+            <img src="/logos/deca.png" alt="Deca Electromecánica" style={{ height: 72, width: 'auto' }} className="mx-auto mb-5 max-w-[min(340px,80vw)] object-contain" />
+            <h1 className="text-lg font-semibold tracking-tight text-slate-900">SGI — Módulo de Seguridad</h1>
+            <p className="mt-1 text-sm text-slate-500">Sistema de Gestión Integrado</p>
+          </header>
+          <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-card">
+            <p className="mb-6 text-sm text-slate-600">Ingresá con tu cuenta de Gerente o Capacitador.</p>
+            <LoginForm onSuccess={() => navigate(from, { replace: true })} />
+          </section>
+          <p className="mt-5 text-center text-xs text-slate-400">
+            ¿Querés ver tus certificados?{' '}
+            <Link to="/consulta" className={LINK_CLASS + ' font-semibold'}>
+              Consultá por DNI
+            </Link>
+          </p>
+        </div>
+      </div>
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
+          <PieMarca />
+        </div>
+      </footer>
     </main>
   );
 }

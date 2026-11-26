@@ -21,6 +21,7 @@ import { PersonnelImportModal } from '../components/PersonnelImportModal';
 import { PersonnelTable } from '../components/PersonnelTable';
 import { useDeactivatePerson, useListPersonnel } from '../hooks';
 import { TIPOS_CONTRATO, type Person, type PersonnelFilters as Filters } from '../types';
+import { Aviso } from '../../../components/ui/Aviso';
 
 const ESTADOS = ['activos', 'inactivos', 'todos'] as const;
 const ORDENES = ['apellido_nombre', 'fecha_ingreso'] as const;
@@ -93,11 +94,11 @@ export function PersonnelListPage() {
         )}
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white p-4">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
         <PersonnelFilters value={filters} onChange={(f) => setParams(writeFilters(f))} />
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white p-2">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-card p-2">
         {list.isLoading ? (
           <EmptyState tone="loading" title="Cargando…" />
         ) : list.isError ? (
@@ -134,9 +135,9 @@ export function PersonnelListPage() {
               historial sigue visible y se puede reactivar desde su ficha.
             </p>
             {actionError && (
-              <p role="alert" className="mt-2 text-sm text-red-600">
+              <Aviso tono="rojo" className="mt-2" role="alert">
                 {actionError}
-              </p>
+              </Aviso>
             )}
             <div className="mt-4 flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setToDeactivate(null)}>

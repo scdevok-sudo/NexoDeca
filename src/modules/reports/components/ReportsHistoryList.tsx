@@ -49,6 +49,7 @@ export function ReportsHistoryList({ reports, onDownload, downloadingId }: Props
     { header: 'Participantes', render: (r) => r.cantidadParticipantes, align: 'right', mono: true },
     {
       header: 'Archivo',
+      actions: true,
       render: (r) => (
         <Button
           variant="secondary"

@@ -14,6 +14,7 @@ import { MESES, MonthYearPicker } from '../components/MonthYearPicker';
 import { ReportsHistoryList } from '../components/ReportsHistoryList';
 import type { ReportFormat } from '../types';
 import { useDownloadReport, useGenerateMonthlyReport, useListMonthlyReports } from '../hooks';
+import { Aviso } from '../../../components/ui/Aviso';
 
 // PERMISOS: gerente, capacitador (guard en routes/index.tsx; lo verifican RLS y las Edge Functions).
 export function ReportsPage() {
@@ -47,7 +48,7 @@ export function ReportsPage() {
         </p>
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white p-4">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
         <MonthYearPicker
           onSubmit={onGenerate}
           loadingFormat={generate.isPending ? (generate.variables?.[2] ?? 'xlsx') : null}
@@ -55,18 +56,18 @@ export function ReportsPage() {
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <Aviso tono="rojo" role="alert">
           {error}
-        </p>
+        </Aviso>
       )}
       {generado && !generate.isPending && (
-        <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 p-2 text-sm text-emerald-900">
+        <Aviso tono="verde" role="status">
           Se generó el reporte de {MESES[generado.month - 1]} {generado.year} (v
           {generado.version}, {generado.formato === 'pdf' ? 'PDF' : 'Excel'}) y empezó la descarga.
-        </p>
+        </Aviso>
       )}
 
-      <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-2">
+      <div className="space-y-2 rounded-lg border border-slate-200 bg-white shadow-card p-2">
         <h2 className="px-2 pt-2 font-medium text-slate-900">Reportes generados</h2>
         {history.isLoading ? (
           <EmptyState tone="loading" title="Cargando…" />

@@ -8,9 +8,12 @@
  */
 
 import { errorMessage } from '../../../lib/apiError';
-import { CertificateList } from '../components/CertificateList';
+import { CertificateCards } from '../components/CertificateCards';
+import { EmptyState } from '../../../components/ui/EmptyState';
+import { PieMarca } from '../../../components/ui/PieMarca';
 import { DniLookupForm } from '../components/DniLookupForm';
 import { useLookupByDni } from '../hooks';
+import { Aviso } from '../../../components/ui/Aviso';
 
 // PERMISOS: público, sin login. La Edge Function certificates-by-dni es la que decide qué se devuelve.
 // REGLA DE NEGOCIO: un único mensaje si no hay resultados (exista o no el DNI): no confirma ni niega nada.
@@ -19,15 +22,15 @@ export function PublicLookupPage() {
   const certificados = lookup.data?.certificados;
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 md:py-16">
-      <div className="mx-auto max-w-2xl space-y-6">
+    <main className="flex min-h-screen flex-col bg-slate-100">
+      <div className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8 md:py-12">
         <header className="space-y-1 text-center">
           <p className="text-sm font-semibold tracking-wide text-slate-500">DECA ELECTROMECÁNICA · NEXORIS</p>
           <h1 className="text-2xl font-semibold text-slate-900">Consultá tus certificados</h1>
           <p className="text-sm text-slate-600">Ingresá tu DNI para ver y descargar los certificados de tus capacitaciones.</p>
         </header>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
+        <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
           <DniLookupForm
             loading={lookup.isPending}
             onSubmit={(dni) => {
@@ -38,29 +41,37 @@ export function PublicLookupPage() {
         </div>
 
         {lookup.isError && (
-          <p role="alert" className="text-center text-sm text-red-600">
+          <Aviso tono="rojo" className="text-center" role="alert">
             {errorMessage(lookup.error)}
-          </p>
+          </Aviso>
         )}
 
         {certificados && (
-          <div className="rounded-lg border border-slate-200 bg-white p-2">
+          <div className="space-y-3">
             {certificados.length === 0 ? (
-              <p className="p-6 text-center text-sm text-slate-600">
-                No encontramos certificados para ese DNI. Si creés que es un error, consultalo con tu capacitador.
-              </p>
+              <div className="rounded-lg border border-slate-200 bg-white shadow-card">
+                <EmptyState
+                  title="No encontramos certificados para ese DNI"
+                  description="Si creés que es un error, consultalo con tu capacitador."
+                />
+              </div>
             ) : (
               <>
-                <p className="px-2 pt-2 text-sm text-slate-600">
+                <p className="text-sm text-slate-600">
                   {certificados.length === 1 ? '1 certificado' : `${certificados.length} certificados`}. Los enlaces de
                   descarga vencen a los 10 minutos: si vencen, volvé a consultar.
                 </p>
-                <CertificateList items={certificados} />
+                <CertificateCards items={certificados} />
               </>
             )}
           </div>
         )}
       </div>
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
+          <PieMarca compacto />
+        </div>
+      </footer>
     </main>
   );
 }

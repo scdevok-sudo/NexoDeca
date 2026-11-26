@@ -11,6 +11,7 @@ import { errorMessage } from '../../../lib/apiError';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { useDownloadCertificate, useListPersonCertificates } from '../hooks';
 import { CertificateList } from './CertificateList';
+import { Aviso } from '../../../components/ui/Aviso';
 
 export function PersonCertificatesPanel({ personId }: { personId: string }) {
   const list = useListPersonCertificates(personId);
@@ -36,9 +37,9 @@ export function PersonCertificatesPanel({ personId }: { personId: string }) {
   return (
     <div className="space-y-2">
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <Aviso tono="rojo" role="alert">
           {error}
-        </p>
+        </Aviso>
       )}
       <CertificateList
         items={list.data ?? []}

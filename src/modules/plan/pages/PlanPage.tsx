@@ -20,6 +20,7 @@ import { MES_NOMBRES, PlanMonthColumn } from '../components/PlanMonthColumn';
 import { useActiveTopicOptions, useGetPlan, useUpsertPlan } from '../hooks';
 import { PLAN_YEAR_MAX, PLAN_YEAR_MIN } from '../schemas';
 import type { PlanMonth, PlanMonthEntry, PlanTopic } from '../types';
+import { Aviso } from '../../../components/ui/Aviso';
 
 const MESES: PlanMonth[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -121,14 +122,14 @@ export function PlanPage() {
       </div>
 
       {saveError && (
-        <p role="alert" className="text-sm text-red-600">
+        <Aviso tono="rojo" role="alert">
           {saveError}
-        </p>
+        </Aviso>
       )}
       {editing && topicOptions.isError && (
-        <p role="alert" className="text-sm text-red-600">
+        <Aviso tono="rojo" role="alert">
           No se pudieron cargar los temas del catálogo: {errorMessage(topicOptions.error)}
-        </p>
+        </Aviso>
       )}
 
       {plan.isLoading ? (
@@ -136,7 +137,7 @@ export function PlanPage() {
       ) : plan.isError ? (
         <EmptyState tone="error" title="No se pudo cargar el plan" description={errorMessage(plan.error)} />
       ) : !meses ? (
-        <div className="rounded-lg border border-slate-200 bg-white">
+        <div className="rounded-lg border border-slate-200 bg-white shadow-card">
           <EmptyState
             title={`Todavía no hay plan para ${year}`}
             description={canEdit ? 'Armalo desde cero o copiá el de otro año como punto de partida.' : undefined}

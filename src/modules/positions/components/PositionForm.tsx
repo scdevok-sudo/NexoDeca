@@ -15,6 +15,7 @@ import { Input } from '../../../components/ui/Input';
 import { positionSchema, type PositionFormValues } from '../schemas';
 import { useCreatePosition, useUpdatePosition } from '../hooks';
 import type { Position } from '../types';
+import { Aviso } from '../../../components/ui/Aviso';
 
 interface Props {
   /** Si viene, es edición. */
@@ -79,9 +80,9 @@ export function PositionForm({ position, onSaved, onCancel }: Props) {
         </label>
       )}
       {serverError && (
-        <p role="alert" className="text-sm text-red-600">
+        <Aviso tono="rojo" role="alert">
           {serverError}
-        </p>
+        </Aviso>
       )}
       <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-end">
         <Button type="button" variant="secondary" onClick={onCancel}>

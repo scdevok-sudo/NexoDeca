@@ -12,6 +12,7 @@ import { CHECKBOX_CLASS } from '../../../components/ui/styles';
 import { useState } from 'react';
 import { useAuth } from '../../../auth/useAuth';
 import { errorMessage } from '../../../lib/apiError';
+import { FilterChip, FilterChipGroup } from '../../../components/ui/FilterChip';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Modal } from '../../../components/ui/Modal';
@@ -37,15 +38,19 @@ export function PositionsPage() {
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1"><h1 className="text-xl font-semibold text-slate-900">Puestos</h1><p className="text-sm text-slate-600">Puestos de trabajo que se asignan al personal y definen qué capacitaciones le corresponden.</p></div>
         <div className="flex items-center gap-4">
-          <label className="flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" className={CHECKBOX_CLASS} checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
-            Mostrar inactivos
-          </label>
+          <FilterChipGroup label="Mostrar">
+            <FilterChip active={!showInactive} onClick={() => setShowInactive(false)}>
+              Activos
+            </FilterChip>
+            <FilterChip active={showInactive} onClick={() => setShowInactive(true)}>
+              Todos
+            </FilterChip>
+          </FilterChipGroup>
           {canEdit && <Button onClick={() => setEditing('new')}>Nuevo puesto</Button>}
         </div>
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white p-2">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-card p-2">
         {list.isLoading ? (
           <EmptyState tone="loading" title="Cargando…" />
         ) : list.isError ? (
