@@ -30,6 +30,8 @@ export interface Certificate {
 /** Certificado de un asistente, para la tabla de asistentes de una capacitación (M6). */
 export interface TrainingCertificate {
   id: UUID;
+  /** training_attendees.id: con eso se regenera el certificado (regenerateCertificate). */
+  attendeeId: UUID;
   personId: UUID;
   estado: CertificateStatus;
 }

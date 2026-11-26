@@ -5,7 +5,8 @@
  * Qué tiene que hacer:
  *  - Editar solo si es propia, activa y sin certificados.
  *  - Cerrar y generar certificados (M7): la propia (Capacitador) o cualquiera (Gerente), con al menos un aprobado.
- *  - Anular: la propia (Capacitador) o cualquiera (Gerente), tenga o no certificados.
+ *  - Anular: la propia (Capacitador) o cualquiera (Gerente), solo si NO tiene certificados generados.
+ *  - Regenerar el certificado de un asistente aprobado (M7): con la capacitación ya certificada, la propia o cualquiera (Gerente).
  *  - Ruta: /trainings/:id · roles: gerente, capacitador
  */
 
@@ -19,7 +20,13 @@ import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Table, type Column } from '../../../components/ui/Table';
-import { useDownloadCertificate, useTrainingCertificates, type TrainingCertificate } from '../../certificates';
+import {
+  useDownloadCertificate,
+  useRegenerateCertificate,
+  useTrainingCertificates,
+  type TrainingCertificate,
+} from '../../certificates';
+import { RegenerateCertificateModal } from '../components/RegenerateCertificateModal';
 import { ApplicabilityBadge } from '../components/ApplicabilityBadge';
 import { CloseTrainingModal } from '../components/CloseTrainingModal';
 import { formatDate } from '../components/TrainingsTable';
@@ -59,6 +66,8 @@ export function TrainingDetailPage() {
   const training = useGetTraining(id);
   const certs = useTrainingCertificates(id, Boolean(training.data?.tieneCertificados));
   const download = useDownloadCertificate();
+  const regenerate = useRegenerateCertificate();
+  const [regenTarget, setRegenTarget] = useState<{ attendeeId: string; nombre: string } | null>(null);
   const [voiding, setVoiding] = useState(false);
   const [closing, setClosing] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -87,7 +96,9 @@ export function TrainingDetailPage() {
   const activa = t.estado === 'activa';
   const canEdit = isOwn && activa && !t.tieneCertificados;
   const canClose = (isOwn || isGerente) && activa && !t.tieneCertificados && aprobados > 0;
-  const canVoid = (isOwn || isGerente) && activa;
+  const canVoid = (isOwn || isGerente) && activa && !t.tieneCertificados;
+  // Regenerar: capacitación activa y ya certificada; además el asistente tiene que estar aprobado y con certificado vigente.
+  const canRegenerate = (isOwn || isGerente) && activa && t.tieneCertificados;
 
   const columns = [...baseColumns];
   if (t.tieneCertificados) {
@@ -112,6 +123,18 @@ export function TrainingDetailPage() {
             >
               {download.isPending && download.variables === c.id ? 'Preparando…' : 'Descargar'}
             </Button>
+            {canRegenerate && a.resultado === 'aprobado' && c.estado === 'vigente' && (
+              <Button
+                variant="secondary"
+                className="px-2 py-1 text-xs"
+                onClick={() => {
+                  setDownloadError(null);
+                  setRegenTarget({ attendeeId: c.attendeeId, nombre: `${a.apellido}, ${a.nombre}` });
+                }}
+              >
+                Regenerar certificado
+              </Button>
+            )}
           </span>
         );
       },
@@ -197,6 +220,12 @@ export function TrainingDetailPage() {
 
       <VoidTrainingModal training={voiding ? t : null} onClose={() => setVoiding(false)} />
       <CloseTrainingModal training={closing ? t : null} onClose={() => setClosing(false)} />
+      <RegenerateCertificateModal
+        target={regenTarget}
+        pending={regenerate.isPending}
+        onConfirm={() => regenerate.mutateAsync(regenTarget?.attendeeId ?? '')}
+        onClose={() => setRegenTarget(null)}
+      />
     </section>
   );
 }

@@ -87,7 +87,6 @@ export function useVoidTraining() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (args: Parameters<typeof voidTraining>) => voidTraining(...args),
-    // Anular también deja sus certificados en 'anulado' (M7).
     onSuccess: () =>
       Promise.all([qc.invalidateQueries({ queryKey: KEY }), qc.invalidateQueries({ queryKey: ['certificates'] })]),
   });

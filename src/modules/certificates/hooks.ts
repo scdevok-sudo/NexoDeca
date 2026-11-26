@@ -14,6 +14,7 @@ import {
   listTrainingCertificates,
   getCertificateDownloadUrl,
   generateCertificates,
+  regenerateCertificate,
   verifyCertificate,
   createSignature,
   listSignatures,
@@ -64,6 +65,15 @@ export function useGenerateCertificates() {
     mutationFn: (trainingId: string) => generateCertificates(trainingId),
     // Cambia la capacitación (queda cerrada) y aparecen certificados nuevos.
     onSettled: () => Promise.all([qc.invalidateQueries({ queryKey: KEY }), qc.invalidateQueries({ queryKey: ['trainings'] })]),
+  });
+}
+
+/** Regenera el certificado de un asistente: el viejo queda 'reemplazado', aparece uno nuevo vigente. */
+export function useRegenerateCertificate() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (attendeeId: string) => regenerateCertificate(attendeeId),
+    onSettled: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }
 

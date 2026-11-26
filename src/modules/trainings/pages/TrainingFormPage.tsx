@@ -61,7 +61,7 @@ export function TrainingFormPage() {
       : t.estado === 'anulada'
         ? 'La capacitación está anulada.'
         : t.tieneCertificados
-          ? 'La capacitación ya tiene certificados generados. Si hay un error, registrá una capacitación nueva.'
+          ? 'La capacitación ya tiene certificados generados. Si un certificado tiene un error, regeneralo desde el detalle de la capacitación.'
           : null;
 
   return (

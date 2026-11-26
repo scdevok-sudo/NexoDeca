@@ -97,16 +97,21 @@ export async function listPersonCertificates(personId: UUID): Promise<Certificat
 export async function listTrainingCertificates(trainingId: UUID): Promise<TrainingCertificate[]> {
   const { data, error } = await supabase
     .from('certificates')
-    .select('id, estado, created_at, training_attendees!inner(person_id, training_id)')
+    .select('id, estado, created_at, training_attendees!inner(id, person_id, training_id)')
     .eq('training_attendees.training_id', trainingId)
     .order('created_at', { ascending: false });
   if (error) throw fromPostgrestError(error, ERRORS);
   const rows = (data ?? []) as unknown as {
     id: string;
     estado: CertificateStatus;
-    training_attendees: { person_id: string };
+    training_attendees: { id: string; person_id: string };
   }[];
-  return rows.map((r) => ({ id: r.id, personId: r.training_attendees.person_id, estado: r.estado }));
+  return rows.map((r) => ({
+    id: r.id,
+    attendeeId: r.training_attendees.id,
+    personId: r.training_attendees.person_id,
+    estado: r.estado,
+  }));
 }
 
 /**
@@ -136,6 +141,22 @@ export async function generateCertificates(trainingId: UUID): Promise<{ generado
   });
   if (error) throw await fromFunctionsError(error);
   return { generados: data?.generados ?? 0 };
+}
+
+/**
+ * Regenera el certificado de UN asistente → Edge Function regenerate-certificate (RPC regenerate_certificate, 0030).
+ * PERMISOS: Gerente (cualquiera) y Capacitador (las propias) — lo verifica la Edge Function.
+ * REGLA DE NEGOCIO: el certificado vigente pasa a 'reemplazado' (su PDF se conserva) y sale uno nuevo, con el mismo
+ *   número de registro, la firma en uso hoy y un PDF en un path nuevo (el PDF es inmutable y versionado).
+ * Errores: 404; 409 capacitación anulada, sin certificados, asistente no aprobado o sin certificado vigente.
+ */
+export async function regenerateCertificate(attendeeId: UUID): Promise<{ id: UUID }> {
+  const { data, error } = await supabase.functions.invoke<{ id: UUID }>('regenerate-certificate', {
+    body: { attendeeId },
+  });
+  if (error) throw await fromFunctionsError(error);
+  if (!data?.id) throw new ApiError(500, 'Respuesta vacía del servidor');
+  return data;
 }
 
 /**

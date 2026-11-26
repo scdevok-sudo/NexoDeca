@@ -3,7 +3,7 @@
  * Módulo: M6 · Dictado y Asistencia (spec §6) + M7 · Certificados (spec §7)
  *
  * REGLA DE NEGOCIO (decidido con Lucas, 2026-10-17): el cierre es explícito. Genera un certificado por asistente
- *   aprobado y desde ahí la capacitación no se edita (si hay un error, se anula y se registra una nueva).
+ *   aprobado y desde ahí la capacitación no se edita (si un certificado está mal, se regenera ese certificado).
  */
 
 import { useState } from 'react';

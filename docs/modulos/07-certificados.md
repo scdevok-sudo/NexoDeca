@@ -16,7 +16,7 @@
 - Contenido mínimo: nombre y DNI, tema, fecha, nro de registro, capacitador y encabezado Deca/Nexoris.
 - Vista pública /consulta: el empleado ingresa su DNI exacto y ve solo sus certificados, con descarga (sin login).
 - Gerente y Capacitador ven el historial completo de cualquier empleado desde Personal.
-- PDF inmutable y versionado: al regenerar se conserva el viejo (auditoría YPF); nunca se sobrescribe.
+- PDF inmutable y versionado: al regenerar (regenerate-certificate, 0030) el viejo pasa a `reemplazado` y se conserva (auditoría YPF); nunca se sobrescribe.
 - Privacidad: la consulta por DNI nunca lista ni busca por nombre; responde igual si el DNI no existe o no tiene certificados.
 - Decisión pendiente documentada: pdf-lib vs. HTML→PDF (ver README del módulo).
 
