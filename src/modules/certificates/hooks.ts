@@ -15,8 +15,11 @@ import {
   getCertificateDownloadUrl,
   generateCertificates,
   verifyCertificate,
-  getSignatureSettings,
-  saveSignatureSettings,
+  createSignature,
+  listSignatures,
+  setSignatureActivo,
+  setSignatureEnUso,
+  updateSignature,
 } from './api';
 import type { SignatureSettingsFormValues } from './schemas';
 
@@ -74,15 +77,37 @@ export function useVerifyCertificate(id: string) {
   });
 }
 
-export function useSignatureSettings() {
-  return useQuery({ queryKey: [...KEY, 'signature'], queryFn: getSignatureSettings });
+/** `enabled`: solo el Gerente puede leer las firmas (RLS); para otro rol la consulta ni se hace. */
+export function useSignatures(enabled = true) {
+  return useQuery({ queryKey: [...KEY, 'signatures'], queryFn: listSignatures, enabled });
 }
 
-export function useSaveSignatureSettings() {
+/** Mutaciones de la lista de firmas: todas refrescan la lista. */
+function useSignatureMutation<V>(fn: (v: V) => Promise<void>) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ values, file }: { values: SignatureSettingsFormValues; file?: File | null }) =>
-      saveSignatureSettings(values, file),
-    onSuccess: () => qc.invalidateQueries({ queryKey: [...KEY, 'signature'] }),
+    mutationFn: fn,
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...KEY, 'signatures'] }),
   });
+}
+
+export function useCreateSignature() {
+  return useSignatureMutation(({ values, file }: { values: SignatureSettingsFormValues; file?: File | null }) =>
+    createSignature(values, file),
+  );
+}
+
+export function useUpdateSignature() {
+  return useSignatureMutation(
+    ({ id, values, file }: { id: string; values: SignatureSettingsFormValues; file?: File | null }) =>
+      updateSignature(id, values, file),
+  );
+}
+
+export function useSetSignatureActivo() {
+  return useSignatureMutation(({ id, activo }: { id: string; activo: boolean }) => setSignatureActivo(id, activo));
+}
+
+export function useSetSignatureEnUso() {
+  return useSignatureMutation((id: string | null) => setSignatureEnUso(id));
 }

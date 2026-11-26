@@ -20,13 +20,13 @@ export const dniLookupSchema = z.object({
 
 export type DniLookupValues = z.infer<typeof dniLookupSchema>;
 
-/** Firma del Responsable de Seg. e Higiene. Todo opcional: sin nombre, el certificado deja la línea en blanco. */
-// Sin < ni >: no se aceptan HTML ni scripts en datos que salen al certificado (espejo de los CHECK cert_signature_*).
+/** Firma del Responsable de Seg. e Higiene. El nombre es obligatorio; cargo y matrícula son opcionales. */
+// Sin < ni >: no se aceptan HTML ni scripts en datos que salen al certificado (espejo de los CHECK cert_signatures_*, 0029).
 const sinHtml = (s: string) => !/[<>]/.test(s);
 const SIN_HTML = 'No puede contener < ni >';
 
 export const signatureSettingsSchema = z.object({
-  nombre: z.string().trim().max(120, 'Máximo 120 caracteres').refine(sinHtml, SIN_HTML),
+  nombre: z.string().trim().min(1, 'Ingresá el nombre').max(120, 'Máximo 120 caracteres').refine(sinHtml, SIN_HTML),
   cargo: z.string().trim().max(120, 'Máximo 120 caracteres').refine(sinHtml, SIN_HTML),
   matricula: z.string().trim().max(60, 'Máximo 60 caracteres').refine(sinHtml, SIN_HTML),
 });

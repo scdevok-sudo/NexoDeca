@@ -62,11 +62,17 @@ export interface CertificateVerification {
   estado: VerifyStatus;
 }
 
-/** Firma del Responsable de Seguridad e Higiene (fila única; solo la ve el Gerente). */
-export interface SignatureSettings {
+/** Firma del Responsable de Seguridad e Higiene (0029: una lista; solo la ve el Gerente). */
+export interface CertificateSignature {
+  id: UUID;
   nombre: string;
   cargo: string;
   matricula: string;
   /** Ruta de la imagen en el bucket firmas-certificados, si hay. */
   firmaPath: string | null;
+  /** false = dada de baja (no se puede usar para firmar; no se borra). */
+  activo: boolean;
+  /** La que firma la próxima tanda de certificados (una sola a la vez). */
+  enUso: boolean;
+  createdAt: string;
 }

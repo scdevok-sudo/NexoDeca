@@ -10,8 +10,12 @@ import { useState } from 'react';
 import { errorMessage } from '../../../lib/apiError';
 import { Button } from '../../../components/ui/Button';
 import { Modal } from '../../../components/ui/Modal';
-import { useGenerateCertificates } from '../../certificates';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../../auth/useAuth';
+import { LINK_CLASS } from '../../../components/ui/styles';
+import { useGenerateCertificates, useSignatures } from '../../certificates';
 import type { TrainingDetail } from '../types';
+import { Aviso } from '../../../components/ui/Aviso';
 
 interface Props {
   training: TrainingDetail | null;
@@ -20,6 +24,11 @@ interface Props {
 
 export function CloseTrainingModal({ training, onClose }: Props) {
   const generate = useGenerateCertificates();
+  // Solo el Gerente puede leer las firmas (RLS): a él se le muestra con cuál va a salir la tanda y puede cambiarla.
+  const { user } = useAuth();
+  const isGerente = user?.rol === 'gerente';
+  const signatures = useSignatures(isGerente && Boolean(training));
+  const firmaActiva = signatures.data?.find((s) => s.enUso);
   const [error, setError] = useState<string | null>(null);
   const aprobados = training?.asistentes.filter((a) => a.resultado === 'aprobado').length ?? 0;
 
@@ -46,14 +55,23 @@ export function CloseTrainingModal({ training, onClose }: Props) {
           Se va a generar {aprobados === 1 ? '1 certificado' : `${aprobados} certificados`} en PDF, uno por cada
           asistente aprobado de la capacitación Nro. <strong>{training?.nroRegistro}</strong>.
         </p>
-        <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-amber-900">
+        {isGerente && signatures.isSuccess && (
+          <p>
+            Firma que se va a usar:{' '}
+            <strong>{firmaActiva ? firmaActiva.nombre : 'ninguna (línea en blanco para firmar a mano)'}</strong>.{' '}
+            <Link to="/certificate-signature" className={LINK_CLASS}>
+              Cambiar firma
+            </Link>
+          </p>
+        )}
+        <Aviso tono="ambar">
           Después de cerrarla <strong>no se va a poder editar</strong>. Revisá antes los asistentes y sus resultados.
-        </p>
+        </Aviso>
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <Aviso tono="rojo" className="mt-2" role="alert">
           {error}
-        </p>
+        </Aviso>
       )}
       <div className="mt-4 flex justify-end gap-2">
         <Button variant="secondary" onClick={close} disabled={generate.isPending}>

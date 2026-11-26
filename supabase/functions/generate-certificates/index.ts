@@ -10,8 +10,7 @@
  * Qué hace:
  *  1. Valida permisos y estado de la capacitación.
  *  2. Genera un PDF por asistente APROBADO (pdf-lib, ver docs/decisiones-tecnicas.md): logo, nombre, DNI y puesto,
- *     tema, fecha, vigencia, nro de registro, capacitador, firma del Responsable de Seg. e Higiene (si está
- *     cargada) y un QR que lleva a /certificado/<id> (verificación pública, certificate-verify).
+ *     tema, fecha, vigencia, nro de registro, capacitador, firma EN USO del Responsable de Seg. e Higiene (si hay una; 0029) y un QR que lleva a /certificado/<id> (verificación pública, certificate-verify).
  *  3. Sube cada PDF al bucket privado 'certificados-pdf' con un nombre único (nunca sobrescribe).
  *  4. Registra los certificados y marca la capacitación como cerrada en UNA transacción (RPC finalize_certificates,
  *     0020/0024). Si eso falla, borra los PDF recién subidos (no quedaron registrados en ningún lado).
@@ -60,6 +59,8 @@ interface TrainingRow {
 }
 
 interface Signature {
+  /** certificate_signatures.id: se guarda en cada certificado emitido (0029). */
+  id: string;
   nombre: string;
   cargo: string;
   matricula: string;
@@ -145,7 +146,9 @@ async function buildPdf(c: CertData, shared: Shared): Promise<Uint8Array> {
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const gris = rgb(0.4, 0.4, 0.4);
   const grisClaro = rgb(0.78, 0.8, 0.83);
-  const azul = rgb(0.04, 0.04, 0.42); // azul del logo de Deca
+  // Paleta brand de la demo/UI: marco = brand-800 (#11487d), eyebrow = brand-700 (#185d9e).
+  const azul = rgb(0x11 / 255, 0x48 / 255, 0x7d / 255);
+  const azulEyebrow = rgb(0x18 / 255, 0x5d / 255, 0x9e / 255);
   const { width, height } = page.getSize();
   const left = 58;
   const right = width - 58;
@@ -186,7 +189,7 @@ async function buildPdf(c: CertData, shared: Shared): Promise<Uint8Array> {
   page.drawLine({ start: { x: left, y: headTop - 52 }, end: { x: right, y: headTop - 52 }, thickness: 0.5, color: grisClaro });
 
   // Cuerpo.
-  drawCentered(page, 'CERTIFICADO DE CAPACITACIÓN', height - 163, bold, 13, azul);
+  drawCentered(page, 'CERTIFICADO DE CAPACITACIÓN', height - 163, bold, 13, azulEyebrow);
   drawCentered(page, 'Se certifica que', height - 192, regular, 12, gris);
   drawCentered(page, c.nombreCompleto, height - 227, bold, 27);
   drawCentered(page, `DNI ${formatDni(c.dni)}${c.puesto ? `  ·  ${c.puesto}` : ''}`, height - 249, regular, 12, gris);
@@ -234,6 +237,8 @@ async function buildPdf(c: CertData, shared: Shared): Promise<Uint8Array> {
   if (shared.publicAppUrl) {
     const qrSize = 80;
     const qrX = (width - qrSize) / 2;
+    // Caja fina alrededor del QR (rounded border slate-200 p-1.5 de la demo).
+    page.drawRectangle({ x: qrX - 5, y: 65, width: qrSize + 10, height: qrSize + 10, borderColor: grisClaro, borderWidth: 0.75 });
     drawQr(page, `${shared.publicAppUrl}/certificado/${c.id}`, qrX, 70, qrSize);
     const t = 'VERIFICACIÓN';
     page.drawText(winAnsiSafe(t), { x: (width - regular.widthOfTextAtSize(winAnsiSafe(t), 7.5)) / 2, y: 56, size: 7.5, font: regular, color: gris });
@@ -269,17 +274,25 @@ function loadLogo(): Uint8Array | null {
   }
 }
 
-/** Firma del Responsable de Seg. e Higiene (fila única). Sin nombre cargado = línea en blanco. */
+/**
+ * Firma EN USO (0029: certificate_signatures, la única con en_uso = true y activo). Es la que firma toda esta tanda.
+ * Sin ninguna en uso = línea en blanco para firmar a mano (como antes). Los PDF ya emitidos no cambian si después se elige otra.
+ */
 async function loadSignature(admin: ReturnType<typeof adminClient>): Promise<Signature | null> {
-  const { data } = await admin.from('certificate_signature_settings').select('*').eq('id', 1).maybeSingle();
-  const nombre = (data?.responsable_nombre ?? '').trim();
+  const { data } = await admin
+    .from('certificate_signatures')
+    .select('id, nombre, cargo, matricula, firma_path')
+    .eq('en_uso', true)
+    .eq('activo', true)
+    .maybeSingle();
+  const nombre = (data?.nombre ?? '').trim();
   if (!data || !nombre) return null;
   let imagen: Uint8Array | null = null;
-  if (data.responsable_firma_path) {
-    const { data: blob } = await admin.storage.from(SIGNATURE_BUCKET).download(data.responsable_firma_path);
+  if (data.firma_path) {
+    const { data: blob } = await admin.storage.from(SIGNATURE_BUCKET).download(data.firma_path);
     if (blob) imagen = new Uint8Array(await blob.arrayBuffer());
   }
-  return { nombre, cargo: (data.responsable_cargo ?? '').trim(), matricula: (data.responsable_matricula ?? '').trim(), imagen };
+  return { id: data.id, nombre, cargo: (data.cargo ?? '').trim(), matricula: (data.matricula ?? '').trim(), imagen };
 }
 
 Deno.serve(async (req) => {
@@ -329,7 +342,7 @@ Deno.serve(async (req) => {
     };
     const periodicidad = t.training_topics?.periodicidad_meses ?? null;
 
-    const items: { id: string; attendee_id: string; storage_path: string }[] = [];
+    const items: { id: string; attendee_id: string; storage_path: string; signature_id: string | null }[] = [];
     for (const a of aprobados) {
       const p = a.personnel!;
       // El id se define acá (y no en la base) porque el QR del PDF tiene que apuntar a él.
@@ -358,7 +371,7 @@ Deno.serve(async (req) => {
         .upload(path, pdf, { contentType: 'application/pdf', upsert: false });
       if (upError) throw new HttpError(500, 'No se pudo guardar un certificado');
       subidos.push(path);
-      items.push({ id: certId, attendee_id: a.id, storage_path: path });
+      items.push({ id: certId, attendee_id: a.id, storage_path: path, signature_id: shared.signature?.id ?? null });
     }
 
     const { error: rpcError } = await admin.rpc('finalize_certificates', { p_training_id: t.id, p_items: items });

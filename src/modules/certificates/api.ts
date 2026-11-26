@@ -18,8 +18,8 @@ import type {
   Certificate,
   CertificateStatus,
   CertificateVerification,
+  CertificateSignature,
   PublicLookupResult,
-  SignatureSettings,
   TrainingCertificate,
 } from './types';
 import { dniLookupSchema, signatureSettingsSchema, type SignatureSettingsFormValues } from './schemas';
@@ -154,57 +154,110 @@ export async function verifyCertificate(id: string): Promise<CertificateVerifica
 }
 
 const SIGNATURE_BUCKET = 'firmas-certificados';
-const SIGNATURE_PATH = 'firma-responsable.png';
 const SIGNATURE_MAX_BYTES = 512 * 1024;
+const SIGNATURE_COLUMNS = 'id, nombre, cargo, matricula, firma_path, activo, en_uso, created_at';
 
-/**
- * Firma del Responsable de Seg. e Higiene (fila única id = 1).
- * PERMISOS: solo Gerente (RLS cert_signature_*, 0024). Devuelve vacío si todavía no se cargó nada.
- */
-export async function getSignatureSettings(): Promise<SignatureSettings> {
-  const { data, error } = await supabase
-    .from('certificate_signature_settings')
-    .select('responsable_nombre, responsable_cargo, responsable_matricula, responsable_firma_path')
-    .eq('id', 1)
-    .maybeSingle();
-  if (error) throw fromPostgrestError(error, ERRORS);
+interface SignatureRow {
+  id: string;
+  nombre: string;
+  cargo: string | null;
+  matricula: string | null;
+  firma_path: string | null;
+  activo: boolean;
+  en_uso: boolean;
+  created_at: string;
+}
+
+function toSignature(r: SignatureRow): CertificateSignature {
   return {
-    nombre: data?.responsable_nombre ?? '',
-    cargo: data?.responsable_cargo ?? '',
-    matricula: data?.responsable_matricula ?? '',
-    firmaPath: data?.responsable_firma_path ?? null,
+    id: r.id,
+    nombre: r.nombre,
+    cargo: r.cargo ?? '',
+    matricula: r.matricula ?? '',
+    firmaPath: r.firma_path,
+    activo: r.activo,
+    enUso: r.en_uso,
+    createdAt: r.created_at,
   };
 }
 
 /**
- * Guarda nombre/cargo/matrícula y, si viene, reemplaza la imagen de la firma (PNG, máx. 512 KB).
- * PERMISOS: solo Gerente (RLS + policies del bucket).
- * REGLA DE NEGOCIO: la firma es configuración, se puede reemplazar. Los PDF ya emitidos no cambian.
+ * Lista de firmas del Responsable de Seg. e Higiene (0029): primero la que está en uso, después las activas y al final
+ * las dadas de baja.
+ * PERMISOS: solo Gerente (RLS cert_signatures_*).
  */
-export async function saveSignatureSettings(values: SignatureSettingsFormValues, file?: File | null): Promise<void> {
+export async function listSignatures(): Promise<CertificateSignature[]> {
+  const { data, error } = await supabase
+    .from('certificate_signatures')
+    .select(SIGNATURE_COLUMNS)
+    .order('en_uso', { ascending: false })
+    .order('activo', { ascending: false })
+    .order('nombre');
+  if (error) throw fromPostgrestError(error, ERRORS);
+  return ((data ?? []) as SignatureRow[]).map(toSignature);
+}
+
+/** Sube la imagen (PNG, máx. 512 KB) con un nombre único: nunca pisa una imagen anterior (los PDF ya la llevan incrustada). */
+async function uploadSignatureImage(file: File): Promise<string> {
+  if (file.type !== 'image/png') throw new ApiError(400, 'La firma tiene que ser una imagen PNG');
+  if (file.size > SIGNATURE_MAX_BYTES) throw new ApiError(400, 'La imagen pesa más de 512 KB');
+  const path = `firma-${crypto.randomUUID()}.png`;
+  const { error } = await supabase.storage.from(SIGNATURE_BUCKET).upload(path, file, { contentType: 'image/png', upsert: false });
+  if (error) throw new ApiError(500, 'No se pudo subir la imagen de la firma');
+  return path;
+}
+
+function parseSignature(values: SignatureSettingsFormValues) {
   const parsed = signatureSettingsSchema.safeParse(values);
   if (!parsed.success) throw new ApiError(400, parsed.error.issues[0]?.message ?? 'Datos inválidos');
+  return parsed.data;
+}
 
-  let firmaPath: string | undefined;
-  if (file) {
-    if (file.type !== 'image/png') throw new ApiError(400, 'La firma tiene que ser una imagen PNG');
-    if (file.size > SIGNATURE_MAX_BYTES) throw new ApiError(400, 'La imagen pesa más de 512 KB');
-    const { error: upError } = await supabase.storage
-      .from(SIGNATURE_BUCKET)
-      .upload(SIGNATURE_PATH, file, { contentType: 'image/png', upsert: true });
-    if (upError) throw new ApiError(500, 'No se pudo subir la imagen de la firma');
-    firmaPath = SIGNATURE_PATH;
-  }
-
+/**
+ * Alta de una firma (queda activa pero NO en uso: se elige aparte).
+ * PERMISOS: solo Gerente (RLS + policies del bucket).
+ */
+export async function createSignature(values: SignatureSettingsFormValues, file?: File | null): Promise<void> {
+  const d = parseSignature(values);
+  const firmaPath = file ? await uploadSignatureImage(file) : null;
   const { data: auth } = await supabase.auth.getUser();
-  const { error } = await supabase.from('certificate_signature_settings').upsert({
-    id: 1,
-    responsable_nombre: parsed.data.nombre || null,
-    responsable_cargo: parsed.data.cargo || null,
-    responsable_matricula: parsed.data.matricula || null,
-    ...(firmaPath ? { responsable_firma_path: firmaPath } : {}),
-    updated_at: new Date().toISOString(),
-    updated_by: auth.user?.id ?? null,
+  const { error } = await supabase.from('certificate_signatures').insert({
+    nombre: d.nombre,
+    cargo: d.cargo || null,
+    matricula: d.matricula || null,
+    firma_path: firmaPath,
+    created_by: auth.user?.id ?? null,
   });
+  if (error) throw fromPostgrestError(error, ERRORS);
+}
+
+/**
+ * Edición de nombre/cargo/matrícula y, si viene, reemplazo de la imagen.
+ * REGLA DE NEGOCIO: los PDF ya emitidos no cambian (llevan la firma incrustada).
+ */
+export async function updateSignature(id: UUID, values: SignatureSettingsFormValues, file?: File | null): Promise<void> {
+  const d = parseSignature(values);
+  const firmaPath = file ? await uploadSignatureImage(file) : undefined;
+  const { error } = await supabase
+    .from('certificate_signatures')
+    .update({
+      nombre: d.nombre,
+      cargo: d.cargo || null,
+      matricula: d.matricula || null,
+      ...(firmaPath ? { firma_path: firmaPath } : {}),
+    })
+    .eq('id', id);
+  if (error) throw fromPostgrestError(error, ERRORS);
+}
+
+/** Baja lógica / reactivación. Nunca se borra una firma. Dar de baja la que está en uso la saca de uso (trigger 0029). */
+export async function setSignatureActivo(id: UUID, activo: boolean): Promise<void> {
+  const { error } = await supabase.from('certificate_signatures').update({ activo }).eq('id', id);
+  if (error) throw fromPostgrestError(error, ERRORS);
+}
+
+/** Elige la firma que firma la próxima tanda (RPC set_certificate_signature_en_uso). `null` = ninguna (línea en blanco). */
+export async function setSignatureEnUso(id: UUID | null): Promise<void> {
+  const { error } = await supabase.rpc('set_certificate_signature_en_uso', { p_id: id });
   if (error) throw fromPostgrestError(error, ERRORS);
 }
