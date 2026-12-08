@@ -1,0 +1,136 @@
+/**
+ * pages/OpsDetailPage.tsx — Detalle, estado, firma del observado, PDF y anulación. Ruta: /ops/:id.
+ * PERMISOS: RLS (lectura) y RPC set_op_status / sign_op / void_op (escritura).
+ */
+import { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useParams } from 'react-router-dom';
+import { useAuth } from '../../../auth/useAuth';
+import { Aviso } from '../../../components/ui/Aviso';
+import { Button } from '../../../components/ui/Button';
+import { EmptyState } from '../../../components/ui/EmptyState';
+import { Input } from '../../../components/ui/Input';
+import { Select } from '../../../components/ui/Select';
+import { buttonClass } from '../../../components/ui/styles';
+import { errorMessage } from '../../../lib/apiError';
+import { getOp, getSignature, setOpStatus, signOp, voidOp } from '../api';
+import { OpEstadoBadges, formatFecha } from '../components/OpsTable';
+import { PdfActions } from '../components/PdfActions';
+import { SignaturePad } from '../components/SignaturePad';
+import { ESTADO_LABELS, type OpEstado } from '../types';
+
+const CARD = 'rounded-lg border border-slate-200 bg-white p-4 shadow-card';
+
+export function OpsDetailPage() {
+  const { id = '' } = useParams();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [motivo, setMotivo] = useState('');
+  const op = useQuery({ queryKey: ['ops', 'detail', id], queryFn: () => getOp(id) });
+  const firma = useQuery({ queryKey: ['ops', 'signature', id], queryFn: () => getSignature(id) });
+  const action = useMutation({
+    mutationFn: (run: () => Promise<void>) => run(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['ops'] }),
+  });
+
+  if (op.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (!op.data) return <EmptyState tone="error" title="No se pudo cargar la OPS" description={errorMessage(op.error)} />;
+  const o = op.data;
+  const puedeAnular = user?.rol === 'gerente' || user?.rol === 'responsable_sht';
+
+  const datos: [string, string | null][] = [
+    ['Fecha', formatFecha(o.fecha)],
+    ['Tipo', o.tipo === 'positiva' ? 'Positiva' : 'Negativa'],
+    ['Obra / proyecto', o.obra],
+    ['Tarea', o.tarea],
+    ['Persona observada', o.observado_nombre],
+    ['Cargó', o.autor_nombre],
+    ['Supervisor a cargo', o.supervisor_nombre],
+    ['Responsable del seguimiento', o.responsable_nombre],
+    ['Plazo', o.plazo && formatFecha(o.plazo)],
+  ];
+  const textos: [string, string | null][] = [
+    ['Conductas', o.op_selected_behaviors.map((c) => c.op_behaviors?.nombre).join(' · ')],
+    ['Observación', o.observacion],
+    ['Acción correctiva inmediata', o.accion_inmediata],
+    ['Acción correctiva', o.accion_correctiva],
+    ['Medida preventiva', o.medida_preventiva],
+  ];
+
+  return (
+    <section className="space-y-6">
+      <Link to="/ops" className={buttonClass('secondary')}>
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Volver a OPS
+      </Link>
+
+      <div className={CARD}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-xl font-semibold text-slate-900">OPS N.º {o.numero}</h1>
+          <OpEstadoBadges op={o} />
+        </div>
+        {o.anulada_at && <Aviso className="mt-3">Anulada: {o.anulada_motivo}</Aviso>}
+        <dl className="mt-4 grid gap-3 text-sm md:grid-cols-3">
+          {datos.map(([label, valor]) => (
+            <div key={label}>
+              <dt className="text-slate-500">{label}</dt>
+              <dd>{valor || '—'}</dd>
+            </div>
+          ))}
+        </dl>
+        <dl className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-sm">
+          {textos.map(([label, valor]) => (
+            <div key={label}>
+              <dt className="text-slate-500">{label}</dt>
+              <dd className="whitespace-pre-wrap break-words">{valor || '—'}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div className={CARD}>
+        <h2 className="mb-3 font-medium text-slate-900">Firma de la persona observada</h2>
+        {firma.data ? (
+          <>
+            <img src={firma.data} alt={`Firma de ${o.observado_nombre}`} className="max-h-32 rounded-md border border-slate-200" />
+            <p className="mt-1 text-sm text-slate-500">Firmada el {new Date(o.firmado_at!).toLocaleString('es-AR')}</p>
+          </>
+        ) : o.anulada_at ? (
+          <p className="text-sm text-slate-500">Sin firma.</p>
+        ) : (
+          <>
+            <p className="mb-3 text-sm text-slate-600">
+              Pendiente de firma. Pasale el dispositivo a {o.observado_nombre} para que lea la observación y firme.
+            </p>
+            <SignaturePad saving={action.isPending} onSave={(png) => action.mutate(() => signOp(o.id, png))} />
+          </>
+        )}
+      </div>
+
+      {!o.anulada_at && (
+        <div className={CARD + ' max-w-sm'}>
+          <Select
+            label="Estado del seguimiento"
+            value={o.estado}
+            disabled={action.isPending}
+            onChange={(e) => action.mutate(() => setOpStatus(o.id, e.target.value as OpEstado))}
+            options={Object.entries(ESTADO_LABELS).map(([value, label]) => ({ value, label }))}
+          />
+        </div>
+      )}
+
+      {action.isError && <Aviso tono="rojo">{errorMessage(action.error)}</Aviso>}
+      <PdfActions input={{ opId: o.id }} label="Generar PDF de esta OPS" />
+
+      {puedeAnular && !o.anulada_at && (
+        <div className="flex flex-col gap-2 border-t border-slate-200 pt-4 md:flex-row md:items-end">
+          <Input label="Anular (indicá el motivo)" maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+          <Button variant="danger" disabled={!motivo.trim() || action.isPending} onClick={() => action.mutate(() => voidOp(o.id, motivo))}>
+            Anular OPS
+          </Button>
+        </div>
+      )}
+    </section>
+  );
+}

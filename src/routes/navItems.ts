@@ -24,6 +24,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
+import { TODOS_LOS_ROLES } from '../lib/constants';
 import type { Role } from '../types/common';
 
 export interface NavItem {
@@ -50,7 +51,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Plan Anual', to: '/plan', Icono: Calendar, roles: AMBOS },
   { label: 'Vencimientos', to: '/compliance', Icono: AlertTriangle, roles: AMBOS },
   { label: 'Reporte Mensual', to: '/reports', Icono: FileBarChart, roles: AMBOS },
-  { label: 'OPS', to: '/ops', Icono: Eye, roles: GERENTE, fase2: true },
+  { label: 'OPS', to: '/ops', Icono: Eye, roles: TODOS_LOS_ROLES },
   { label: 'Consultas', to: '/comunicaciones', Icono: MessageCircle, roles: GERENTE, fase2: true },
   { label: 'Historial', to: '/historial', Icono: History, roles: GERENTE, fase2: true },
   { label: 'Capacitadores', to: '/trainers', Icono: GraduationCap, roles: GERENTE, grupo: 'administracion' },

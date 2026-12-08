@@ -17,6 +17,7 @@ import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { PersonCertificatesPanel } from '../../certificates';
+import { PersonOpsPanel } from '../../ops';
 import { PersonForm } from '../components/PersonForm';
 import { formatDate } from '../components/PersonnelTable';
 import { useGetPerson } from '../hooks';
@@ -103,6 +104,11 @@ export function PersonnelDetailPage() {
       <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
         <h2 className="mb-3 font-medium text-slate-900">Certificados</h2>
         <PersonCertificatesPanel personId={p.id} />
+      </div>
+
+      <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
+        <h2 className="mb-3 font-medium text-slate-900">Observaciones preventivas (OPS)</h2>
+        <PersonOpsPanel personId={p.id} />
       </div>
     </section>
   );

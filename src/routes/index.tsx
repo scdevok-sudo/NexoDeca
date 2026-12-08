@@ -36,14 +36,16 @@ const CompliancePage = lazy(() => import('../modules/compliance').then((m) => ({
 const ReportsPage = lazy(() => import('../modules/reports').then((m) => ({ default: m.ReportsPage })));
 const DashboardPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.DashboardPage })));
 const EquiposPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.EquiposPage })));
-const OpsPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.OpsPage })));
+const OpsListPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsListPage })));
+const OpsNewPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsNewPage })));
+const OpsDetailPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsDetailPage })));
 const ConsultasPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.ConsultasPage })));
 const HistorialPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.HistorialPage })));
 
 /** Pantalla de inicio según el rol. */
 function Home() {
   const { user } = useAuth();
-  const inicio = user?.rol === 'gerente' || user?.rol === 'capacitador' ? '/trainings' : '/cambiar-password';
+  const inicio = user?.rol === 'gerente' || user?.rol === 'capacitador' ? '/trainings' : '/ops';
   return <Navigate to={inicio} replace />;
 }
 
@@ -193,14 +195,10 @@ export function AppRoutes() {
             </RequireRole>
           }
         />
-        <Route
-          path="/ops"
-          element={
-            <RequireRole roles={['gerente']}>
-              <OpsPage />
-            </RequireRole>
-          }
-        />
+        {/* Los cuatro roles (guard del layout). RLS decide qué OPS ve cada uno. */}
+        <Route path="/ops" element={<OpsListPage />} />
+        <Route path="/ops/new" element={<OpsNewPage />} />
+        <Route path="/ops/:id" element={<OpsDetailPage />} />
         <Route
           path="/comunicaciones"
           element={
