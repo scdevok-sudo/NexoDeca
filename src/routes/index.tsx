@@ -34,7 +34,7 @@ const PublicLookupPage = lazy(() => import('../modules/certificates').then((m) =
 const SignatureSettingsPage = lazy(() => import('../modules/certificates').then((m) => ({ default: m.SignatureSettingsPage })));
 const CompliancePage = lazy(() => import('../modules/compliance').then((m) => ({ default: m.CompliancePage })));
 const ReportsPage = lazy(() => import('../modules/reports').then((m) => ({ default: m.ReportsPage })));
-const DashboardPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.DashboardPage })));
+const DashboardPage = lazy(() => import('../modules/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const EquiposPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.EquiposPage })));
 const OpsListPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsListPage })));
 const OpsNewPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsNewPage })));
@@ -182,7 +182,7 @@ export function AppRoutes() {
         <Route
           path="/dashboard"
           element={
-            <RequireRole roles={['gerente']}>
+            <RequireRole roles={['gerente', 'responsable_sht']}>
               <DashboardPage />
             </RequireRole>
           }

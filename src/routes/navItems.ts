@@ -42,7 +42,7 @@ const AMBOS: Role[] = ['gerente', 'capacitador'];
 const GERENTE: Role[] = ['gerente'];
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard', to: '/dashboard', Icono: LayoutDashboard, roles: GERENTE, fase2: true },
+  { label: 'Dashboard', to: '/dashboard', Icono: LayoutDashboard, roles: ['gerente', 'responsable_sht'] },
   { label: 'Personal', to: '/personnel', Icono: Users, roles: AMBOS },
   { label: 'Puestos', to: '/positions', Icono: Briefcase, roles: AMBOS },
   { label: 'Equipos', to: '/equipos', Icono: Truck, roles: GERENTE, fase2: true },

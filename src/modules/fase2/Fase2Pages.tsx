@@ -3,12 +3,9 @@
  * REGLA DE NEGOCIO: acá queda solo lo que todavía no se construyó (estructura visible para el cliente).
  */
 
-import { History, LayoutDashboard, MessageSquare, Wrench } from 'lucide-react';
+import { History, MessageSquare, Wrench } from 'lucide-react';
 import { PhasePlaceholder } from '../../components/ui/PhasePlaceholder';
 
-export function DashboardPage() {
-  return <PhasePlaceholder title="Dashboard" icon={LayoutDashboard} description="Indicadores de cumplimiento de un vistazo." />;
-}
 export function EquiposPage() {
   return <PhasePlaceholder title="Equipos" icon={Wrench} description="Inspecciones de equipos con código QR." />;
 }
