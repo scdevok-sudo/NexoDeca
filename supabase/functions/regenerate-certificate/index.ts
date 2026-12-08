@@ -25,7 +25,7 @@ import { HttpError, badRequest, conflict, errorToResponse, jsonResponse, notFoun
 import { log } from '../_shared/logger.ts';
 import { readJsonLimited } from '../_shared/body.ts';
 import { adminClient } from '../_shared/supabase.ts';
-import { addMonths, buildPdf, hoyAr, loadShared } from '../_shared/certificate-pdf.ts';
+import { addMonths, buildPdf, esCursoOnline, hoyAr, loadShared } from '../_shared/certificate-pdf.ts';
 
 const FN = 'regenerate-certificate';
 const BUCKET = 'certificados-pdf';
@@ -39,6 +39,7 @@ interface AttendeeRow {
     numero_registro: number;
     fecha_dictado: string;
     duracion_real: number;
+    temario: string | null;
     capacitador_id: string;
     estado: 'activa' | 'anulada';
     tiene_certificados: boolean;
@@ -66,7 +67,7 @@ Deno.serve(async (req) => {
       .from('training_attendees')
       .select(
         'id, resultado, personnel(dni, nombre, apellido, positions(nombre)), ' +
-          'trainings(numero_registro, fecha_dictado, duracion_real, capacitador_id, estado, tiene_certificados, ' +
+          'trainings(numero_registro, fecha_dictado, duracion_real, temario, capacitador_id, estado, tiene_certificados, ' +
           'training_topics(nombre, periodicidad_meses), profiles(nombre))',
       )
       .eq('id', attendeeId)
@@ -111,6 +112,7 @@ Deno.serve(async (req) => {
         capacitador: t.profiles?.nombre ?? '—',
         nroRegistro: t.numero_registro,
         emitido: hoyAr(),
+        online: esCursoOnline(t.temario),
       },
       shared,
     );

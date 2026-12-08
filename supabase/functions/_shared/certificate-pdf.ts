@@ -50,7 +50,15 @@ export interface CertData {
   capacitador: string;
   nroRegistro: number;
   emitido: string;
+  /** Aprobado como curso online: lleva LEYENDA_ONLINE. */
+  online: boolean;
 }
+
+/** REGLA DE NEGOCIO (Santi, 2026-12-08): texto exacto para los certificados de cursos online. */
+export const LEYENDA_ONLINE = 'Capacitación teórica en línea. No constituye habilitación para operar equipos.';
+
+/** El temario de un curso online lo escribe submit_exam (0037) con este prefijo, y certificado ya no se edita. */
+export const esCursoOnline = (temario: string | null) => temario?.startsWith('Curso online: ') ?? false;
 
 /** AAAA-MM-DD → DD/MM/AAAA. */
 export function formatDate(iso: string): string {
@@ -163,6 +171,8 @@ export async function buildPdf(c: CertData, shared: Shared): Promise<Uint8Array>
     gris,
   );
   drawCentered(page, `Dictada el ${formatDate(c.fecha)} por ${c.capacitador}  ·  Emitido el ${formatDate(c.emitido)}`, height - 358, regular, 10.5);
+
+  if (c.online) drawCentered(page, LEYENDA_ONLINE, height - 386, bold, 11);
 
   // Pie en tres columnas, como la demo: firma · QR · vigencia.
   const footerTop = 172;

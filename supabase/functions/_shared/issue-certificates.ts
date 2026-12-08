@@ -9,7 +9,7 @@
 import { HttpError, badRequest, conflict, notFound } from './errors.ts';
 import { log } from './logger.ts';
 import { adminClient } from './supabase.ts';
-import { addMonths, buildPdf, hoyAr, loadShared } from './certificate-pdf.ts';
+import { addMonths, buildPdf, esCursoOnline, hoyAr, loadShared } from './certificate-pdf.ts';
 
 const BUCKET = 'certificados-pdf';
 
@@ -18,6 +18,7 @@ interface TrainingRow {
   numero_registro: number;
   fecha_dictado: string;
   duracion_real: number;
+  temario: string | null;
   estado: 'activa' | 'anulada';
   tiene_certificados: boolean;
   training_topics: { nombre: string; periodicidad_meses: number | null } | null;
@@ -37,7 +38,7 @@ export async function emitirCertificados(trainingId: string, fn: string): Promis
     const { data, error } = await admin
       .from('trainings')
       .select(
-        'id, numero_registro, fecha_dictado, duracion_real, estado, tiene_certificados, ' +
+        'id, numero_registro, fecha_dictado, duracion_real, temario, estado, tiene_certificados, ' +
           'training_topics(nombre, periodicidad_meses), profiles(nombre), ' +
           'training_attendees(id, resultado, personnel(dni, nombre, apellido, positions(nombre)))',
       )
@@ -76,6 +77,7 @@ export async function emitirCertificados(trainingId: string, fn: string): Promis
           capacitador: t.profiles?.nombre ?? '—',
           nroRegistro: t.numero_registro,
           emitido,
+          online: esCursoOnline(t.temario),
         },
         shared,
       );
