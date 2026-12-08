@@ -66,7 +66,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Inspecciones', menuLabel: 'Inspecciones de seguridad', to: '/auditorias/inspecciones', Icono: ShieldCheck, roles: GERENTE, fase2: true, grupo: 'auditorias-operativas' },
   { label: 'Mis cursos', to: '/mis-cursos', Icono: MonitorPlay, roles: TODOS_LOS_ROLES },
   { label: 'Procedimientos', to: '/procedimientos', Icono: FileText, roles: TODOS_LOS_ROLES },
-  { label: 'Consultas', to: '/comunicaciones', Icono: MessageCircle, roles: GERENTE, fase2: true },
+  { label: 'Consultas', to: '/comunicaciones', Icono: MessageCircle, roles: TODOS_LOS_ROLES },
   { label: 'Historial', to: '/historial', Icono: History, roles: GERENTE, fase2: true },
   { label: 'Capacitadores', to: '/trainers', Icono: GraduationCap, roles: GERENTE, grupo: 'administracion' },
   { label: 'Firma certificados', to: '/certificate-signature', Icono: FileSignature, roles: GERENTE, grupo: 'administracion' },

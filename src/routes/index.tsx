@@ -44,7 +44,7 @@ const EquiposPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) =>
 const OpsListPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsListPage })));
 const OpsNewPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsNewPage })));
 const OpsDetailPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsDetailPage })));
-const ConsultasPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.ConsultasPage })));
+const ConsultasPage = lazy(() => import('../modules/consultas/ConsultasPage').then((m) => ({ default: m.ConsultasPage })));
 const FrentesPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.FrentesPage })));
 const VisitasPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.VisitasPage })));
 const InspeccionesPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.InspeccionesPage })));
@@ -273,14 +273,8 @@ export function AppRoutes() {
             </RequireRole>
           }
         />
-        <Route
-          path="/comunicaciones"
-          element={
-            <RequireRole roles={['gerente']}>
-              <ConsultasPage />
-            </RequireRole>
-          }
-        />
+        {/* PERMISOS: los ingresos y su autor solo los entrega la base a Gerente y Resp. de SyH (0039). */}
+        <Route path="/comunicaciones" element={<ConsultasPage />} />
         <Route
           path="/historial"
           element={

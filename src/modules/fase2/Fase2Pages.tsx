@@ -3,14 +3,11 @@
  * REGLA DE NEGOCIO: acá queda solo lo que todavía no se construyó (estructura visible para el cliente).
  */
 
-import { HardHat, History, MessageSquare, ShieldCheck, UserCheck, Wrench } from 'lucide-react';
+import { HardHat, History, ShieldCheck, UserCheck, Wrench } from 'lucide-react';
 import { PhasePlaceholder } from '../../components/ui/PhasePlaceholder';
 
 export function EquiposPage() {
   return <PhasePlaceholder title="Equipos" icon={Wrench} description="Inspecciones de equipos con código QR." />;
-}
-export function ConsultasPage() {
-  return <PhasePlaceholder title="Consultas" icon={MessageSquare} description="Canal de consultas del personal." />;
 }
 export function HistorialPage() {
   return <PhasePlaceholder title="Historial" icon={History} description="Historial de inspecciones y actividad." />;
