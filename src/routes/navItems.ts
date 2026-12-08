@@ -17,11 +17,14 @@ import {
   FileSignature,
   FileText,
   GraduationCap,
+  HardHat,
   History,
   LayoutDashboard,
   ListChecks,
   MessageCircle,
+  ShieldCheck,
   Truck,
+  UserCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -30,13 +33,15 @@ import type { Role } from '../types/common';
 
 export interface NavItem {
   label: string;
+  /** Nombre completo para el desplegable de escritorio, cuando `label` es la versión corta de la barra mobile. */
+  menuLabel?: string;
   to: string;
   Icono: LucideIcon;
   roles: Role[];
   /** Placeholder "Disponible en la Fase 2" (sin datos). */
   fase2?: boolean;
-  /** En el nav de escritorio va dentro del dropdown "Administración" (en el drawer mobile queda en la lista plana). */
-  grupo?: 'administracion';
+  /** En el nav de escritorio va dentro de un desplegable (en la barra mobile queda en la lista plana). */
+  grupo?: 'administracion' | 'auditorias-operativas';
 }
 
 const AMBOS: Role[] = ['gerente', 'capacitador'];
@@ -52,7 +57,10 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Plan Anual', to: '/plan', Icono: Calendar, roles: AMBOS },
   { label: 'Vencimientos', to: '/compliance', Icono: AlertTriangle, roles: AMBOS },
   { label: 'Reporte Mensual', to: '/reports', Icono: FileBarChart, roles: AMBOS },
-  { label: 'OPS', to: '/ops', Icono: Eye, roles: TODOS_LOS_ROLES },
+  { label: 'OPS', to: '/ops', Icono: Eye, roles: TODOS_LOS_ROLES, grupo: 'auditorias-operativas' },
+  { label: 'Frentes', menuLabel: 'Auditorías de frentes de trabajo', to: '/auditorias/frentes', Icono: HardHat, roles: GERENTE, fase2: true, grupo: 'auditorias-operativas' },
+  { label: 'Visitas', menuLabel: 'Visitas gerenciales', to: '/auditorias/visitas', Icono: UserCheck, roles: GERENTE, fase2: true, grupo: 'auditorias-operativas' },
+  { label: 'Inspecciones', menuLabel: 'Inspecciones de seguridad', to: '/auditorias/inspecciones', Icono: ShieldCheck, roles: GERENTE, fase2: true, grupo: 'auditorias-operativas' },
   { label: 'Procedimientos', to: '/procedimientos', Icono: FileText, roles: TODOS_LOS_ROLES },
   { label: 'Consultas', to: '/comunicaciones', Icono: MessageCircle, roles: GERENTE, fase2: true },
   { label: 'Historial', to: '/historial', Icono: History, roles: GERENTE, fase2: true },

@@ -9,10 +9,11 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ROLE_LABELS } from '../../lib/constants';
 import { useAuth } from '../../auth/useAuth';
-import { buildNav } from '../../routes/navItems';
+import { ClipboardCheck, Settings } from 'lucide-react';
+import { buildNav, type NavItem } from '../../routes/navItems';
 import { Button } from '../ui/Button';
 import { Avatar } from '../ui/Avatar';
-import { AdminMenu } from './AdminMenu';
+import { NavGroupMenu } from './NavGroupMenu';
 import logoBlanco from '../../assets/logo-deca-blanco.png';
 
 export function Topbar() {
@@ -20,7 +21,7 @@ export function Topbar() {
   const [busy, setBusy] = useState(false);
   const items = buildNav(user?.rol);
   const mainItems = items.filter((i) => !i.grupo);
-  const adminItems = items.filter((i) => i.grupo === 'administracion');
+  const grupo = (g: NavItem['grupo']) => items.filter((i) => i.grupo === g);
   const handleSignOut = () => {
     setBusy(true);
     void signOut()
@@ -67,25 +68,26 @@ export function Topbar() {
           </div>
         </div>
 
-        {/* Nav de escritorio/tablet: fila principal + dropdown "Administración" al final. En tablet, si la fila no entra,
-            se desplaza sin barra (el dropdown queda afuera del scroll para que el menú no se recorte). */}
-        <nav aria-label="Principal" className="hidden items-center gap-0.5 pb-2 md:flex">
-          <div className="flex min-w-0 items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {mainItems.map((i) => (
-              <NavLink
-                key={i.to}
-                to={i.to}
-                className={({ isActive }) =>
-                  'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-300 ' +
-                  (isActive ? 'bg-brand-800 text-white' : 'text-brand-100 hover:bg-brand-800/60 hover:text-white')
-                }
-              >
-                <i.Icono className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {i.label}
-              </NavLink>
-            ))}
+        {/* Nav de escritorio/tablet: si los ítems no entran en una fila, pasan a la siguiente (no se esconden). */}
+        <nav aria-label="Principal" className="hidden flex-wrap items-center gap-0.5 pb-2 md:flex">
+          {mainItems.map((i) => (
+            <NavLink
+              key={i.to}
+              to={i.to}
+              className={({ isActive }) =>
+                'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-300 ' +
+                (isActive ? 'bg-brand-800 text-white' : 'text-brand-100 hover:bg-brand-800/60 hover:text-white')
+              }
+            >
+              <i.Icono className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {i.label}
+            </NavLink>
+          ))}
+          {/* Siempre contra el borde derecho: así el menú (alineado a la derecha) no se sale de la pantalla. */}
+          <div className="ml-auto flex">
+            <NavGroupMenu label="Auditorías operativas" Icono={ClipboardCheck} items={grupo('auditorias-operativas')} />
+            <NavGroupMenu label="Administración" Icono={Settings} items={grupo('administracion')} />
           </div>
-          <AdminMenu items={adminItems} />
         </nav>
       </div>
     </header>

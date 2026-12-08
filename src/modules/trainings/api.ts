@@ -292,7 +292,11 @@ export async function searchPersonnel(opts: { q?: string; puestoId?: UUID }): Pr
  * PERMISOS: el Gerente ve todos los perfiles (RLS profiles_select); el Capacitador solo el suyo (no usa el filtro).
  */
 export async function listTrainers(): Promise<{ id: UUID; nombre: string }[]> {
-  const { data, error } = await supabase.from('profiles').select('id, nombre').order('nombre');
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, nombre')
+    .in('rol', ['gerente', 'capacitador'])
+    .order('nombre');
   if (error) throw fromPostgrestError(error, ERRORS);
   return data ?? [];
 }

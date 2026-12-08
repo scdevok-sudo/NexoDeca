@@ -41,6 +41,9 @@ const OpsListPage = lazy(() => import('../modules/ops').then((m) => ({ default: 
 const OpsNewPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsNewPage })));
 const OpsDetailPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsDetailPage })));
 const ConsultasPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.ConsultasPage })));
+const FrentesPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.FrentesPage })));
+const VisitasPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.VisitasPage })));
+const InspeccionesPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.InspeccionesPage })));
 const HistorialPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.HistorialPage })));
 
 /** Pantalla de inicio según el rol. */
@@ -199,6 +202,30 @@ export function AppRoutes() {
         {/* Los cuatro roles (guard del layout). RLS decide qué OPS ve cada uno. */}
         <Route path="/ops" element={<OpsListPage />} />
         <Route path="/procedimientos" element={<ProceduresPage />} />
+        <Route
+          path="/auditorias/frentes"
+          element={
+            <RequireRole roles={['gerente']}>
+              <FrentesPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/auditorias/visitas"
+          element={
+            <RequireRole roles={['gerente']}>
+              <VisitasPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/auditorias/inspecciones"
+          element={
+            <RequireRole roles={['gerente']}>
+              <InspeccionesPage />
+            </RequireRole>
+          }
+        />
         <Route path="/ops/new" element={<OpsNewPage />} />
         <Route path="/ops/:id" element={<OpsDetailPage />} />
         <Route

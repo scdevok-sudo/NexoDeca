@@ -76,7 +76,7 @@ export function NavGroupMenu({ label, Icono, items }: Props) {
               }
             >
               <i.Icono className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {i.label}
+              {i.menuLabel ?? i.label}
             </NavLink>
           ))}
         </div>
