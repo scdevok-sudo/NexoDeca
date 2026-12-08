@@ -2,6 +2,10 @@
 
 ## Antes de empezar: usar un proyecto de PRUEBA
 
+**Atención: la carpeta del repo está enlazada al proyecto real (`sgi-deca`) y el `.env` también apunta ahí.** Antes de
+cualquier `db push` o `functions deploy`, enlazar el de prueba (`supabase link --project-ref <ref-de-prueba>`) y pasar
+`--project-ref <ref-de-prueba>` en el deploy. Al terminar, tener presente a cuál quedó enlazado.
+
 No probar en el proyecto que va a usar Deca. Lo que se carga no se borra: las personas solo se desactivan y cada OPS de
 prueba consume un número correlativo para siempre.
 
@@ -16,8 +20,8 @@ En este orden: `0031` (sola), `0032`, `0033`, `0034`, `0035`.
 ## 2. Edge Functions
 
 ```bash
-supabase secrets set ALLOWED_ORIGIN=http://localhost:5173
-supabase functions deploy
+supabase secrets set ALLOWED_ORIGIN=http://localhost:5173 --project-ref <ref-de-prueba>
+supabase functions deploy --project-ref <ref-de-prueba>
 ```
 
 `ALLOWED_ORIGIN` es el origen desde el que se prueba. Sin eso el navegador bloquea todas las funciones.
