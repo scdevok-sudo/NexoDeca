@@ -2,7 +2,9 @@
  * import-personnel — Importación masiva de personal por CSV.
  * Módulo: M2 · Gestión de Personal (spec §2, POST /personnel/import)
  *
- * POST multipart/form-data, campo "file" (.csv, máx. 1 MB, máx. 2000 filas).
+ * POST multipart/form-data, campo "file" (.csv, máx. 1 MB, máx. 2000 filas) y, opcional, campo "mapping":
+ *   JSON { campo: índice de columna } que arma la pantalla de mapeo. Sin "mapping" se usan los nombres de abajo.
+ *   Campos: dni, nombre, apellido, puesto, fecha_ingreso (obligatorios); tipo_contrato y email (opcionales).
  * Formato: primera fila = encabezado con las columnas dni, nombre, apellido, puesto, fecha_ingreso
  *   y, opcional, tipo_contrato (Obras eléctricas 2026 | Retrofit | Ypf Luz | Proyecto NSE05, sin importar mayúsculas;
  *   vacío = sin dato; si no matchea ninguno, la fila se rechaza con motivo)
@@ -28,6 +30,7 @@ import {
   FECHA_INGRESO_MIN,
   normalizeDate,
   normalizeDni,
+  normalizeEmail,
   normalizeName,
   normalizeTipoContrato,
   todayArgentina,
@@ -38,7 +41,33 @@ const MAX_BYTES = 1024 * 1024;
 const MAX_ROWS = 2000;
 const CHUNK = 200;
 const REQUIRED = ['dni', 'nombre', 'apellido', 'puesto', 'fecha_ingreso'] as const;
-type Column = (typeof REQUIRED)[number];
+const OPTIONAL = ['tipo_contrato', 'email'] as const;
+type Column = (typeof REQUIRED)[number] | (typeof OPTIONAL)[number];
+
+/** Columna de cada campo: la del mapeo que eligió el Gerente o, sin mapeo, la que tenga ese nombre. -1 = no está. */
+function resolverColumnas(header: string[], mapping: FormDataEntryValue | null): Record<Column, number> {
+  let elegido: Record<string, unknown> | null = null;
+  if (typeof mapping === 'string' && mapping) {
+    try {
+      elegido = JSON.parse(mapping);
+    } catch {
+      throw badRequest('El mapeo de columnas es inválido');
+    }
+  }
+  const index = {} as Record<Column, number>;
+  for (const col of [...REQUIRED, ...OPTIONAL]) {
+    let i = header.indexOf(col);
+    if (col === 'tipo_contrato' && i === -1) i = header.indexOf('contrato');
+    if (elegido) {
+      const v = elegido[col];
+      i = Number.isInteger(v) && (v as number) >= 0 && (v as number) < header.length ? (v as number) : -1;
+    }
+    index[col] = i;
+  }
+  const falta = REQUIRED.find((col) => index[col] === -1);
+  if (falta) throw badRequest(`Falta la columna "${falta}"`, { esperadas: REQUIRED });
+  return index;
+}
 
 interface Rejection {
   fila: number;
@@ -53,6 +82,7 @@ interface ValidRow {
   position_id: string;
   fecha_ingreso: string;
   tipo_contrato: string | null;
+  email: string | null;
 }
 
 Deno.serve(async (req) => {
@@ -76,14 +106,7 @@ Deno.serve(async (req) => {
     if (rows.length < 2) throw badRequest('El CSV no tiene filas de datos');
 
     const header = rows[0].cells.map(normalizeHeader);
-    const index = {} as Record<Column, number>;
-    for (const col of REQUIRED) {
-      const i = header.indexOf(col);
-      if (i === -1) throw badRequest(`Falta la columna "${col}" en el encabezado`, { esperadas: REQUIRED });
-      index[col] = i;
-    }
-    // Columna opcional: tipo_contrato (o "contrato").
-    const contratoIdx = Math.max(header.indexOf('tipo_contrato'), header.indexOf('contrato'));
+    const index = resolverColumnas(header, form.get('mapping'));
     const dataRows = rows.slice(1);
     if (dataRows.length > MAX_ROWS) throw badRequest(`Máximo ${MAX_ROWS} filas por archivo`);
 
@@ -99,16 +122,19 @@ Deno.serve(async (req) => {
     const rejected: Rejection[] = [];
     const candidates: ValidRow[] = [];
     const seenInFile = new Map<string, number>();
+    const seenEmails = new Map<string, number>();
 
     for (const { line, cells } of dataRows) {
-      const get = (c: Column) => (cells[index[c]] ?? '').trim();
+      const get = (c: Column) => (index[c] >= 0 ? (cells[index[c]] ?? '') : '').trim();
       const dni = normalizeDni(get('dni'));
       const nombre = normalizeName(get('nombre'));
       const apellido = normalizeName(get('apellido'));
       const fecha = normalizeDate(get('fecha_ingreso'));
       const puestoNombre = get('puesto');
       const position = positionByName.get(normalizeKey(puestoNombre));
-      const contratoRaw = contratoIdx >= 0 ? (cells[contratoIdx] ?? '').trim() : '';
+      const contratoRaw = get('tipo_contrato');
+      const emailRaw = get('email');
+      const email = emailRaw === '' ? null : normalizeEmail(emailRaw);
       const tipoContrato = contratoRaw === '' ? null : normalizeTipoContrato(contratoRaw);
 
       const reasons: string[] = [];
@@ -119,6 +145,8 @@ Deno.serve(async (req) => {
       else if (fecha > today) reasons.push('la fecha de ingreso no puede ser futura');
       else if (fecha < FECHA_INGRESO_MIN) reasons.push('la fecha de ingreso no puede ser anterior a 1950');
       if (contratoRaw !== '' && !tipoContrato) reasons.push('tipo de contrato inválido (Obras eléctricas 2026, Retrofit, Ypf Luz o Proyecto NSE05)');
+      if (emailRaw !== '' && !email) reasons.push('email inválido');
+      else if (email && seenEmails.has(email)) reasons.push(`email repetido en el archivo (fila ${seenEmails.get(email)})`);
       if (!puestoNombre) reasons.push('falta el puesto');
       else if (!position) reasons.push('el puesto no existe');
       else if (!position.activo) reasons.push('el puesto está inactivo');
@@ -129,6 +157,7 @@ Deno.serve(async (req) => {
         continue;
       }
       seenInFile.set(dni!, line);
+      if (email) seenEmails.set(email, line);
       candidates.push({
         fila: line,
         dni: dni!,
@@ -137,6 +166,7 @@ Deno.serve(async (req) => {
         position_id: position!.id,
         fecha_ingreso: fecha!,
         tipo_contrato: tipoContrato,
+        email,
       });
     }
 
@@ -167,7 +197,7 @@ Deno.serve(async (req) => {
       for (const row of chunk) {
         const { error: rowError } = await db.from('personnel').insert(toDb(row));
         if (!rowError) imported++;
-        else if (rowError.code === '23505') rejected.push({ fila: row.fila, motivo: 'ya existe una persona con ese DNI' });
+        else if (rowError.code === '23505') rejected.push({ fila: row.fila, motivo: 'ya existe una persona con ese DNI o email' });
         else if (rowError.code === 'P0001') rejected.push({ fila: row.fila, motivo: rowError.message });
         else if (rowError.code === '42501') throw new HttpError(403, 'No tenés permiso para importar personal');
         else rejected.push({ fila: row.fila, motivo: 'no se pudo guardar' });

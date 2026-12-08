@@ -62,6 +62,10 @@ export const personSchema = z.object({
     (v) => (v === '' ? null : v), // el select manda '' cuando no se eligió nada
     z.enum(TIPOS_CONTRATO, 'Tipo de contrato inválido').nullable().optional(),
   ),
+  email: z.preprocess(
+    (v) => (typeof v === 'string' ? v.trim().toLowerCase() || null : v),
+    z.email('Email inválido').max(254).nullable().optional(),
+  ),
   // Solo en edición (reactivar/desactivar). Si no viene, la base usa su default (true).
   activo: z.boolean().optional(),
 });

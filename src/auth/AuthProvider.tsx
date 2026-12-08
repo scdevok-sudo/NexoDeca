@@ -13,28 +13,33 @@ import { supabase } from '../lib/supabase';
 import { queryClient } from '../lib/queryClient';
 import { fetchProfile, login, logout } from '../modules/login/api';
 import type { Role } from '../types/common';
+import { TODOS_LOS_ROLES } from '../lib/constants';
 
 export interface AuthUser {
   id: string;
   email: string;
   nombre: string;
   rol: Role;
+  mustChangePassword?: boolean;
+  isDeveloperMode?: boolean;
 }
 
 export interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
+  signIn: (identificador: string, password: string) => Promise<void>;
+  /** Vuelve a leer el perfil (después de cambiar la contraseña). */
+  reload: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
-// STUB: en DEV, VITE_DEV_BYPASS_ROLE=gerente|capacitador simula una sesión para poder navegar las pantallas.
+// STUB: en DEV, VITE_DEV_BYPASS_ROLE=<rol> simula una sesión para poder navegar las pantallas.
 // En `vite build` import.meta.env.DEV es false y este código queda muerto. Las llamadas a datos igual las corta RLS.
 function devBypassUser(): AuthUser | null {
-  const rol = import.meta.env.VITE_DEV_BYPASS_ROLE;
-  if (import.meta.env.DEV && (rol === 'gerente' || rol === 'capacitador')) {
+  const rol = import.meta.env.VITE_DEV_BYPASS_ROLE as Role | undefined;
+  if (import.meta.env.DEV && rol && TODOS_LOS_ROLES.includes(rol)) {
     return { id: 'dev', email: 'dev@local', nombre: 'Usuario DEV (' + rol + ')', rol };
   }
   return null;
@@ -82,8 +87,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, [isBypass, loadFromSession]);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const profile = await login({ email, password });
+  const reload = useCallback(async () => {
+    const { data } = await supabase.auth.getSession();
+    await loadFromSession(data.session);
+  }, [loadFromSession]);
+
+  const signIn = useCallback(async (identificador: string, password: string) => {
+    const profile = await login({ identificador, password });
     loadSeq.current++;
     setUser(profile);
   }, []);
@@ -95,8 +105,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, loading, signIn, signOut }),
-    [user, loading, signIn, signOut],
+    () => ({ user, loading, signIn, signOut, reload }),
+    [user, loading, signIn, signOut, reload],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

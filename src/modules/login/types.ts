@@ -14,10 +14,14 @@ export interface AuthUser {
   email: string;
   nombre: string;
   rol: Role;
+  /** Contraseña provisoria: no puede usar nada hasta cambiarla (lo impone también auth_role()). */
+  mustChangePassword?: boolean;
+  isDeveloperMode?: boolean;
 }
 
 export interface LoginInput {
-  email: string;
+  /** DNI o email. */
+  identificador: string;
   password: string;
 }
 

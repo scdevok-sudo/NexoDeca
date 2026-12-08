@@ -11,12 +11,13 @@
 import { supabase } from '../../lib/supabase';
 import { PAGE_SIZE } from '../../lib/constants';
 import { ApiError, fromFunctionsError, fromPostgrestError } from '../../lib/apiError';
-import type { Paginated, UUID } from '../../types/common';
+import type { Paginated, Role, UUID } from '../../types/common';
 import type { Person, PersonnelFilters, PersonInput, ImportReport } from './types';
+import type { ColumnMapping } from './csvMapping';
 import { IMPORT_MAX_BYTES, personSchema, personnelFiltersSchema } from './schemas';
 
 // El nombre del puesto se embebe con la FK personnel_position_id_fkey (positions existe desde la migración 0011).
-const COLUMNS = 'id, dni, nombre, apellido, position_id, fecha_ingreso, tipo_contrato, activo, created_at, updated_at, positions(nombre)';
+const COLUMNS = 'id, dni, nombre, apellido, position_id, fecha_ingreso, tipo_contrato, email, activo, created_at, updated_at, positions(nombre)';
 
 interface PersonRow {
   id: string;
@@ -28,13 +29,14 @@ interface PersonRow {
   positions: { nombre: string } | null;
   fecha_ingreso: string;
   tipo_contrato: Person['tipoContrato'];
+  email: string | null;
   activo: boolean;
   created_at: string;
   updated_at: string;
 }
 
 const ERRORS = {
-  '23505': 'Ya existe una persona con ese DNI',
+  '23505': 'Ya existe una persona con ese DNI o email',
   '23503': 'El puesto seleccionado no existe',
   '23514': 'Hay datos con formato inválido',
   '42501': 'No tenés permiso para modificar el personal',
@@ -51,6 +53,7 @@ function toPerson(r: PersonRow): Person {
     puestoNombre: r.positions?.nombre,
     fechaIngreso: r.fecha_ingreso,
     tipoContrato: r.tipo_contrato,
+    email: r.email,
     activo: r.activo,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -77,6 +80,7 @@ function parsePersonInput(input: PersonInput) {
     fecha_ingreso: d.fechaIngreso,
     // null = sin dato (al editar permite borrar el contrato).
     tipo_contrato: d.tipoContrato ?? null,
+    email: d.email ?? null,
     activo: d.activo,
   };
 }
@@ -186,15 +190,52 @@ export async function deactivatePerson(id: UUID): Promise<void> {
  * REGLA DE NEGOCIO: informa procesados, importados y rechazados, con el motivo de cada rechazo.
  * Errores: 400 si el archivo no respeta el formato esperado.
  */
-export async function importPersonnel(file: File): Promise<ImportReport> {
+export async function importPersonnel(file: File, mapping?: ColumnMapping): Promise<ImportReport> {
   if (!file.name.toLowerCase().endsWith('.csv')) throw new ApiError(400, 'El archivo tiene que ser .csv');
   if (file.size === 0) throw new ApiError(400, 'El archivo está vacío');
   if (file.size > IMPORT_MAX_BYTES) throw new ApiError(400, 'El archivo supera 1 MB');
 
   const body = new FormData();
   body.append('file', file);
+  if (mapping) body.append('mapping', JSON.stringify(mapping));
   const { data, error } = await supabase.functions.invoke<ImportReport>('import-personnel', { body });
   if (error) throw await fromFunctionsError(error);
   if (!data) throw new ApiError(500, 'Respuesta vacía del servidor');
   return data;
+}
+
+export interface Account {
+  userId: UUID;
+  nombre: string;
+  rol: Role;
+  personnelId: UUID | null;
+  provisoria: boolean;
+}
+
+/** Cuentas de acceso. PERMISOS: RLS de profiles solo deja ver todas al Gerente. */
+export async function listAccounts(): Promise<Account[]> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, nombre, rol, personnel_id, must_change_password')
+    .order('nombre');
+  if (error) throw fromPostgrestError(error);
+  return data.map((r) => ({
+    userId: r.id,
+    nombre: r.nombre,
+    rol: r.rol,
+    personnelId: r.personnel_id,
+    provisoria: r.must_change_password,
+  }));
+}
+
+export type AccountAction =
+  | { accion: 'crear'; personnelId: UUID; rol: Role; password?: string }
+  | { accion: 'resetear'; personnelId: UUID; password?: string }
+  | { accion: 'vincular'; personnelId: UUID; userId: UUID };
+
+/** POST functions/manage-account — PERMISOS: Gerente (lo verifica la Edge Function). */
+export async function manageAccount(input: AccountAction): Promise<{ password?: string }> {
+  const { data, error } = await supabase.functions.invoke<{ password?: string }>('manage-account', { body: input });
+  if (error) throw await fromFunctionsError(error);
+  return data ?? {};
 }

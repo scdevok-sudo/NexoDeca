@@ -1,0 +1,63 @@
+/**
+ * pages/ChangePasswordPage.tsx — Mi contraseña. Fuera del AppShell: es la única pantalla que ve quien tiene una
+ * contraseña provisoria.
+ * - Rutas: /cambiar-password (sesión) y /restablecer (enlace de recuperación por email).
+ */
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../../auth/useAuth';
+import { Aviso } from '../../../components/ui/Aviso';
+import { Button } from '../../../components/ui/Button';
+import { EmptyState } from '../../../components/ui/EmptyState';
+import { LINK_CLASS, buttonClass } from '../../../components/ui/styles';
+import { AuthCard } from '../components/AuthCard';
+import { ChangePasswordForm } from '../components/ChangePasswordForm';
+
+export function ChangePasswordPage({ recovery = false }: { recovery?: boolean }) {
+  const { user, loading, signOut, reload } = useAuth();
+  const navigate = useNavigate();
+  const [done, setDone] = useState(false);
+
+  if (loading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (!user) {
+    return (
+      <AuthCard title={recovery ? 'Enlace vencido' : 'Iniciá sesión'}>
+        <p className="mb-4 text-sm text-slate-600">
+          {recovery ? 'El enlace no es válido o ya venció. Pedí uno nuevo.' : 'Tenés que ingresar para cambiar la contraseña.'}
+        </p>
+        <Link to={recovery ? '/olvide-contrasena' : '/login'} className={buttonClass('primary', 'w-full')}>
+          Continuar
+        </Link>
+      </AuthCard>
+    );
+  }
+
+  return (
+    <AuthCard title={user.mustChangePassword ? 'Elegí tu contraseña' : 'Cambiar contraseña'}>
+      {user.mustChangePassword && (
+        <Aviso className="mb-4">Estás usando una contraseña provisoria. Cambiala para poder entrar.</Aviso>
+      )}
+      {done ? (
+        <div className="space-y-4">
+          <Aviso tono="verde">La contraseña quedó cambiada.</Aviso>
+          <Button className="w-full" onClick={() => navigate('/', { replace: true })}>
+            Ir al inicio
+          </Button>
+        </div>
+      ) : (
+        <ChangePasswordForm pedirActual={!recovery} onDone={() => void reload().then(() => setDone(true))} />
+      )}
+      <p className="mt-4 text-center text-sm">
+        {user.mustChangePassword ? (
+          <button type="button" className={LINK_CLASS} onClick={() => void signOut()}>
+            Salir
+          </button>
+        ) : (
+          <Link to="/" className={LINK_CLASS}>
+            Volver
+          </Link>
+        )}
+      </p>
+    </AuthCard>
+  );
+}

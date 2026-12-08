@@ -85,10 +85,20 @@ export function PersonnelDetailPage() {
                 <dt className="text-slate-500">Fecha de ingreso</dt>
                 <dd>{formatDate(p.fechaIngreso)}</dd>
               </div>
+              <div>
+                <dt className="text-slate-500">Email</dt>
+                <dd className="break-all">{p.email ?? '—'}</dd>
+              </div>
             </dl>
           </>
         )}
       </div>
+
+      {canEdit && (
+        <Link to={`/personnel/accesos?dni=${p.dni}`} className={buttonClass('secondary')}>
+          Crear acceso o resetear contraseña
+        </Link>
+      )}
 
       <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
         <h2 className="mb-3 font-medium text-slate-900">Certificados</h2>

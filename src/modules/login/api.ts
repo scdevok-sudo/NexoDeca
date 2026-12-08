@@ -10,49 +10,102 @@ import { supabase } from '../../lib/supabase';
 import { queryClient } from '../../lib/queryClient';
 import { ApiError, fromFunctionsError } from '../../lib/apiError';
 import type { Role } from '../../types/common';
+import { TODOS_LOS_ROLES } from '../../lib/constants';
 import type { AuthUser, LoginInput, CreateTrainerInput } from './types';
 import { createTrainerSchema, loginSchema } from './schemas';
 
 interface ProfileRow {
   nombre: string;
   rol: Role;
+  must_change_password: boolean;
+  is_developer: boolean;
 }
+
+/** Cómo se ingresó (para el modo desarrollador, que solo aplica entrando con email). */
+const METODO_KEY = 'sgi-metodo-ingreso';
 
 /**
  * Lee el perfil (nombre + rol) del usuario. Devuelve null si no tiene perfil o el rol no es válido.
  * PERMISOS: RLS de profiles deja leer el propio perfil.
  */
 export async function fetchProfile(userId: string, email: string): Promise<AuthUser | null> {
-  const { data, error } = await supabase.from('profiles').select('nombre, rol').eq('id', userId).maybeSingle();
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('nombre, rol, must_change_password, is_developer')
+    .eq('id', userId)
+    .maybeSingle();
   if (error) throw new ApiError(500, 'No se pudo cargar el perfil');
   const row = data as ProfileRow | null;
-  if (!row || (row.rol !== 'gerente' && row.rol !== 'capacitador')) return null;
-  return { id: userId, email, nombre: row.nombre, rol: row.rol };
+  if (!row || !TODOS_LOS_ROLES.includes(row.rol)) return null;
+  if (!row.must_change_password) {
+    // auth_role() da null si la persona está dada de baja: no entra.
+    const activo = await supabase.rpc('auth_role');
+    if (activo.error) throw new ApiError(500, 'No se pudo verificar el acceso');
+    if (!activo.data) return null;
+  }
+  return {
+    id: userId,
+    email,
+    nombre: row.nombre,
+    rol: row.rol,
+    mustChangePassword: row.must_change_password,
+    isDeveloperMode: row.is_developer && localStorage.getItem(METODO_KEY) === 'email',
+  };
 }
 
 /**
- * POST /auth/login
- * PERMISOS: público
+ * POST functions/login — DNI o email + contraseña.
+ * PERMISOS: público. El bloqueo por intentos lo hace la Edge Function.
  * Errores: 400 datos inválidos · 401 credenciales incorrectas · 403 usuario sin rol · 429 demasiados intentos.
  */
 export async function login(input: LoginInput): Promise<AuthUser> {
   const parsed = loginSchema.safeParse(input);
-  if (!parsed.success) throw new ApiError(400, 'Email o contraseña inválidos');
+  if (!parsed.success) throw new ApiError(400, 'Ingresá tu DNI o email y la contraseña');
+  const { identificador, password } = parsed.data;
+  const porEmail = identificador.includes('@');
+  localStorage.setItem(METODO_KEY, porEmail ? 'email' : 'dni');
 
-  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) {
-    if (error.status === 429) throw new ApiError(429, 'Demasiados intentos. Esperá unos minutos.');
-    // Mensaje genérico: no revela si el email existe.
-    throw new ApiError(401, 'Email o contraseña incorrectos');
+  const { data, error } = await supabase.functions.invoke<{ access_token: string; refresh_token: string }>('login', {
+    body: { identificador, password },
+  });
+  let session;
+  if (!error && data) {
+    const set = await supabase.auth.setSession(data);
+    if (set.error) throw new ApiError(401, 'No se pudo iniciar la sesión');
+    session = set.data.session;
+  } else {
+    const apiError = await fromFunctionsError(error);
+    // Si la función no está desplegada o no responde, el ingreso por email sigue andando como antes.
+    if (!porEmail || (apiError.status !== 404 && apiError.status !== 503)) throw apiError;
+    const direct = await supabase.auth.signInWithPassword({ email: identificador.toLowerCase(), password });
+    if (direct.error) throw new ApiError(401, 'Email o contraseña incorrectos');
+    session = direct.data.session;
   }
 
-  const user = await fetchProfile(data.user.id, data.user.email ?? parsed.data.email);
+  const user = session ? await fetchProfile(session.user.id, session.user.email ?? '') : null;
   if (!user) {
     // Cuenta de Auth sin perfil/rol: no se le deja entrar.
     await supabase.auth.signOut();
     throw new ApiError(403, 'Tu usuario no tiene un rol asignado. Consultá con el Gerente.');
   }
   return user;
+}
+
+/** POST functions/password-recovery — PERMISOS: público. La respuesta no revela si el DNI existe. */
+export async function requestPasswordRecovery(dni: string): Promise<string> {
+  const { data, error } = await supabase.functions.invoke<{ message: string }>('password-recovery', { body: { dni } });
+  if (error) throw await fromFunctionsError(error);
+  return data?.message ?? '';
+}
+
+/** POST functions/change-password — PERMISOS: la propia cuenta (lo verifica la Edge Function). */
+export async function changePassword(input: { actual?: string; nueva: string }): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  const email = data.session?.user.email;
+  const { error } = await supabase.functions.invoke('change-password', { body: input });
+  if (error) throw await fromFunctionsError(error);
+  // Cambiar la contraseña desde el servidor cierra todas las sesiones: se abre una nueva con la que acaba de elegir.
+  if (email) await supabase.auth.signInWithPassword({ email, password: input.nueva });
 }
 
 /**
@@ -62,6 +115,7 @@ export async function login(input: LoginInput): Promise<AuthUser> {
  * Si falla la revocación en el servidor (sin red), igual borra la sesión local para no dejar el token guardado.
  */
 export async function logout(): Promise<void> {
+  localStorage.removeItem(METODO_KEY);
   const { error } = await supabase.auth.signOut();
   if (error) await supabase.auth.signOut({ scope: 'local' });
   queryClient.clear();

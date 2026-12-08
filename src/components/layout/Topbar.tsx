@@ -6,7 +6,8 @@
  */
 
 import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
+import { ROLE_LABELS } from '../../lib/constants';
 import { useAuth } from '../../auth/useAuth';
 import { buildNav } from '../../routes/navItems';
 import { Button } from '../ui/Button';
@@ -38,11 +39,23 @@ export function Topbar() {
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-3">
-            <div className="hidden min-w-0 text-right leading-tight sm:block">
-              <p className="truncate text-xs font-semibold">{user?.nombre}</p>
-              <p className="text-[11px] capitalize text-brand-300">{user?.rol}</p>
-            </div>
-            <Avatar nombre={user?.nombre ?? '?'} />
+            {user?.isDeveloperMode && (
+              <span className="rounded-full border border-amber-300/60 bg-amber-400/20 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
+                Modo desarrollador
+              </span>
+            )}
+            <Link
+              to="/cambiar-password"
+              title="Cambiar mi contraseña"
+              aria-label="Cambiar mi contraseña"
+              className="flex min-w-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-brand-300"
+            >
+              <span className="hidden min-w-0 text-right leading-tight sm:block">
+                <span className="block truncate text-xs font-semibold">{user?.nombre}</span>
+                <span className="block text-[11px] text-brand-300">{user && ROLE_LABELS[user.rol]}</span>
+              </span>
+              <Avatar nombre={user?.nombre ?? '?'} />
+            </Link>
             <Button
               variant="secondary"
               className="border-white/20! bg-transparent! text-white! hover:bg-brand-800! active:bg-brand-700!"

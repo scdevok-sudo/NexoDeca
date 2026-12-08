@@ -28,7 +28,7 @@ interface Props {
   onCancel: () => void;
 }
 
-type FormValues = Omit<PersonFormValues, 'tipoContrato'> & { tipoContrato: string };
+type FormValues = Omit<PersonFormValues, 'tipoContrato' | 'email'> & { tipoContrato: string; email: string };
 
 export function PersonForm({ person, onSaved, onCancel }: Props) {
   const isEdit = Boolean(person);
@@ -52,6 +52,7 @@ export function PersonForm({ person, onSaved, onCancel }: Props) {
       puestoId: person?.puestoId ?? '',
       fechaIngreso: person?.fechaIngreso ?? '',
       tipoContrato: person?.tipoContrato ?? '',
+      email: person?.email ?? '',
       activo: person?.activo ?? true,
     },
   });
@@ -121,6 +122,14 @@ export function PersonForm({ person, onSaved, onCancel }: Props) {
         options={[{ value: '', label: 'Sin especificar' }].concat(TIPOS_CONTRATO.map((t) => ({ value: t, label: t })))}
         error={errors.tipoContrato?.message}
         {...register('tipoContrato')}
+      />
+      <Input
+        label="Email (opcional)"
+        type="email"
+        autoComplete="off"
+        maxLength={254}
+        error={errors.email?.message}
+        {...register('email')}
       />
       {isEdit && (
         <label className="flex items-center gap-2 self-end text-sm">

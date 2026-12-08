@@ -11,3 +11,5 @@ export { LoginForm } from './components/LoginForm';
 export { CreateTrainerForm } from './components/CreateTrainerForm';
 export { LoginPage } from './pages/LoginPage';
 export { TrainerUsersPage } from './pages/TrainerUsersPage';
+export { ChangePasswordPage } from './pages/ChangePasswordPage';
+export { ForgotPasswordPage } from './pages/ForgotPasswordPage';

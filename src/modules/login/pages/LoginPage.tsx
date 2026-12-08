@@ -33,8 +33,13 @@ export function LoginPage() {
             <p className="mt-1 text-sm text-slate-500">Sistema de Gestión Integrado</p>
           </header>
           <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-card">
-            <p className="mb-6 text-sm text-slate-600">Ingresá con tu cuenta de Gerente o Capacitador.</p>
+            <p className="mb-6 text-sm text-slate-600">Ingresá con tu DNI, o con tu email si ya tenías cuenta.</p>
             <LoginForm onSuccess={() => navigate(from, { replace: true })} />
+            <p className="mt-4 text-center text-sm">
+              <Link to="/olvide-contrasena" className={LINK_CLASS}>
+                Olvidé mi contraseña
+              </Link>
+            </p>
           </section>
           <p className="mt-5 text-center text-xs text-slate-400">
             ¿Querés ver tus certificados?{' '}

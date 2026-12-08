@@ -5,10 +5,13 @@
 
 import type { Role } from '../types/common';
 
-export const ROLES: Record<'GERENTE' | 'CAPACITADOR', Role> = {
-  GERENTE: 'gerente',
-  CAPACITADOR: 'capacitador',
+export const ROLE_LABELS: Record<Role, string> = {
+  gerente: 'Gerente',
+  capacitador: 'Capacitador',
+  supervisor: 'Supervisor',
+  responsable_sht: 'Resp. Seg. e Higiene',
 };
+export const TODOS_LOS_ROLES = Object.keys(ROLE_LABELS) as Role[];
 
 export const TOPIC_TYPES = ['obligatorio', 'electivo'] as const;
 export const ATTENDANCE_RESULTS = ['aprobado', 'no_aprobado'] as const;

@@ -8,7 +8,8 @@
  */
 
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { buttonClass } from '../../../components/ui/styles';
 import { useAuth } from '../../../auth/useAuth';
 import { errorMessage } from '../../../lib/apiError';
 import { Button } from '../../../components/ui/Button';
@@ -85,7 +86,10 @@ export function PersonnelListPage() {
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1"><h1 className="text-xl font-semibold text-slate-900">Personal</h1><p className="text-sm text-slate-600">Legajo del personal de Deca: puesto, ingreso y estado. Entrá a una persona para ver su historial de capacitaciones.</p></div>
         {canEdit && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Link to="/personnel/accesos" className={buttonClass('secondary')}>
+              Accesos y contraseñas
+            </Link>
             <Button variant="secondary" onClick={() => setImporting(true)}>
               Importar CSV
             </Button>

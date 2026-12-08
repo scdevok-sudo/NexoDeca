@@ -1,5 +1,5 @@
 /**
- * components/LoginForm.tsx — Formulario email + contraseña.
+ * components/LoginForm.tsx — Formulario DNI o email + contraseña.
  */
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -24,16 +24,16 @@ export function LoginForm({ onSuccess }: Props) {
     control,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<LoginFormValues>({ defaultValues: { email: '', password: '' } });
+  } = useForm<LoginFormValues>({ defaultValues: { identificador: '', password: '' } });
   // Deshabilita el submit mientras falte un obligatorio; la validación real sigue siendo la de zod en el submit.
-  const incompleto = faltaAlgo(useWatch({ control, name: ['email', 'password'] }));
+  const incompleto = faltaAlgo(useWatch({ control, name: ['identificador', 'password'] }));
 
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
     const data = parseForm(loginSchema, values, setError);
     if (!data) return;
     try {
-      await signIn(data.email, data.password);
+      await signIn(data.identificador, data.password);
       onSuccess();
     } catch (err) {
       setServerError(errorMessage(err));
@@ -43,11 +43,11 @@ export function LoginForm({ onSuccess }: Props) {
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <Input
-        label="Email"
-        type="email"
+        label="DNI o email"
         autoComplete="username"
-        error={errors.email?.message}
-        {...register('email')}
+        autoCapitalize="none"
+        error={errors.identificador?.message}
+        {...register('identificador')}
       />
       <Input
         label="Contraseña"

@@ -22,6 +22,8 @@ export interface Person {
   fechaIngreso: ISODate;
   /** null = sin dato (personal anterior al campo). */
   tipoContrato: TipoContrato | null;
+  /** Opcional: solo se usa para recuperar la contraseña por email. */
+  email: string | null;
   activo: boolean;
   createdAt: string;
   updatedAt: string;
@@ -45,6 +47,7 @@ export interface PersonInput {
   puestoId: UUID;
   fechaIngreso: ISODate;
   tipoContrato?: TipoContrato | null;
+  email?: string | null;
   /** Solo en edición: permite reactivar a alguien desactivado. */
   activo?: boolean;
 }

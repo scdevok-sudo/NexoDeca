@@ -11,7 +11,8 @@
 import { HttpError, forbidden, unauthorized } from './errors.ts';
 import { adminClient } from './supabase.ts';
 
-export type Role = 'gerente' | 'capacitador';
+export const ROLES = ['gerente', 'capacitador', 'supervisor', 'responsable_sht'] as const;
+export type Role = (typeof ROLES)[number];
 
 export interface AuthedUser {
   id: string;
@@ -21,7 +22,11 @@ export interface AuthedUser {
   jwt: string;
 }
 
-export async function requireUser(req: Request): Promise<AuthedUser> {
+export async function requireUser(
+  req: Request,
+  // Solo change-password: es la única función que puede usar alguien con contraseña provisoria.
+  { allowPasswordChange = false } = {},
+): Promise<AuthedUser> {
   const match = /^Bearer\s+(\S+)$/i.exec(req.headers.get('Authorization') ?? '');
   if (!match) throw unauthorized();
   const jwt = match[1];
@@ -34,12 +39,16 @@ export async function requireUser(req: Request): Promise<AuthedUser> {
 
   const { data: profile, error: profileError } = await admin
     .from('profiles')
-    .select('rol')
+    .select('rol, must_change_password, personnel(activo)')
     .eq('id', data.user.id)
     .maybeSingle();
   if (profileError) throw new HttpError(500, 'No se pudo verificar el rol');
   const rol = profile?.rol;
-  if (rol !== 'gerente' && rol !== 'capacitador') throw forbidden('Tu usuario no tiene un rol asignado');
+  if (!ROLES.includes(rol)) throw forbidden('Tu usuario no tiene un rol asignado');
+  // PERMISOS: espejo de auth_role() (0032): persona dada de baja o contraseña provisoria → sin acceso.
+  const persona = profile?.personnel as unknown as { activo: boolean } | null;
+  if (persona && !persona.activo) throw forbidden('Tu acceso está dado de baja');
+  if (profile?.must_change_password && !allowPasswordChange) throw forbidden('Primero tenés que cambiar la contraseña');
 
   return { id: data.user.id, email: data.user.email ?? '', rol, jwt };
 }

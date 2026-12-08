@@ -10,12 +10,17 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireRole } from '../auth/RequireRole';
+import { useAuth } from '../auth/useAuth';
+import { TODOS_LOS_ROLES } from '../lib/constants';
 import { AppShell } from '../components/layout/AppShell';
 import { EmptyState } from '../components/ui/EmptyState';
 
 // Cada página se carga bajo demanda (code splitting por ruta) para que el bundle inicial no pese casi 1 MB.
 const LoginPage = lazy(() => import('../modules/login').then((m) => ({ default: m.LoginPage })));
 const TrainerUsersPage = lazy(() => import('../modules/login').then((m) => ({ default: m.TrainerUsersPage })));
+const ChangePasswordPage = lazy(() => import('../modules/login').then((m) => ({ default: m.ChangePasswordPage })));
+const ForgotPasswordPage = lazy(() => import('../modules/login').then((m) => ({ default: m.ForgotPasswordPage })));
+const AccessPage = lazy(() => import('../modules/personnel').then((m) => ({ default: m.AccessPage })));
 const PersonnelListPage = lazy(() => import('../modules/personnel').then((m) => ({ default: m.PersonnelListPage })));
 const PersonnelDetailPage = lazy(() => import('../modules/personnel').then((m) => ({ default: m.PersonnelDetailPage })));
 const PositionsPage = lazy(() => import('../modules/positions').then((m) => ({ default: m.PositionsPage })));
@@ -35,21 +40,39 @@ const OpsPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ 
 const ConsultasPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.ConsultasPage })));
 const HistorialPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.HistorialPage })));
 
+/** Pantalla de inicio según el rol. */
+function Home() {
+  const { user } = useAuth();
+  const inicio = user?.rol === 'gerente' || user?.rol === 'capacitador' ? '/trainings' : '/cambiar-password';
+  return <Navigate to={inicio} replace />;
+}
+
 export function AppRoutes() {
   return (
     <Suspense fallback={<p role="status" className="p-6 text-sm text-slate-600">Cargando...</p>}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/consulta" element={<PublicLookupPage />} />
+      <Route path="/olvide-contrasena" element={<ForgotPasswordPage />} />
+      <Route path="/restablecer" element={<ChangePasswordPage recovery />} />
+      <Route path="/cambiar-password" element={<ChangePasswordPage />} />
       <Route path="/certificado/:id" element={<CertificateVerifyPage />} />
       <Route
         element={
-          <RequireRole roles={['gerente', 'capacitador']}>
+          <RequireRole roles={TODOS_LOS_ROLES}>
             <AppShell />
           </RequireRole>
         }
       >
-        <Route path="/" element={<Navigate to="/trainings" replace />} />
+        <Route path="/" element={<Home />} />
+        <Route
+          path="/personnel/accesos"
+          element={
+            <RequireRole roles={['gerente']}>
+              <AccessPage />
+            </RequireRole>
+          }
+        />
         <Route
           path="/trainers"
           element={

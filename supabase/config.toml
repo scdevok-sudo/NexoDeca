@@ -29,3 +29,10 @@ verify_jwt = false
 # Verificación pública de un certificado por id (QR del PDF). Devuelve datos mínimos, sin DNI ni PDF.
 [functions.certificate-verify]
 verify_jwt = false
+
+# Ingreso y recuperación de contraseña: se llaman sin sesión. Limitan intentos por DNI/email y por IP.
+[functions.login]
+verify_jwt = false
+
+[functions.password-recovery]
+verify_jwt = false
