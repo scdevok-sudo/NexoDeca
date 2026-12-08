@@ -1,12 +1,11 @@
 /**
  * DashboardPage.tsx — Indicadores de OPS y formación (F9). Ruta: /dashboard · roles: gerente, responsable_sht.
  * PERMISOS: los datos salen con RLS (esos dos roles ven todas las OPS). El panel de formación usa compliance_upcoming,
- * que la base solo permite a Gerente y Capacitador: el Resp. de Seg. e Higiene no lo ve.
+ * habilitada para el Resp. de Seg. e Higiene en 0035.
  * TODO(consultar a Santi): gráficos de equipos y recursos cuando existan esos módulos (F1–F6).
  */
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useAuth } from '../../auth/useAuth';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Input } from '../../components/ui/Input';
 import { errorMessage } from '../../lib/apiError';
@@ -22,7 +21,6 @@ const TOP = 10;
 const mesCorto = (m: string) => m.slice(5) + '/' + m.slice(2, 4);
 
 export function DashboardPage() {
-  const { user } = useAuth();
   const [desde, setDesde] = useState(() => todayISO().slice(0, 4) + '-01-01');
   const [hasta, setHasta] = useState(todayISO);
   const query = useQuery({ queryKey: ['ops', 'dashboard', desde, hasta], queryFn: () => listOps({ desde, hasta }) });
@@ -129,7 +127,7 @@ export function DashboardPage() {
         </>
       )}
 
-      {user?.rol === 'gerente' && <Formacion />}
+      <Formacion />
     </section>
   );
 }
