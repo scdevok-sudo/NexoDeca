@@ -121,7 +121,7 @@ export function OpsDetailPage() {
       )}
 
       {action.isError && <Aviso tono="rojo">{errorMessage(action.error)}</Aviso>}
-      <PdfActions input={{ opId: o.id }} label="Generar PDF de esta OPS" />
+      <PdfActions input={{ opId: o.id }} label="Generar PDF de esta OPS" nombre={`ops-${o.numero}.pdf`} />
 
       {puedeAnular && !o.anulada_at && (
         <div className="flex flex-col gap-2 border-t border-slate-200 pt-4 md:flex-row md:items-end">

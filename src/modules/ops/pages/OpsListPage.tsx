@@ -63,7 +63,7 @@ export function OpsListPage() {
       </div>
 
       <div className="space-y-1">
-        <PdfActions input={{ mes, tipo }} label="Generar reporte del mes (PDF)" disabled={!mes} />
+        <PdfActions input={{ mes, tipo }} label="Generar reporte del mes (PDF)" nombre={`reporte-ops-${mes}.pdf`} disabled={!mes} />
         <p className="text-xs text-slate-500">El reporte incluye las OPS del mes y tipo elegidos, sin las anuladas.</p>
       </div>
 

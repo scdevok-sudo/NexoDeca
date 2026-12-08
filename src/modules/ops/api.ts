@@ -87,10 +87,10 @@ export const setOpStatus = (id: UUID, estado: OpEstado) => call('set_op_status',
 export const signOp = (id: UUID, png: string) => call('sign_op', { p_id: id, p_png: png });
 export const voidOp = (id: UUID, motivo: string) => call('void_op', { p_id: id, p_motivo: motivo });
 
-/** POST functions/ops-report — PDF de una OPS o del mes. El enlace vence a los 7 días. */
-export async function createOpsPdf(input: { opId: UUID } | { mes: string; tipo?: string }): Promise<{ url: string; nombre: string }> {
-  const { data, error } = await supabase.functions.invoke<{ url: string; nombre: string }>('ops-report', { body: input });
+/** POST functions/ops-report — PDF de una OPS o del mes. Llega en la respuesta autenticada (sin enlaces públicos). */
+export async function createOpsPdf(input: { opId: UUID } | { mes: string; tipo?: string }): Promise<Blob> {
+  const { data, error } = await supabase.functions.invoke<Blob>('ops-report', { body: input });
   if (error) throw await fromFunctionsError(error);
-  if (!data) throw new ApiError(500, 'Respuesta vacía del servidor');
+  if (!(data instanceof Blob)) throw new ApiError(500, 'El servidor no devolvió el PDF');
   return data;
 }

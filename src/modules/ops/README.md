@@ -7,7 +7,7 @@ Fuente: `docs/spec-fase2-sgi-alcance-cerrado.md` (F8) y `docs/reunion-juan-08-di
 - Ven todas: Gerente y Resp. de Seg. e Higiene. Supervisor y Capacitador, solo las propias.
 - Número correlativo sin huecos. El contenido no se edita: cambia el estado, se firma o se anula (Gerente / Resp.).
 - La persona observada firma en el dispositivo de quien cargó. Queda "pendiente de firma" hasta entonces.
-- Reporte PDF por mes o de una OPS; enlace compartible que vence a los 7 días.
+- Reporte PDF por mes o de una OPS, descargado con sesión; "Compartir enlace" abre la app y pide ingresar.
 
 ## Piezas
 - Base: `0033_ops.sql` (tablas, RLS, RPC y conductas **de ejemplo**).

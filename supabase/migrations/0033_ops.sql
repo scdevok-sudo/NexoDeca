@@ -235,12 +235,6 @@ grant execute on function public.op_personnel_options(), public.create_op(jsonb)
   public.sign_op(uuid, text), public.void_op(uuid, text) to authenticated;
 
 -- ============================================================
--- Reportes en PDF (los genera la Edge Function ops-report; bucket privado sin policies)
--- ============================================================
-insert into storage.buckets (id, name, public) values ('reportes-ops', 'reportes-ops', false)
-on conflict (id) do nothing;
-
--- ============================================================
 -- Conductas DE EJEMPLO
 -- ============================================================
 -- TODO(consultar a Santi): la lista real de conductas y grupos la tiene que mandar Juan (decisión D5 del anexo).
