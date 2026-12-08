@@ -11,7 +11,7 @@
 import { HttpError, forbidden, unauthorized } from './errors.ts';
 import { adminClient } from './supabase.ts';
 
-export const ROLES = ['gerente', 'capacitador', 'supervisor', 'responsable_sht'] as const;
+export const ROLES = ['gerente', 'capacitador', 'supervisor', 'responsable_sht', 'operario'] as const;
 export type Role = (typeof ROLES)[number];
 
 export interface AuthedUser {

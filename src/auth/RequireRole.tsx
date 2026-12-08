@@ -30,7 +30,9 @@ export function RequireRole({ roles, children }: Props) {
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
-  if (user.mustChangePassword) return <Navigate to="/cambiar-password" replace />;
+  if (user.mustChangePassword) {
+    return <Navigate to="/cambiar-password" replace state={{ from: location.pathname + location.search }} />;
+  }
   if (!roles.includes(user.rol)) {
     return (
       <div className="p-8 text-center">

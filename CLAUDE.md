@@ -1,7 +1,7 @@
 # CLAUDE.md — SGI Deca (Fase 1: Capacitaciones)
 
 ## Qué es
-Sistema de Gestión Integral para Nexoris / Deca Electromecánica. Fase 1 = solo Capacitaciones, un único cliente. Roles: Gerente, Capacitador, Supervisor y Responsable de Seg. e Higiene (login con DNI o email, Supabase Auth). El Operario NO tiene login: consulta pública por DNI exacto en `/consulta`.
+Sistema de Gestión Integral para Nexoris / Deca Electromecánica. Fase 1 = solo Capacitaciones, un único cliente. Roles: Gerente, Capacitador, Supervisor, Responsable de Seg. e Higiene y Operario (login con DNI o email, Supabase Auth). El Operario entra para hacer sus cursos online y ver procedimientos; la consulta pública de certificados por DNI exacto en `/consulta` sigue sin login.
 
 ## Stack
 React + Vite + TypeScript + Tailwind (frontend) · Supabase (PostgreSQL, Auth, Storage, Edge Functions en Deno) · Vercel. Librerías: react-router-dom, @tanstack/react-query, react-hook-form, zod. No agregues otras sin consultar.
@@ -33,4 +33,4 @@ grep -r "TODO(consultar a Santi)" src supabase docs   # lo que la spec no define
 npx tsc --noEmit && npm run build && npm run lint
 ```
 
-Para probar pantallas sin login real: `VITE_DEV_BYPASS_ROLE=gerente|capacitador|supervisor|responsable_sht` en `.env` (solo DEV).
+Para probar pantallas sin login real: `VITE_DEV_BYPASS_ROLE=gerente|capacitador|supervisor|responsable_sht|operario` en `.env` (solo DEV).

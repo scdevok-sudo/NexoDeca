@@ -4,18 +4,21 @@
  * - Rutas: /cambiar-password (sesión) y /restablecer (enlace de recuperación por email).
  */
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../auth/useAuth';
 import { Aviso } from '../../../components/ui/Aviso';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { LINK_CLASS, buttonClass } from '../../../components/ui/styles';
+import { safeInternalPath } from '../../../lib/forms';
 import { AuthCard } from '../components/AuthCard';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 
 export function ChangePasswordPage({ recovery = false }: { recovery?: boolean }) {
   const { user, loading, signOut, reload } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const destino = safeInternalPath((location.state as { from?: unknown } | null)?.from);
   const [done, setDone] = useState(false);
 
   if (loading) return <EmptyState tone="loading" title="Cargando…" />;
@@ -40,8 +43,8 @@ export function ChangePasswordPage({ recovery = false }: { recovery?: boolean })
       {done ? (
         <div className="space-y-4">
           <Aviso tono="verde">La contraseña quedó cambiada.</Aviso>
-          <Button className="w-full" onClick={() => navigate('/', { replace: true })}>
-            Ir al inicio
+          <Button className="w-full" onClick={() => navigate(destino, { replace: true })}>
+            Continuar
           </Button>
         </div>
       ) : (

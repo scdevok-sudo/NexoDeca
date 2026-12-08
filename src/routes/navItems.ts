@@ -19,16 +19,18 @@ import {
   GraduationCap,
   HardHat,
   History,
+  Laptop,
   LayoutDashboard,
   ListChecks,
   MessageCircle,
+  MonitorPlay,
   ShieldCheck,
   Truck,
   UserCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { TODOS_LOS_ROLES } from '../lib/constants';
+import { ROLES_A_CARGO, TODOS_LOS_ROLES } from '../lib/constants';
 import type { Role } from '../types/common';
 
 export interface NavItem {
@@ -57,10 +59,12 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Plan Anual', to: '/plan', Icono: Calendar, roles: AMBOS, grupo: 'formacion' },
   { label: 'Vencimientos', to: '/compliance', Icono: AlertTriangle, roles: AMBOS, grupo: 'formacion' },
   { label: 'Reporte Mensual', to: '/reports', Icono: FileBarChart, roles: AMBOS, grupo: 'formacion' },
-  { label: 'OPS', to: '/ops', Icono: Eye, roles: TODOS_LOS_ROLES, grupo: 'auditorias-operativas' },
+  { label: 'Cursos', menuLabel: 'Cursos online', to: '/cursos', Icono: Laptop, roles: ['gerente', 'capacitador', 'responsable_sht'], grupo: 'formacion' },
+  { label: 'OPS', to: '/ops', Icono: Eye, roles: ROLES_A_CARGO, grupo: 'auditorias-operativas' },
   { label: 'Frentes', menuLabel: 'Auditorías de frentes de trabajo', to: '/auditorias/frentes', Icono: HardHat, roles: GERENTE, fase2: true, grupo: 'auditorias-operativas' },
   { label: 'Visitas', menuLabel: 'Visitas gerenciales', to: '/auditorias/visitas', Icono: UserCheck, roles: GERENTE, fase2: true, grupo: 'auditorias-operativas' },
   { label: 'Inspecciones', menuLabel: 'Inspecciones de seguridad', to: '/auditorias/inspecciones', Icono: ShieldCheck, roles: GERENTE, fase2: true, grupo: 'auditorias-operativas' },
+  { label: 'Mis cursos', to: '/mis-cursos', Icono: MonitorPlay, roles: TODOS_LOS_ROLES },
   { label: 'Procedimientos', to: '/procedimientos', Icono: FileText, roles: TODOS_LOS_ROLES },
   { label: 'Consultas', to: '/comunicaciones', Icono: MessageCircle, roles: GERENTE, fase2: true },
   { label: 'Historial', to: '/historial', Icono: History, roles: GERENTE, fase2: true },

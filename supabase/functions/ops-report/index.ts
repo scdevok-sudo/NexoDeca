@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
   if (cors) return cors;
 
   try {
-    const caller = await requireRole(req, [...ROLES]);
+    const caller = await requireRole(req, ROLES.filter((r) => r !== 'operario'));
     if (req.method !== 'POST') throw new HttpError(405, 'Método no permitido');
     const body = await readJsonLimited(req, 512);
 

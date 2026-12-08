@@ -11,7 +11,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireRole } from '../auth/RequireRole';
 import { useAuth } from '../auth/useAuth';
-import { TODOS_LOS_ROLES } from '../lib/constants';
+import { ROLES_A_CARGO, TODOS_LOS_ROLES } from '../lib/constants';
 import { AppShell } from '../components/layout/AppShell';
 import { EmptyState } from '../components/ui/EmptyState';
 
@@ -34,6 +34,10 @@ const PublicLookupPage = lazy(() => import('../modules/certificates').then((m) =
 const SignatureSettingsPage = lazy(() => import('../modules/certificates').then((m) => ({ default: m.SignatureSettingsPage })));
 const CompliancePage = lazy(() => import('../modules/compliance').then((m) => ({ default: m.CompliancePage })));
 const ProceduresPage = lazy(() => import('../modules/procedures/ProceduresPage').then((m) => ({ default: m.ProceduresPage })));
+const MyCoursesPage = lazy(() => import('../modules/courses').then((m) => ({ default: m.MyCoursesPage })));
+const TakeCoursePage = lazy(() => import('../modules/courses').then((m) => ({ default: m.TakeCoursePage })));
+const CoursesPage = lazy(() => import('../modules/courses').then((m) => ({ default: m.CoursesPage })));
+const CourseEditPage = lazy(() => import('../modules/courses').then((m) => ({ default: m.CourseEditPage })));
 const ReportsPage = lazy(() => import('../modules/reports').then((m) => ({ default: m.ReportsPage })));
 const DashboardPage = lazy(() => import('../modules/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const EquiposPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.EquiposPage })));
@@ -49,7 +53,8 @@ const HistorialPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) 
 /** Pantalla de inicio según el rol. */
 function Home() {
   const { user } = useAuth();
-  const inicio = user?.rol === 'gerente' || user?.rol === 'capacitador' ? '/trainings' : '/ops';
+  const inicio =
+    user?.rol === 'gerente' || user?.rol === 'capacitador' ? '/trainings' : user?.rol === 'operario' ? '/mis-cursos' : '/ops';
   return <Navigate to={inicio} replace />;
 }
 
@@ -199,8 +204,34 @@ export function AppRoutes() {
             </RequireRole>
           }
         />
-        {/* Los cuatro roles (guard del layout). RLS decide qué OPS ve cada uno. */}
-        <Route path="/ops" element={<OpsListPage />} />
+        {/* PERMISOS: cada persona ve solo sus cursos (my_courses, 0037). */}
+        <Route path="/mis-cursos" element={<MyCoursesPage />} />
+        <Route path="/mis-cursos/curso/:courseId" element={<TakeCoursePage />} />
+        <Route
+          path="/cursos"
+          element={
+            <RequireRole roles={['gerente', 'capacitador', 'responsable_sht']}>
+              <CoursesPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/cursos/:id"
+          element={
+            <RequireRole roles={['gerente', 'capacitador']}>
+              <CourseEditPage />
+            </RequireRole>
+          }
+        />
+        {/* Todos menos el Operario. RLS decide qué OPS ve cada uno. */}
+        <Route
+          path="/ops"
+          element={
+            <RequireRole roles={ROLES_A_CARGO}>
+              <OpsListPage />
+            </RequireRole>
+          }
+        />
         <Route path="/procedimientos" element={<ProceduresPage />} />
         <Route
           path="/auditorias/frentes"
@@ -226,8 +257,22 @@ export function AppRoutes() {
             </RequireRole>
           }
         />
-        <Route path="/ops/new" element={<OpsNewPage />} />
-        <Route path="/ops/:id" element={<OpsDetailPage />} />
+        <Route
+          path="/ops/new"
+          element={
+            <RequireRole roles={ROLES_A_CARGO}>
+              <OpsNewPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/ops/:id"
+          element={
+            <RequireRole roles={ROLES_A_CARGO}>
+              <OpsDetailPage />
+            </RequireRole>
+          }
+        />
         <Route
           path="/comunicaciones"
           element={
