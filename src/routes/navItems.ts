@@ -41,7 +41,7 @@ export interface NavItem {
   /** Placeholder "Disponible en la Fase 2" (sin datos). */
   fase2?: boolean;
   /** En el nav de escritorio va dentro de un desplegable (en la barra mobile queda en la lista plana). */
-  grupo?: 'administracion' | 'auditorias-operativas';
+  grupo?: 'formacion' | 'auditorias-operativas' | 'administracion';
 }
 
 const AMBOS: Role[] = ['gerente', 'capacitador'];
@@ -52,11 +52,11 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Personal', to: '/personnel', Icono: Users, roles: AMBOS },
   { label: 'Puestos', to: '/positions', Icono: Briefcase, roles: AMBOS },
   { label: 'Equipos', to: '/equipos', Icono: Truck, roles: GERENTE, fase2: true },
-  { label: 'Formación', to: '/trainings', Icono: BookOpen, roles: AMBOS },
-  { label: 'Catálogo', to: '/topics', Icono: ListChecks, roles: AMBOS },
-  { label: 'Plan Anual', to: '/plan', Icono: Calendar, roles: AMBOS },
-  { label: 'Vencimientos', to: '/compliance', Icono: AlertTriangle, roles: AMBOS },
-  { label: 'Reporte Mensual', to: '/reports', Icono: FileBarChart, roles: AMBOS },
+  { label: 'Formación', menuLabel: 'Formación dictada', to: '/trainings', Icono: BookOpen, roles: AMBOS, grupo: 'formacion' },
+  { label: 'Catálogo', to: '/topics', Icono: ListChecks, roles: AMBOS, grupo: 'formacion' },
+  { label: 'Plan Anual', to: '/plan', Icono: Calendar, roles: AMBOS, grupo: 'formacion' },
+  { label: 'Vencimientos', to: '/compliance', Icono: AlertTriangle, roles: AMBOS, grupo: 'formacion' },
+  { label: 'Reporte Mensual', to: '/reports', Icono: FileBarChart, roles: AMBOS, grupo: 'formacion' },
   { label: 'OPS', to: '/ops', Icono: Eye, roles: TODOS_LOS_ROLES, grupo: 'auditorias-operativas' },
   { label: 'Frentes', menuLabel: 'Auditorías de frentes de trabajo', to: '/auditorias/frentes', Icono: HardHat, roles: GERENTE, fase2: true, grupo: 'auditorias-operativas' },
   { label: 'Visitas', menuLabel: 'Visitas gerenciales', to: '/auditorias/visitas', Icono: UserCheck, roles: GERENTE, fase2: true, grupo: 'auditorias-operativas' },
