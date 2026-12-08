@@ -19,7 +19,7 @@ React + Vite + TypeScript + Tailwind (frontend) · Supabase (PostgreSQL, Auth, S
 4. Validar en cliente (zod) Y en servidor.
 5. Responsive en los 3 breakpoints: < 767px, 768–1024px (`md:`), > 1025px (`lg:`).
 6. Nunca DELETE físico de personas, puestos, temas ni capacitaciones: se desactiva o se anula. El nro de registro de una capacitación es correlativo y no se reutiliza. El PDF de un certificado es inmutable y versionado.
-7. No construyas Fase 2: inspecciones/QR, choferes, OPS, dashboard con gráficos, login con Google, firma digital, emails automáticos, multi-cliente.
+7. Fase 2 en construcción según `docs/spec-fase2-sgi-alcance-cerrado.md` y `docs/reunion-juan-08-dic-ajustes-alcance.md`. El anticipo de Fase 2 ya entró (confirmado 08/12): OPS y Consultas se construyen completas, no como placeholder. Multi-cliente sigue fuera de alcance.
 8. Código y comentarios en el estilo del repo: español rioplatense, con `TODO(Mx)`, `REGLA DE NEGOCIO:` y `PERMISOS:`.
 
 ## Tareas pendientes

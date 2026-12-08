@@ -6,3 +6,7 @@ dist
 .DS_Store
 supabase/.branches
 supabase/.temp
+
+# Zips/materiales que Deca comparte por Drive (pueden pesar GB, nunca van al repo)
+docs/*.zip
+*.zip
