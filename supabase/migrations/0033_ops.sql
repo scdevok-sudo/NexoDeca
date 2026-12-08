@@ -163,7 +163,8 @@ begin
   select apellido || ', ' || nombre into v_responsable
     from public.personnel where personnel.id = nullif(p ->> 'responsable_id', '')::uuid;
 
-  update public.ops_counter set ultimo = ultimo + 1 returning ultimo into v_numero;
+  -- El WHERE es obligatorio: Supabase rechaza un UPDATE sin él en las llamadas por API (pg-safeupdate).
+  update public.ops_counter set ultimo = ultimo + 1 where id returning ultimo into v_numero;
 
   insert into public.ops (
     numero, fecha, tipo, autor_id, autor_nombre, observado_id, observado_nombre,
