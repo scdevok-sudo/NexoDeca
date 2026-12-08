@@ -96,10 +96,11 @@ export function OpsNewPage() {
 
         <fieldset className="md:col-span-2">
           <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-600">Conductas observadas</legend>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-4">
             {(groups.data ?? []).map((g) => (
               <div key={g.id}>
                 <p className="mb-1 text-sm font-semibold text-slate-900">{g.nombre}</p>
+                <div className="grid grid-cols-2 gap-x-4 lg:grid-cols-3">
                 {g.op_behaviors.map((b) => (
                   <label key={b.id} className="flex min-h-11 items-center gap-2 text-sm text-slate-700 sm:min-h-8">
                     <input
@@ -113,6 +114,7 @@ export function OpsNewPage() {
                     {b.nombre}
                   </label>
                 ))}
+                </div>
               </div>
             ))}
           </div>
