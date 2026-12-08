@@ -59,7 +59,7 @@ export function TrainingsListPage() {
   return (
     <section className="space-y-6">
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1"><h1 className="text-xl font-semibold text-slate-900">Capacitaciones dictadas</h1><p className="text-sm text-slate-600">Buscá por fecha, tema o capacitador y entrá al detalle para ver asistentes y certificados.</p></div>
+        <div className="space-y-1"><h1 className="text-xl font-semibold text-slate-900">Formación dictada</h1><p className="text-sm text-slate-600">Buscá por fecha, tema o capacitador y entrá al detalle para ver asistentes y certificados.</p></div>
         <Link
           to="/trainings/new"
           className={buttonClass('primary', 'text-center')}

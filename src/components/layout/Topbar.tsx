@@ -35,7 +35,7 @@ export function Topbar() {
             <img src={logoBlanco} alt="Deca Electromecánica" className="h-7 w-auto shrink-0" />
             <span className="hidden min-w-0 truncate border-l border-white/20 pl-3 leading-tight sm:block">
               <span className="block truncate text-sm font-semibold">SGI</span>
-              <span className="block truncate text-[11px] text-brand-300">Capacitaciones</span>
+              <span className="block truncate text-[11px] text-brand-300">Formación y Seguridad</span>
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-3">

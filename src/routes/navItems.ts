@@ -47,7 +47,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Personal', to: '/personnel', Icono: Users, roles: AMBOS },
   { label: 'Puestos', to: '/positions', Icono: Briefcase, roles: AMBOS },
   { label: 'Equipos', to: '/equipos', Icono: Truck, roles: GERENTE, fase2: true },
-  { label: 'Capacitaciones', to: '/trainings', Icono: BookOpen, roles: AMBOS },
+  { label: 'Formación', to: '/trainings', Icono: BookOpen, roles: AMBOS },
   { label: 'Catálogo', to: '/topics', Icono: ListChecks, roles: AMBOS },
   { label: 'Plan Anual', to: '/plan', Icono: Calendar, roles: AMBOS },
   { label: 'Vencimientos', to: '/compliance', Icono: AlertTriangle, roles: AMBOS },
