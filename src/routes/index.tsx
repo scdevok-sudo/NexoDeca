@@ -33,6 +33,7 @@ const CertificateVerifyPage = lazy(() => import('../modules/certificates').then(
 const PublicLookupPage = lazy(() => import('../modules/certificates').then((m) => ({ default: m.PublicLookupPage })));
 const SignatureSettingsPage = lazy(() => import('../modules/certificates').then((m) => ({ default: m.SignatureSettingsPage })));
 const CompliancePage = lazy(() => import('../modules/compliance').then((m) => ({ default: m.CompliancePage })));
+const ProceduresPage = lazy(() => import('../modules/procedures/ProceduresPage').then((m) => ({ default: m.ProceduresPage })));
 const ReportsPage = lazy(() => import('../modules/reports').then((m) => ({ default: m.ReportsPage })));
 const DashboardPage = lazy(() => import('../modules/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const EquiposPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.EquiposPage })));
@@ -197,6 +198,7 @@ export function AppRoutes() {
         />
         {/* Los cuatro roles (guard del layout). RLS decide qué OPS ve cada uno. */}
         <Route path="/ops" element={<OpsListPage />} />
+        <Route path="/procedimientos" element={<ProceduresPage />} />
         <Route path="/ops/new" element={<OpsNewPage />} />
         <Route path="/ops/:id" element={<OpsDetailPage />} />
         <Route
