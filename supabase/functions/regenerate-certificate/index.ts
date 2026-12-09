@@ -25,7 +25,8 @@ import { HttpError, badRequest, conflict, errorToResponse, jsonResponse, notFoun
 import { log } from '../_shared/logger.ts';
 import { readJsonLimited } from '../_shared/body.ts';
 import { adminClient } from '../_shared/supabase.ts';
-import { addMonths, buildPdf, esCursoOnline, hoyAr, loadShared } from '../_shared/certificate-pdf.ts';
+import { addMonths, buildPdf, hoyAr, loadShared } from '../_shared/certificate-pdf.ts';
+import { esCursoOnline } from '../_shared/curso-online.ts';
 
 const FN = 'regenerate-certificate';
 const BUCKET = 'certificados-pdf';

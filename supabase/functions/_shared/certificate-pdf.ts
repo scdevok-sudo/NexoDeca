@@ -13,6 +13,7 @@ import { log } from './logger.ts';
 import { adminClient } from './supabase.ts';
 import { logoDecaPng } from './logo-base64.ts';
 import { winAnsiSafe } from './pdf.ts';
+import { LEYENDA_ONLINE } from './curso-online.ts';
 
 const FN = 'certificate-pdf';
 const SIGNATURE_BUCKET = 'firmas-certificados';
@@ -53,12 +54,6 @@ export interface CertData {
   /** Aprobado como curso online: lleva LEYENDA_ONLINE. */
   online: boolean;
 }
-
-/** REGLA DE NEGOCIO (Santi, 2026-12-08): texto exacto para los certificados de cursos online. */
-export const LEYENDA_ONLINE = 'Capacitación teórica en línea. No constituye habilitación para operar equipos.';
-
-/** El temario de un curso online lo escribe submit_exam (0037) con este prefijo, y certificado ya no se edita. */
-export const esCursoOnline = (temario: string | null) => temario?.startsWith('Curso online: ') ?? false;
 
 /** AAAA-MM-DD → DD/MM/AAAA. */
 export function formatDate(iso: string): string {

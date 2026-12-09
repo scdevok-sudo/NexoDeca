@@ -63,6 +63,7 @@ export function CertificateVerifyPage() {
               <p className="text-2xl font-bold text-slate-900 md:text-3xl">{cert.nombreCompleto}</p>
               <p className="text-sm text-slate-500">aprobó la capacitación</p>
               <p className="text-lg font-semibold text-slate-900 md:text-xl">{cert.temaNombre}</p>
+              {cert.leyenda && <p className="text-sm font-semibold text-slate-900">{cert.leyenda}</p>}
               <dl className="grid gap-3 pt-4 text-sm md:grid-cols-3">
                 <div>
                   <dt className="text-slate-500">Dictada el</dt>

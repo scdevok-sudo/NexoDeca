@@ -9,7 +9,8 @@
 import { HttpError, badRequest, conflict, notFound } from './errors.ts';
 import { log } from './logger.ts';
 import { adminClient } from './supabase.ts';
-import { addMonths, buildPdf, esCursoOnline, hoyAr, loadShared } from './certificate-pdf.ts';
+import { addMonths, buildPdf, hoyAr, loadShared } from './certificate-pdf.ts';
+import { esCursoOnline } from './curso-online.ts';
 
 const BUCKET = 'certificados-pdf';
 

@@ -18,6 +18,7 @@ import { HttpError, errorToResponse, jsonResponse, notFound } from '../_shared/e
 import { log } from '../_shared/logger.ts';
 import { readJsonLimited } from '../_shared/body.ts';
 import { adminClient } from '../_shared/supabase.ts';
+import { LEYENDA_ONLINE, esCursoOnline } from '../_shared/curso-online.ts';
 
 const FN = 'certificate-verify';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,6 +55,15 @@ Deno.serve(async (req) => {
     if (row.estado !== 'vigente') estado = 'anulado';
     else if (row.vence_el && row.vence_el < hoy) estado = 'vencido';
 
+    const { data: origen, error: origenError } = await adminClient()
+      .from('certificates')
+      .select('training_attendees(trainings(temario))')
+      .eq('id', id)
+      .maybeSingle();
+    if (origenError) throw new HttpError(500, 'No se pudo hacer la verificación');
+    const temario = (origen as unknown as { training_attendees: { trainings: { temario: string | null } | null } | null } | null)
+      ?.training_attendees?.trainings?.temario;
+
     log(FN, 'info', 'verificación ok', { estado });
     return jsonResponse(200, {
       nombreCompleto: `${row.nombre} ${row.apellido}`,
@@ -62,6 +72,7 @@ Deno.serve(async (req) => {
       nroRegistro: row.numero_registro,
       venceEl: row.vence_el,
       estado,
+      leyenda: esCursoOnline(temario) ? LEYENDA_ONLINE : null,
     });
   } catch (err) {
     if (!(err instanceof HttpError && err.status === 404)) log(FN, 'error', 'falló', { error: String(err) });

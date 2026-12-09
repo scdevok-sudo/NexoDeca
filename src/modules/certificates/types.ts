@@ -62,6 +62,8 @@ export interface CertificateVerification {
   /** null si el tema no vence. */
   venceEl: ISODate | null;
   estado: VerifyStatus;
+  /** Aclaración de los cursos online; null en las presenciales. */
+  leyenda: string | null;
 }
 
 /** Firma del Responsable de Seguridad e Higiene (0029: una lista; solo la ve el Gerente). */
