@@ -14,7 +14,7 @@ import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
 import { buttonClass } from '../../../components/ui/styles';
 import { errorMessage } from '../../../lib/apiError';
-import { getOp, getSignature, setOpStatus, signOp, voidOp } from '../api';
+import { deriveOpRrhh, getOp, getSignature, setOpStatus, signOp, voidOp } from '../api';
 import { OpEstadoBadges, formatFecha } from '../components/OpsTable';
 import { PdfActions } from '../components/PdfActions';
 import { SignaturePad } from '../components/SignaturePad';
@@ -38,6 +38,7 @@ export function OpsDetailPage() {
   if (!op.data) return <EmptyState tone="error" title="No se pudo cargar la OPS" description={errorMessage(op.error)} />;
   const o = op.data;
   // PERMISOS: Gerente y Resp. de SyH anulan cualquiera; quien la cargó, la suya (void_op, 0040).
+  const puedeDerivar = user?.rol === 'gerente' || user?.rol === 'responsable_sht';
   const puedeAnular = user?.rol === 'gerente' || user?.rol === 'responsable_sht' || o.autor_id === user?.id;
 
   const datos: [string, string | null][] = [
@@ -118,6 +119,22 @@ export function OpsDetailPage() {
             onChange={(e) => action.mutate(() => setOpStatus(o.id, e.target.value as OpEstado))}
             options={Object.entries(ESTADO_LABELS).map(([value, label]) => ({ value, label }))}
           />
+        </div>
+      )}
+
+      {!o.anulada_at && (o.derivada_rrhh_at || puedeDerivar) && (
+        <div className={CARD + ' max-w-sm space-y-2'}>
+          <h2 className="font-medium text-slate-900">Apercibimiento</h2>
+          {o.derivada_rrhh_at ? (
+            <p className="text-sm text-slate-600">Derivada a RRHH el {new Date(o.derivada_rrhh_at).toLocaleDateString('es-AR')}.</p>
+          ) : (
+            <>
+              <p className="text-sm text-slate-600">Queda registrado en las estadísticas. No se puede deshacer.</p>
+              <Button variant="secondary" disabled={action.isPending} onClick={() => action.mutate(() => deriveOpRrhh(o.id))}>
+                Derivar a RRHH
+              </Button>
+            </>
+          )}
         </div>
       )}
 

@@ -32,9 +32,11 @@ export interface Op {
   medida_preventiva: string | null;
   plazo: ISODate | null;
   firmado_at: string | null;
+  /** Derivada a RRHH por apercibimiento (0042). Se marca una vez. */
+  derivada_rrhh_at: string | null;
   anulada_at: string | null;
   anulada_motivo: string | null;
-  op_selected_behaviors: { op_behaviors: { id: UUID; nombre: string } | null }[];
+  op_selected_behaviors: { op_behaviors: { id: UUID; nombre: string; op_behavior_groups: { nombre: string } | null } | null }[];
 }
 
 export interface OpFilters {

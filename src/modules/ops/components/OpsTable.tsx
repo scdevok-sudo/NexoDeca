@@ -17,6 +17,7 @@ export function OpEstadoBadges({ op }: { op: Op }) {
       <Badge tone={op.estado === 'cerrada' ? 'success' : 'neutral'}>{ESTADO_LABELS[op.estado]}</Badge>
       {!op.firmado_at && <Badge tone="warning">Pendiente de firma</Badge>}
       {vencida(op) && <Badge tone="danger">Plazo vencido</Badge>}
+      {op.derivada_rrhh_at && <Badge tone="warning">RRHH</Badge>}
     </span>
   );
 }

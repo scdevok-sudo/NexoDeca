@@ -51,3 +51,41 @@ export function desvios(ops: Op[]) {
     filas: [...map.values()].sort((a, b) => b.total - a.total || a.nombre.localeCompare(b.nombre)),
   };
 }
+
+export interface Frecuencia {
+  nombre: string;
+  total: number;
+}
+
+/**
+ * Desvíos predominantes de TODO el período filtrado (no mes a mes): las conductas marcadas en OPS negativas,
+ * y las categorías (grupos de conductas) a las que pertenecen, de la más repetida a la menos.
+ */
+export function desviosPeriodo(ops: Op[]): { conductas: Frecuencia[]; categorias: Frecuencia[] } {
+  const conductas = new Map<string, Frecuencia>();
+  const categorias = new Map<string, Frecuencia>();
+  for (const op of ops) {
+    if (op.tipo !== 'negativa') continue;
+    for (const { op_behaviors: b } of op.op_selected_behaviors) {
+      if (!b) continue;
+      const c = conductas.get(b.id) ?? { nombre: b.nombre, total: 0 };
+      c.total++;
+      conductas.set(b.id, c);
+      const g = b.op_behavior_groups?.nombre ?? 'Sin categoría';
+      const cat = categorias.get(g) ?? { nombre: g, total: 0 };
+      cat.total++;
+      categorias.set(g, cat);
+    }
+  }
+  const orden = (a: Frecuencia, b: Frecuencia) => b.total - a.total || a.nombre.localeCompare(b.nombre);
+  return { conductas: [...conductas.values()].sort(orden), categorias: [...categorias.values()].sort(orden) };
+}
+
+/** Proceso de las OPS (reunión 08/12): firma del observado, derivación a RRHH y estado del seguimiento. */
+export function proceso(ops: Op[]) {
+  return {
+    firmadas: ops.filter((o) => o.firmado_at).length,
+    sinFirma: ops.filter((o) => !o.firmado_at).length,
+    rrhh: ops.filter((o) => o.derivada_rrhh_at).length,
+  };
+}

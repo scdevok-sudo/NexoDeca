@@ -11,7 +11,7 @@ import type { BehaviorGroup, Op, OpEstado, OpFilters } from './types';
 const COLUMNS =
   'id, numero, fecha, tipo, estado, autor_id, autor_nombre, observado_id, observado_nombre, supervisor_nombre, ' +
   'responsable_nombre, obra, tarea, observacion, accion_inmediata, accion_correctiva, medida_preventiva, plazo, ' +
-  'firmado_at, anulada_at, anulada_motivo, op_selected_behaviors(op_behaviors(id, nombre))';
+  'firmado_at, derivada_rrhh_at, anulada_at, anulada_motivo, op_selected_behaviors(op_behaviors(id, nombre, op_behavior_groups(nombre)))';
 
 const LOTE = 1000;
 
@@ -85,6 +85,7 @@ async function call(fn: string, args: Record<string, unknown>): Promise<void> {
 
 export const setOpStatus = (id: UUID, estado: OpEstado) => call('set_op_status', { p_id: id, p_estado: estado });
 export const signOp = (id: UUID, png: string) => call('sign_op', { p_id: id, p_png: png });
+export const deriveOpRrhh = (id: UUID) => call('derive_op_rrhh', { p_id: id });
 export const voidOp = (id: UUID, motivo: string) => call('void_op', { p_id: id, p_motivo: motivo });
 
 /** POST functions/ops-report — PDF de una OPS o del mes. Llega en la respuesta autenticada (sin enlaces públicos). */

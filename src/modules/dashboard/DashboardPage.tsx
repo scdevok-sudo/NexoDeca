@@ -2,6 +2,7 @@
  * DashboardPage.tsx — Indicadores de OPS y formación (F9). Ruta: /dashboard · roles: gerente, responsable_sht.
  * PERMISOS: los datos salen con RLS (esos dos roles ven todas las OPS). El panel de formación usa compliance_upcoming,
  * habilitada para el Resp. de Seg. e Higiene en 0035.
+ * REGLA DE NEGOCIO: el ranking "por supervisor" cuenta quién CARGÓ más OPS (autor), como pidió Juan el 08/12.
  * TODO(consultar a Santi): gráficos de equipos y recursos cuando existan esos módulos (F1–F6).
  */
 import { useState } from 'react';
@@ -15,7 +16,7 @@ import { listOps } from '../ops/api';
 import { vencida } from '../ops/components/OpsTable';
 import { ESTADO_LABELS, type OpEstado } from '../ops/types';
 import { Bars, ChartCard } from './Charts';
-import { desvios, porMes, ranking } from './stats';
+import { desvios, desviosPeriodo, porMes, proceso, ranking } from './stats';
 
 const TOP = 10;
 const mesCorto = (m: string) => m.slice(5) + '/' + m.slice(2, 4);
@@ -26,6 +27,8 @@ export function DashboardPage() {
   const query = useQuery({ queryKey: ['ops', 'dashboard', desde, hasta], queryFn: () => listOps({ desde, hasta }) });
   const ops = (query.data ?? []).filter((o) => !o.anulada_at);
   const d = desvios(ops);
+  const dp = desviosPeriodo(ops);
+  const pr = proceso(ops);
   const maxCelda = Math.max(1, ...d.filas.flatMap((f) => Object.values(f.porMes)));
   const filas = (c: ReturnType<typeof ranking>) => c.slice(0, TOP).map((x) => ({ nombre: x.nombre, valores: [x.positivas, x.negativas] }));
 
@@ -34,6 +37,8 @@ export function DashboardPage() {
     ['Negativas', ops.filter((o) => o.tipo === 'negativa').length],
     ['Pendientes de firma', ops.filter((o) => !o.firmado_at).length],
     ['Con plazo vencido', ops.filter(vencida).length],
+    ['Firmadas por el observado', pr.firmadas],
+    ['Derivadas a RRHH', pr.rrhh],
   ] as const;
 
   return (
@@ -50,7 +55,7 @@ export function DashboardPage() {
         <EmptyState tone="error" title="No se pudieron calcular los indicadores" description={errorMessage(query.error)} />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
             {tarjetas.map(([label, valor]) => (
               <div key={label} className="rounded-lg border border-slate-200 bg-white p-3 shadow-card">
                 <p className="text-sm text-slate-500">{label}</p>
@@ -69,6 +74,19 @@ export function DashboardPage() {
             <ChartCard title="OPS por mes">
               <Bars rows={porMes(ops).map((x) => ({ nombre: mesCorto(x.nombre), valores: [x.positivas, x.negativas] }))} />
             </ChartCard>
+            <ChartCard title="Proceso de las OPS" note="Firma del observado y derivación a RRHH">
+              <Bars
+                rows={
+                  ops.length === 0
+                    ? []
+                    : [
+                        { nombre: 'Firmadas por el observado', valores: [pr.firmadas] },
+                        { nombre: 'Pendientes de firma', valores: [pr.sinFirma] },
+                        { nombre: 'Derivadas a RRHH', valores: [pr.rrhh] },
+                      ]
+                }
+              />
+            </ChartCard>
             <ChartCard title="Estado del seguimiento">
               <Bars
                 rows={
@@ -80,6 +98,15 @@ export function DashboardPage() {
                       }))
                 }
               />
+            </ChartCard>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <ChartCard title="Desvíos predominantes del período" note={`Conductas más repetidas en OPS negativas · primeras ${TOP}`}>
+              <Bars rows={dp.conductas.slice(0, TOP).map((x) => ({ nombre: x.nombre, valores: [x.total] }))} />
+            </ChartCard>
+            <ChartCard title="Desvíos por categoría" note="Grupo de conductas de las OPS negativas">
+              <Bars rows={dp.categorias.map((x) => ({ nombre: x.nombre, valores: [x.total] }))} />
             </ChartCard>
           </div>
 
