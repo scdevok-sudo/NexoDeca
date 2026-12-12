@@ -116,7 +116,11 @@ export function OpsDetailPage() {
             label="Estado del seguimiento"
             value={o.estado}
             disabled={action.isPending}
-            onChange={(e) => action.mutate(() => setOpStatus(o.id, e.target.value as OpEstado))}
+            onChange={(e) => {
+              // Se lee ANTES del mutate: el select es controlado y React lo devuelve al valor viejo antes de que corra la función.
+              const estado = e.target.value as OpEstado;
+              action.mutate(() => setOpStatus(o.id, estado));
+            }}
             options={Object.entries(ESTADO_LABELS).map(([value, label]) => ({ value, label }))}
           />
         </div>
