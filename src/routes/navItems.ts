@@ -30,7 +30,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { ROLES_A_CARGO, TODOS_LOS_ROLES } from '../lib/constants';
+import { ROLES_AUDITORIAS, ROLES_A_CARGO, TODOS_LOS_ROLES } from '../lib/constants';
 import type { Role } from '../types/common';
 
 export interface NavItem {
@@ -40,6 +40,8 @@ export interface NavItem {
   to: string;
   Icono: LucideIcon;
   roles: Role[];
+  /** Solo se muestra si la persona tiene algo para hacer ahí (hoy: "Mis cursos" con asignaciones). El Operario lo ve siempre. */
+  soloConDatos?: boolean;
   /** Placeholder "Disponible en la Fase 2" (sin datos). */
   fase2?: boolean;
   /** En el nav de escritorio va dentro de un desplegable (en la barra mobile queda en la lista plana). */
@@ -61,10 +63,10 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Reporte Mensual', to: '/reports', Icono: FileBarChart, roles: AMBOS, grupo: 'formacion' },
   { label: 'Cursos', menuLabel: 'Cursos online', to: '/cursos', Icono: Laptop, roles: ['gerente', 'capacitador', 'responsable_sht'], grupo: 'formacion' },
   { label: 'OPS', to: '/ops', Icono: Eye, roles: ROLES_A_CARGO, grupo: 'auditorias-operativas' },
-  { label: 'Frentes', menuLabel: 'Auditorías de frentes de trabajo', to: '/auditorias/frentes', Icono: HardHat, roles: GERENTE, fase2: true, grupo: 'auditorias-operativas' },
-  { label: 'Visitas', menuLabel: 'Visitas gerenciales', to: '/auditorias/visitas', Icono: UserCheck, roles: GERENTE, fase2: true, grupo: 'auditorias-operativas' },
-  { label: 'Inspecciones', menuLabel: 'Inspecciones de seguridad', to: '/auditorias/inspecciones', Icono: ShieldCheck, roles: GERENTE, fase2: true, grupo: 'auditorias-operativas' },
-  { label: 'Mis cursos', to: '/mis-cursos', Icono: MonitorPlay, roles: TODOS_LOS_ROLES },
+  { label: 'Frentes', menuLabel: 'Auditorías de frentes de trabajo', to: '/auditorias/frentes', Icono: HardHat, roles: ROLES_AUDITORIAS, fase2: true, grupo: 'auditorias-operativas' },
+  { label: 'Visitas', menuLabel: 'Visitas gerenciales', to: '/auditorias/visitas', Icono: UserCheck, roles: ROLES_AUDITORIAS, fase2: true, grupo: 'auditorias-operativas' },
+  { label: 'Inspecciones', menuLabel: 'Inspecciones de seguridad', to: '/auditorias/inspecciones', Icono: ShieldCheck, roles: ROLES_AUDITORIAS, fase2: true, grupo: 'auditorias-operativas' },
+  { label: 'Mis cursos', to: '/mis-cursos', Icono: MonitorPlay, roles: TODOS_LOS_ROLES, soloConDatos: true },
   { label: 'Procedimientos', to: '/procedimientos', Icono: FileText, roles: TODOS_LOS_ROLES },
   { label: 'Consultas', to: '/comunicaciones', Icono: MessageCircle, roles: TODOS_LOS_ROLES },
   { label: 'Historial', to: '/historial', Icono: History, roles: GERENTE, fase2: true },
@@ -73,8 +75,9 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 /** Ítems que el rol puede ver, en el orden del menú. */
-export function buildNav(rol: Role | undefined): NavItem[] {
-  return rol ? NAV_ITEMS.filter((i) => i.roles.includes(rol)) : [];
+export function buildNav(rol: Role | undefined, tieneCursos = true): NavItem[] {
+  // Los boletines son cursos de acceso libre: cualquier rol puede tener asignaciones, así que el ítem no se saca de ninguno.
+  return rol ? NAV_ITEMS.filter((i) => i.roles.includes(rol) && (!i.soloConDatos || rol === 'operario' || tieneCursos)) : [];
 }
 
 /** ¿La ruta actual es `to` o cuelga de `to`? */

@@ -1,5 +1,5 @@
 /**
- * ProceduresPage.tsx — Consulta de procedimientos (F7). Ruta: /procedimientos · los cuatro roles.
+ * ProceduresPage.tsx — Consulta de procedimientos (F7). Ruta: /procedimientos · los cinco roles.
  * PERMISOS: lectura por RLS; publicar solo el Gerente (RPC publish_procedure, 0034).
  * REGLA DE NEGOCIO: el documento no se sube; se enlaza el directorio compartido de Drive.
  */

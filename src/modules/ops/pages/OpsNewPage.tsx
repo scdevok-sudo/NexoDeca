@@ -1,11 +1,13 @@
 /**
- * pages/OpsNewPage.tsx — Alta de una OPS. Ruta: /ops/new · los cuatro roles.
+ * pages/OpsNewPage.tsx — Alta de una OPS. Ruta: /ops/new · todos los roles menos el Operario.
  * PERMISOS: la RPC create_op verifica el rol y valida todo.
  */
 import { useState, type FormEvent } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../../auth/useAuth';
+import { supabase } from '../../../lib/supabase';
 import { Aviso } from '../../../components/ui/Aviso';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -42,10 +44,21 @@ const AREAS = [
 export function OpsNewPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { user } = useAuth();
   const [v, setV] = useState<OpInput>(vacio);
+  const [supervisorEditado, setSupervisorEditado] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const people = useQuery({ queryKey: ['ops', 'people'], queryFn: listPeopleOptions });
   const groups = useQuery({ queryKey: ['ops', 'behaviors'], queryFn: listBehaviorGroups });
+  // Un Supervisor que carga una OPS queda como supervisor a cargo por defecto (editable: puede cargarla otro por él).
+  const miPersona = useQuery({
+    queryKey: ['ops', 'mi-persona', user?.id],
+    enabled: user?.rol === 'supervisor',
+    queryFn: async () => {
+      const { data } = await supabase.from('profiles').select('personnel_id').eq('id', user?.id ?? '').maybeSingle();
+      return (data?.personnel_id as string | null) ?? null;
+    },
+  });
   const create = useMutation({
     mutationFn: createOp,
     onSuccess: async (id) => {
@@ -54,19 +67,24 @@ export function OpsNewPage() {
     },
   });
 
+  const personaId = miPersona.data;
+  const hayPersona = !!personaId && (people.data ?? []).some((p) => p.id === personaId);
+  const supervisorId = supervisorEditado ? v.supervisor_id : hayPersona ? personaId! : '';
+
   const set = <K extends keyof OpInput>(key: K, value: OpInput[K]) => setV((prev) => ({ ...prev, [key]: value }));
   const options = (primera: string) =>
     [{ value: '', label: primera }].concat((people.data ?? []).map((p) => ({ value: p.id, label: p.nombre })));
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const result = opSchema.safeParse(v);
+    const datos = { ...v, supervisor_id: supervisorId };
+    const result = opSchema.safeParse(datos);
     if (!result.success) {
       setErrors(Object.fromEntries(result.error.issues.map((i) => [String(i.path[0]), i.message])));
       return;
     }
     setErrors({});
-    create.mutate(v);
+    create.mutate(datos);
   };
 
   return (
@@ -92,7 +110,7 @@ export function OpsNewPage() {
         <Input label="Obra / proyecto" maxLength={200} value={v.obra} error={errors.obra} onChange={(e) => set('obra', e.target.value)} />
         <Input label="Tarea" maxLength={200} value={v.tarea} error={errors.tarea} onChange={(e) => set('tarea', e.target.value)} />
         <Select label="Persona observada" options={options('Elegí una persona')} value={v.observado_id} error={errors.observado_id} onChange={(e) => set('observado_id', e.target.value)} />
-        <Select label="Supervisor a cargo (opcional)" options={options('Sin especificar')} value={v.supervisor_id} onChange={(e) => set('supervisor_id', e.target.value)} />
+        <Select label="Supervisor a cargo (opcional)" options={options('Sin especificar')} value={supervisorId} onChange={(e) => { setSupervisorEditado(true); set('supervisor_id', e.target.value); }} />
 
         <fieldset className="md:col-span-2">
           <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-600">Conductas observadas</legend>

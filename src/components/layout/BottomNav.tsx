@@ -11,8 +11,7 @@
 
 import { useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { useAuth } from '../../auth/useAuth';
-import { buildNav } from '../../routes/navItems';
+import { useNavItems } from '../../routes/useNavItems';
 
 /** Pestañas con etiqueta más larga que el ancho base (5.25rem): si no, quedan pegadas a la vecina. */
 const ANCHO_MIN: Record<string, string> = {
@@ -22,8 +21,7 @@ const ANCHO_MIN: Record<string, string> = {
 const ANCHO_BASE = 'min-w-[5.25rem]';
 
 export function BottomNav() {
-  const { user } = useAuth();
-  const items = buildNav(user?.rol);
+  const items = useNavItems();
   const { pathname } = useLocation();
   const rowRef = useRef<HTMLDivElement>(null);
 

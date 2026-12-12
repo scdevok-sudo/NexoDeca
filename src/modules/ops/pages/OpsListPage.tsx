@@ -1,5 +1,5 @@
 /**
- * pages/OpsListPage.tsx — Listado, filtros y reporte mensual. Ruta: /ops · los cuatro roles.
+ * pages/OpsListPage.tsx — Listado, filtros y reporte mensual. Ruta: /ops · todos los roles menos el Operario.
  * PERMISOS: RLS decide qué OPS ve cada uno.
  */
 import { useQuery } from '@tanstack/react-query';

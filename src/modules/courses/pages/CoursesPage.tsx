@@ -26,7 +26,7 @@ export function CoursesPage() {
   return (
     <section className="space-y-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <h1 className="text-xl font-semibold text-slate-900">Cursos online</h1>
+        <h1 className="text-xl font-semibold text-slate-900">{gestiona ? 'Cursos online' : 'Cursos online (solo consulta)'}</h1>
         {gestiona && (
           <div className="flex flex-wrap gap-2">
             <Button variant={vista === 'cursos' ? 'primary' : 'secondary'} onClick={() => setVista('cursos')}>

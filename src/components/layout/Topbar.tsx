@@ -10,7 +10,8 @@ import { Link, NavLink } from 'react-router-dom';
 import { ROLE_LABELS } from '../../lib/constants';
 import { useAuth } from '../../auth/useAuth';
 import { BookOpen, ClipboardCheck, Settings } from 'lucide-react';
-import { buildNav, type NavItem } from '../../routes/navItems';
+import type { NavItem } from '../../routes/navItems';
+import { useNavItems } from '../../routes/useNavItems';
 import { Button } from '../ui/Button';
 import { Avatar } from '../ui/Avatar';
 import { NavGroupMenu } from './NavGroupMenu';
@@ -19,7 +20,7 @@ import logoBlanco from '../../assets/logo-deca-blanco.png';
 export function Topbar() {
   const { user, signOut } = useAuth();
   const [busy, setBusy] = useState(false);
-  const items = buildNav(user?.rol);
+  const items = useNavItems();
   const mainItems = items.filter((i) => !i.grupo);
   const grupo = (g: NavItem['grupo']) => items.filter((i) => i.grupo === g);
   const handleSignOut = () => {

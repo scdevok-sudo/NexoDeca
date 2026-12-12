@@ -37,7 +37,8 @@ export function OpsDetailPage() {
   if (op.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
   if (!op.data) return <EmptyState tone="error" title="No se pudo cargar la OPS" description={errorMessage(op.error)} />;
   const o = op.data;
-  const puedeAnular = user?.rol === 'gerente' || user?.rol === 'responsable_sht';
+  // PERMISOS: Gerente y Resp. de SyH anulan cualquiera; quien la cargó, la suya (void_op, 0040).
+  const puedeAnular = user?.rol === 'gerente' || user?.rol === 'responsable_sht' || o.autor_id === user?.id;
 
   const datos: [string, string | null][] = [
     ['Fecha', formatFecha(o.fecha)],

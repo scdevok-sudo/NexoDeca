@@ -11,7 +11,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireRole } from '../auth/RequireRole';
 import { useAuth } from '../auth/useAuth';
-import { ROLES_A_CARGO, TODOS_LOS_ROLES } from '../lib/constants';
+import { ROLES_AUDITORIAS, ROLES_A_CARGO, TODOS_LOS_ROLES } from '../lib/constants';
 import { AppShell } from '../components/layout/AppShell';
 import { EmptyState } from '../components/ui/EmptyState';
 
@@ -53,8 +53,14 @@ const HistorialPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) 
 /** Pantalla de inicio según el rol. */
 function Home() {
   const { user } = useAuth();
-  const inicio =
-    user?.rol === 'gerente' || user?.rol === 'capacitador' ? '/trainings' : user?.rol === 'operario' ? '/mis-cursos' : '/ops';
+  const INICIO: Record<string, string> = {
+    gerente: '/trainings',
+    capacitador: '/trainings',
+    responsable_sht: '/dashboard',
+    supervisor: '/ops',
+    operario: '/mis-cursos',
+  };
+  const inicio = INICIO[user?.rol ?? ''] ?? '/ops';
   return <Navigate to={inicio} replace />;
 }
 
@@ -223,7 +229,7 @@ export function AppRoutes() {
             </RequireRole>
           }
         />
-        {/* Todos menos el Operario. RLS decide qué OPS ve cada uno. */}
+        {/* Todos menos el Operario (ROLES_A_CARGO). RLS decide qué OPS ve cada uno. */}
         <Route
           path="/ops"
           element={
@@ -236,7 +242,7 @@ export function AppRoutes() {
         <Route
           path="/auditorias/frentes"
           element={
-            <RequireRole roles={['gerente']}>
+            <RequireRole roles={ROLES_AUDITORIAS}>
               <FrentesPage />
             </RequireRole>
           }
@@ -244,7 +250,7 @@ export function AppRoutes() {
         <Route
           path="/auditorias/visitas"
           element={
-            <RequireRole roles={['gerente']}>
+            <RequireRole roles={ROLES_AUDITORIAS}>
               <VisitasPage />
             </RequireRole>
           }
@@ -252,7 +258,7 @@ export function AppRoutes() {
         <Route
           path="/auditorias/inspecciones"
           element={
-            <RequireRole roles={['gerente']}>
+            <RequireRole roles={ROLES_AUDITORIAS}>
               <InspeccionesPage />
             </RequireRole>
           }
