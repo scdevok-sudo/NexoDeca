@@ -3,7 +3,7 @@
  * REGLA DE NEGOCIO: acá queda solo lo que todavía no se construyó (estructura visible para el cliente).
  */
 
-import { HardHat, History, ShieldCheck, UserCheck, Wrench } from 'lucide-react';
+import { History, ShieldCheck, Wrench } from 'lucide-react';
 import { PhasePlaceholder } from '../../components/ui/PhasePlaceholder';
 
 export function EquiposPage() {
@@ -14,8 +14,8 @@ export function HistorialPage() {
 }
 
 // REGLA DE NEGOCIO: sin campos ni checklist hasta que Deca mande los formularios reales (no inventar).
-// TODO(consultar a Santi): completar cada una con el motor de checklist cuando lleguen las plantillas.
-function EnConstruccion({ title, icon }: { title: string; icon: typeof HardHat }) {
+// TODO(consultar a Santi): Inspecciones de seguridad espera los checklists reales (Frentes y Visitas ya están en modules/audits).
+function EnConstruccion({ title, icon }: { title: string; icon: typeof ShieldCheck }) {
   return (
     <PhasePlaceholder
       title={title}
@@ -24,12 +24,6 @@ function EnConstruccion({ title, icon }: { title: string; icon: typeof HardHat }
       description="A la espera de la plantilla de Deca."
     />
   );
-}
-export function FrentesPage() {
-  return <EnConstruccion title="Auditorías de frentes de trabajo" icon={HardHat} />;
-}
-export function VisitasPage() {
-  return <EnConstruccion title="Visitas gerenciales" icon={UserCheck} />;
 }
 export function InspeccionesPage() {
   return <EnConstruccion title="Inspecciones de seguridad" icon={ShieldCheck} />;

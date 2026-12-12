@@ -11,7 +11,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireRole } from '../auth/RequireRole';
 import { useAuth } from '../auth/useAuth';
-import { ROLES_AUDITORIAS, ROLES_A_CARGO, TODOS_LOS_ROLES } from '../lib/constants';
+import { ROLES_AUDITORIAS, ROLES_CARGA_AUDITORIAS, ROLES_A_CARGO, TODOS_LOS_ROLES } from '../lib/constants';
 import { AppShell } from '../components/layout/AppShell';
 import { EmptyState } from '../components/ui/EmptyState';
 
@@ -45,8 +45,9 @@ const OpsListPage = lazy(() => import('../modules/ops').then((m) => ({ default: 
 const OpsNewPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsNewPage })));
 const OpsDetailPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsDetailPage })));
 const ConsultasPage = lazy(() => import('../modules/consultas/ConsultasPage').then((m) => ({ default: m.ConsultasPage })));
-const FrentesPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.FrentesPage })));
-const VisitasPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.VisitasPage })));
+const AuditsListPage = lazy(() => import('../modules/audits').then((m) => ({ default: m.AuditsListPage })));
+const AuditNewPage = lazy(() => import('../modules/audits').then((m) => ({ default: m.AuditNewPage })));
+const AuditDetailPage = lazy(() => import('../modules/audits').then((m) => ({ default: m.AuditDetailPage })));
 const InspeccionesPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.InspeccionesPage })));
 const HistorialPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.HistorialPage })));
 
@@ -243,7 +244,23 @@ export function AppRoutes() {
           path="/auditorias/frentes"
           element={
             <RequireRole roles={ROLES_AUDITORIAS}>
-              <FrentesPage />
+              <AuditsListPage formulario="frente" />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/auditorias/frentes/nueva"
+          element={
+            <RequireRole roles={ROLES_CARGA_AUDITORIAS}>
+              <AuditNewPage formulario="frente" />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/auditorias/frentes/:id"
+          element={
+            <RequireRole roles={ROLES_AUDITORIAS}>
+              <AuditDetailPage formulario="frente" />
             </RequireRole>
           }
         />
@@ -251,7 +268,23 @@ export function AppRoutes() {
           path="/auditorias/visitas"
           element={
             <RequireRole roles={ROLES_AUDITORIAS}>
-              <VisitasPage />
+              <AuditsListPage formulario="visita" />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/auditorias/visitas/nueva"
+          element={
+            <RequireRole roles={ROLES_CARGA_AUDITORIAS}>
+              <AuditNewPage formulario="visita" />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/auditorias/visitas/:id"
+          element={
+            <RequireRole roles={ROLES_AUDITORIAS}>
+              <AuditDetailPage formulario="visita" />
             </RequireRole>
           }
         />

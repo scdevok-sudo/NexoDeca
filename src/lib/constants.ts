@@ -17,6 +17,8 @@ export const TODOS_LOS_ROLES = Object.keys(ROLE_LABELS) as Role[];
 export const ROLES_A_CARGO = TODOS_LOS_ROLES.filter((r) => r !== 'operario');
 /** Quién VE las auditorías operativas (frentes, visitas, inspecciones). El Supervisor ve solo las de su frente. */
 export const ROLES_AUDITORIAS: Role[] = ['gerente', 'responsable_sht', 'supervisor'];
+/** Quién CARGA frentes y visitas (reunión 20/11): Dirección y el técnico de SyH. El Supervisor es el observado. */
+export const ROLES_CARGA_AUDITORIAS: Role[] = ['gerente', 'responsable_sht'];
 
 export const TOPIC_TYPES = ['obligatorio', 'electivo'] as const;
 export const ATTENDANCE_RESULTS = ['aprobado', 'no_aprobado'] as const;
