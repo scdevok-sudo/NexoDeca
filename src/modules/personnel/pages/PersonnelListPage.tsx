@@ -3,7 +3,7 @@
  * Módulo: M2 · Gestión de Personal (spec §2)
  *
  * Qué tiene que hacer:
- *  - Capacitador: solo lectura.
+ *  - Capacitador: solo lectura de datos, pero puede elegir personas y asignarles cursos online.
  *  - Ruta: /personnel · roles: gerente, capacitador
  */
 
@@ -16,6 +16,7 @@ import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Modal } from '../../../components/ui/Modal';
 import { Pagination } from '../../../components/ui/Pagination';
+import { AssignCourseModal } from '../../courses';
 import { PersonForm } from '../components/PersonForm';
 import { PersonnelFilters } from '../components/PersonnelFilters';
 import { PersonnelImportModal } from '../components/PersonnelImportModal';
@@ -57,6 +58,8 @@ function writeFilters(f: Filters): URLSearchParams {
 export function PersonnelListPage() {
   const { user } = useAuth();
   const canEdit = user?.rol === 'gerente';
+  // PERMISOS: asignan cursos online el Gerente y el Capacitador (assign_course, 0037).
+  const canAssign = user?.rol === 'gerente' || user?.rol === 'capacitador';
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const paramsKey = params.toString();
@@ -69,6 +72,15 @@ export function PersonnelListPage() {
   const [importing, setImporting] = useState(false);
   const [toDeactivate, setToDeactivate] = useState<Person | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [elegidas, setElegidas] = useState<ReadonlySet<string>>(new Set());
+  const [asignando, setAsignando] = useState(false);
+  const toggle = (p: Person) =>
+    setElegidas((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(p.id)) next.add(p.id);
+      return next;
+    });
+  const activasDeLaPagina = (list.data?.data ?? []).filter((p) => p.activo);
 
   const confirmDeactivate = async () => {
     if (!toDeactivate) return;
@@ -102,6 +114,27 @@ export function PersonnelListPage() {
         <PersonnelFilters value={filters} onChange={(f) => setParams(writeFilters(f))} />
       </div>
 
+      {canAssign && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-card">
+          <p className="text-sm text-slate-700">
+            {elegidas.size ? `${elegidas.size} persona${elegidas.size === 1 ? '' : 's'} elegida${elegidas.size === 1 ? '' : 's'}` : 'Marcá personas para asignarles un curso online'}
+          </p>
+          <Button
+            variant="secondary"
+            disabled={!activasDeLaPagina.length}
+            onClick={() => setElegidas((prev) => new Set([...prev, ...activasDeLaPagina.map((p) => p.id)]))}
+          >
+            Elegir las de esta página
+          </Button>
+          <Button variant="secondary" disabled={!elegidas.size} onClick={() => setElegidas(new Set())}>
+            Limpiar
+          </Button>
+          <Button disabled={!elegidas.size} onClick={() => setAsignando(true)}>
+            Asignar curso
+          </Button>
+        </div>
+      )}
+
       <div className="rounded-lg border border-slate-200 bg-white shadow-card p-2">
         {list.isLoading ? (
           <EmptyState tone="loading" title="Cargando…" />
@@ -109,7 +142,13 @@ export function PersonnelListPage() {
           <EmptyState tone="error" title="No se pudo cargar el personal" description={errorMessage(list.error)} />
         ) : (
           <>
-            <PersonnelTable rows={list.data?.data ?? []} canEdit={canEdit} onDeactivate={setToDeactivate} />
+            <PersonnelTable
+              rows={list.data?.data ?? []}
+              canEdit={canEdit}
+              onDeactivate={setToDeactivate}
+              selected={canAssign ? elegidas : undefined}
+              onToggle={canAssign ? toggle : undefined}
+            />
             <Pagination
               page={filters.page}
               total={list.data?.total ?? 0}
@@ -118,6 +157,15 @@ export function PersonnelListPage() {
           </>
         )}
       </div>
+
+      {canAssign && (
+        <AssignCourseModal
+          open={asignando}
+          personIds={[...elegidas]}
+          onClose={() => setAsignando(false)}
+          onAssigned={() => setElegidas(new Set())}
+        />
+      )}
 
       {canEdit && (
         <>

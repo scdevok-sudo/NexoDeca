@@ -38,6 +38,13 @@ export async function materialUrl(path: string, nombre: string | null): Promise<
   return data.signedUrl;
 }
 
+/** Enlace para ver el material en pantalla (video, imagen, PDF) sin descargarlo. Dura una hora: alcanza para ver un video. */
+export async function materialInlineUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600);
+  if (error) throw new ApiError(404, 'No se pudo abrir el material');
+  return data.signedUrl;
+}
+
 export async function listCourses(): Promise<Course[]> {
   const { data, error } = await supabase
     .from('courses')
@@ -85,7 +92,7 @@ export async function saveCourse(id: string | null, form: CourseForm, file: File
   const nombre = file.name.normalize('NFD').replace(/[^\w.-]+/g, '_').slice(-120);
   const path = `${saved}/${crypto.randomUUID()}/${nombre}`;
   const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
-  if (error) throw new ApiError(400, 'El curso se guardó, pero el archivo no se pudo subir (PDF, Word, PowerPoint, imagen o MP4)');
+  if (error) throw new ApiError(400, 'El curso se guardó, pero el archivo no se pudo subir (PDF, Word, PowerPoint, imagen o video MP4/WebM)');
   await save(saved, { ...parsed.data, topic_id: await topicOf(saved), material_path: path, material_nombre: file.name });
   return saved;
 }

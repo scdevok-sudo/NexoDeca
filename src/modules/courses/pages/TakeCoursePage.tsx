@@ -11,7 +11,7 @@ import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { LINK_CLASS, buttonClass } from '../../../components/ui/styles';
 import { errorMessage } from '../../../lib/apiError';
-import { certificateUrl, confirmReading, examQuestions, materialUrl, myCourses, openCourse, submitExam } from '../api';
+import { certificateUrl, confirmReading, examQuestions, materialInlineUrl, materialUrl, myCourses, openCourse, submitExam } from '../api';
 import { EstadoBadge, fecha } from '../components/EstadoBadge';
 import type { ExamResult, MyCourse } from '../types';
 
@@ -47,6 +47,32 @@ export function TakeCoursePage() {
   );
 }
 
+const EXT_VIDEO = /\.(mp4|webm)$/i;
+const EXT_IMAGEN = /\.(png|jpe?g)$/i;
+const EXT_PDF = /\.pdf$/i;
+
+/** Muestra el material subido directo en la pantalla: video con reproductor, imagen, y el PDF en una pestaña. */
+function MaterialEnPantalla({ path, nombre }: { path: string; nombre: string | null }) {
+  const esVideo = EXT_VIDEO.test(nombre ?? path);
+  const esImagen = EXT_IMAGEN.test(nombre ?? path);
+  const url = useQuery({
+    queryKey: ['material-url', path],
+    queryFn: () => materialInlineUrl(path),
+    enabled: esVideo || esImagen,
+    staleTime: 50 * 60 * 1000,
+  });
+  if (!esVideo && !esImagen) return null;
+  if (url.isLoading) return <EmptyState tone="loading" title="Cargando el material…" />;
+  if (url.isError || !url.data) return <Aviso tono="rojo">{errorMessage(url.error)}</Aviso>;
+  return esVideo ? (
+    <video controls playsInline preload="metadata" controlsList="nodownload" src={url.data} className="w-full rounded-md bg-black">
+      Tu navegador no puede reproducir este video: descargalo con el botón de abajo.
+    </video>
+  ) : (
+    <img src={url.data} alt={nombre ?? 'Material del curso'} className="max-h-[32rem] w-full rounded-md border border-slate-200 object-contain" />
+  );
+}
+
 function Curso({ c }: { c: MyCourse }) {
   const qc = useQueryClient();
   const refrescar = () => qc.invalidateQueries({ queryKey: ['my-courses'] });
@@ -54,8 +80,9 @@ function Curso({ c }: { c: MyCourse }) {
   const [resultado, setResultado] = useState<ExamResult | null>(null);
 
   const material = useMutation({
-    mutationFn: async () => {
-      window.location.assign(await materialUrl(c.material_path!, c.material_nombre));
+    mutationFn: async (verEnPantalla: boolean) => {
+      if (verEnPantalla) window.open(await materialInlineUrl(c.material_path!), '_blank', 'noopener,noreferrer');
+      else window.location.assign(await materialUrl(c.material_path!, c.material_nombre));
     },
   });
   const confirmar = useMutation({ mutationFn: () => confirmReading(c.assignment_id), onSuccess: refrescar });
@@ -65,6 +92,8 @@ function Curso({ c }: { c: MyCourse }) {
     },
   });
   const puedeRendir = c.disponible && c.estado === 'pendiente';
+  const esVideo = EXT_VIDEO.test(c.material_nombre ?? c.material_path ?? '');
+  const verbo = esVideo ? 'Vi el video completo' : 'Leí el material completo';
 
   return (
     <>
@@ -103,6 +132,7 @@ function Curso({ c }: { c: MyCourse }) {
       {c.disponible && (
         <div className={CARD}>
           <h2 className="font-semibold text-slate-900">1. Material</h2>
+          {c.material_path && <MaterialEnPantalla path={c.material_path} nombre={c.material_nombre} />}
           <div className="flex flex-col gap-2 sm:flex-row">
             {c.material_url && (
               <a href={c.material_url} target="_blank" rel="noopener noreferrer" className={buttonClass('secondary')}>
@@ -110,8 +140,14 @@ function Curso({ c }: { c: MyCourse }) {
                 Abrir el enlace
               </a>
             )}
+            {c.material_path && EXT_PDF.test(c.material_nombre ?? c.material_path) && (
+              <Button variant="secondary" onClick={() => material.mutate(true)} loading={material.isPending}>
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                Ver en pantalla
+              </Button>
+            )}
             {c.material_path && (
-              <Button variant="secondary" onClick={() => material.mutate()} loading={material.isPending}>
+              <Button variant="secondary" onClick={() => material.mutate(false)} loading={material.isPending}>
                 <Download className="h-4 w-4" aria-hidden="true" />
                 Descargar {c.material_nombre}
               </Button>
@@ -119,16 +155,16 @@ function Curso({ c }: { c: MyCourse }) {
           </div>
           {material.isError && <Aviso tono="rojo">{errorMessage(material.error)}</Aviso>}
           {c.material_leido ? (
-            <p className="text-sm text-emerald-700">Confirmaste la lectura del material.</p>
+            <p className="text-sm text-emerald-700">{esVideo ? 'Confirmaste que viste el video.' : 'Confirmaste la lectura del material.'}</p>
           ) : (
             puedeRendir && (
               <>
                 <label className="flex min-h-11 items-center gap-2 text-sm text-slate-700">
                   <input type="checkbox" className="h-4 w-4" checked={leido} onChange={(e) => setLeido(e.target.checked)} />
-                  Leí el material completo
+                  {verbo}
                 </label>
                 <Button disabled={!leido} loading={confirmar.isPending} onClick={() => confirmar.mutate()}>
-                  Confirmar lectura
+                  {esVideo ? 'Confirmar que lo vi' : 'Confirmar lectura'}
                 </Button>
                 {confirmar.isError && <Aviso tono="rojo">{errorMessage(confirmar.error)}</Aviso>}
               </>
@@ -153,7 +189,7 @@ function Curso({ c }: { c: MyCourse }) {
           ) : (
             <p className="flex items-center gap-2 text-sm text-slate-500">
               <Lock className="h-4 w-4" aria-hidden="true" />
-              Se habilita cuando confirmes que leíste el material.
+              Se habilita cuando confirmes que {esVideo ? 'viste el video' : 'leíste el material'}.
             </p>
           )}
         </div>

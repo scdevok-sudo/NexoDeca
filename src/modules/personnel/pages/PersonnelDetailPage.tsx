@@ -17,6 +17,7 @@ import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { PersonCertificatesPanel } from '../../certificates';
+import { AssignCourseModal } from '../../courses';
 import { PersonOpsPanel } from '../../ops';
 import { PersonForm } from '../components/PersonForm';
 import { formatDate } from '../components/PersonnelTable';
@@ -28,6 +29,9 @@ export function PersonnelDetailPage() {
   const canEdit = user?.rol === 'gerente';
   const person = useGetPerson(id);
   const [editing, setEditing] = useState(false);
+  const [asignando, setAsignando] = useState(false);
+  // PERMISOS: asignan cursos online el Gerente y el Capacitador (assign_course, 0037).
+  const canAssign = user?.rol === 'gerente' || user?.rol === 'capacitador';
 
   if (person.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
   if (person.isError || !person.data) {
@@ -94,6 +98,15 @@ export function PersonnelDetailPage() {
           </>
         )}
       </div>
+
+      {canAssign && p.activo && (
+        <div>
+          <Button variant="secondary" onClick={() => setAsignando(true)}>
+            Asignar curso online
+          </Button>
+          <AssignCourseModal open={asignando} personIds={[p.id]} onClose={() => setAsignando(false)} />
+        </div>
+      )}
 
       {canEdit && (
         <Link to={`/personnel/accesos?dni=${p.dni}`} className={buttonClass('secondary')}>

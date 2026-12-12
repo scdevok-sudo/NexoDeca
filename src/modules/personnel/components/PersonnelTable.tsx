@@ -16,6 +16,9 @@ interface Props {
   rows: Person[];
   canEdit: boolean;
   onDeactivate: (person: Person) => void;
+  /** Selección múltiple para asignar cursos (Gerente y Capacitador). */
+  selected?: ReadonlySet<string>;
+  onToggle?: (person: Person) => void;
 }
 
 /** AAAA-MM-DD → DD/MM/AAAA sin pasar por Date (evita corrimientos de zona horaria). */
@@ -24,8 +27,26 @@ export function formatDate(iso: string): string {
   return d && m && y ? `${d}/${m}/${y}` : iso;
 }
 
-export function PersonnelTable({ rows, canEdit, onDeactivate }: Props) {
+export function PersonnelTable({ rows, canEdit, onDeactivate, selected, onToggle }: Props) {
   const columns: Column<Person>[] = [
+    ...(selected && onToggle
+      ? [
+          {
+            header: 'Elegir',
+            actions: true,
+            render: (p: Person) =>
+              p.activo ? (
+                <input
+                  type="checkbox"
+                  className="relative z-10 h-5 w-5"
+                  aria-label={`Elegir a ${p.apellido}, ${p.nombre}`}
+                  checked={selected.has(p.id)}
+                  onChange={() => onToggle(p)}
+                />
+              ) : null,
+          },
+        ]
+      : []),
     {
       header: 'Apellido y nombre',
       render: (p) => (

@@ -230,13 +230,13 @@ function Formulario({ course, initial }: { course: Course | null; initial: Cours
           />
           <FileInput
             label="Archivo (hasta 50 MB)"
-            accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.mp4"
+            accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.mp4,.webm"
             file={file}
             onChange={(f) => {
               setFile(f);
               setDirty(true);
             }}
-            hint={v.material_nombre ? `Cargado: ${v.material_nombre}` : 'PDF, Word, PowerPoint, imagen o MP4'}
+            hint={v.material_nombre ? `Cargado: ${v.material_nombre}` : 'PDF, Word, PowerPoint, imagen o video (MP4/WebM)'}
           />
         </div>
 
