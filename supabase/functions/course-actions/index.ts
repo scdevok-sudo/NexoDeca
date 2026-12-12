@@ -12,7 +12,7 @@
  */
 
 import qrcode from 'npm:qrcode-generator@1.4.4';
-import { handleCors } from '../_shared/cors.ts';
+import { appOrigin, handleCors } from '../_shared/cors.ts';
 import { requireUser } from '../_shared/auth.ts';
 import { HttpError, badRequest, conflict, errorToResponse, forbidden, jsonResponse, notFound } from '../_shared/errors.ts';
 import { log } from '../_shared/logger.ts';
@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
       if (!gestiona) throw forbidden();
       const courseId = typeof body.courseId === 'string' ? body.courseId : '';
       if (!UUID_RE.test(courseId)) throw badRequest('Curso inválido');
-      const origen = (Deno.env.get('PUBLIC_APP_URL') || Deno.env.get('ALLOWED_ORIGIN') || '').trim().replace(/\/+$/, '');
+      const origen = (Deno.env.get('PUBLIC_APP_URL') || appOrigin).trim().replace(/\/+$/, '');
       if (!origen) throw new HttpError(500, 'Falta configurar la dirección del sitio');
       const url = `${origen}/mis-cursos/curso/${courseId}`;
       const qr = qrcode(0, 'M');

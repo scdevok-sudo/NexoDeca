@@ -10,7 +10,7 @@
  * Requiere en Supabase: SMTP propio y `<ALLOWED_ORIGIN>/restablecer` en Auth → URL Configuration → Redirect URLs.
  */
 
-import { handleCors } from '../_shared/cors.ts';
+import { appOrigin, handleCors } from '../_shared/cors.ts';
 import { HttpError, badRequest, errorToResponse, jsonResponse } from '../_shared/errors.ts';
 import { log } from '../_shared/logger.ts';
 import { readJsonLimited } from '../_shared/body.ts';
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
         else email = deseado;
       }
       if (!esEmailInterno(email)) {
-        const origen = Deno.env.get('ALLOWED_ORIGIN')?.trim();
+        const origen = appOrigin;
         const { error } = await anonClient().auth.resetPasswordForEmail(
           email,
           origen ? { redirectTo: `${origen}/restablecer` } : {},

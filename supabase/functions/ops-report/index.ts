@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     const bytes = await buildOpsPdf(titulo, rows);
     log(FN, 'info', 'pdf generado', { por: caller.id, ops: rows.length });
     return new Response(new Blob([bytes as BlobPart]), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/pdf', 'Cache-Control': 'no-store' },
+      headers: { ...corsHeaders(), 'Content-Type': 'application/pdf', 'Cache-Control': 'no-store' },
     });
   } catch (err) {
     if (!(err instanceof HttpError)) log(FN, 'error', 'falló', { error: String(err) });
