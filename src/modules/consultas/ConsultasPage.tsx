@@ -148,9 +148,12 @@ function Ingresos() {
                 {c.derivacion && ` · Derivada a ${DERIVACIONES[c.derivacion]}`}
                 {c.responsable_nombre && ` · Responsable: ${c.responsable_nombre}`}
               </p>
-              <Button variant="secondary" onClick={() => setAbierta(c)}>
-                Gestionar
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" onClick={() => setAbierta(c)}>
+                  Gestionar
+                </Button>
+                {c.derivacion && <CopiarSinAutor c={c} />}
+              </div>
             </li>
           ))}
         </ul>
@@ -159,6 +162,26 @@ function Ingresos() {
         {abierta && <GestionForm c={abierta} onDone={() => setAbierta(null)} />}
       </Modal>
     </div>
+  );
+}
+
+/**
+ * REGLA DE NEGOCIO (reunión 08/12): al derivar (sobre todo a RRHH) no se propaga quién cargó el reclamo.
+ * Esto copia solo el tipo, la fecha y el texto, para pasárselo a quien lo recibe sin el nombre del autor.
+ */
+function CopiarSinAutor({ c }: { c: Ingreso }) {
+  const [copiado, setCopiado] = useState(false);
+  const copiar = () => {
+    const texto = `${TIPOS[c.tipo]} del ${new Date(c.created_at).toLocaleDateString('es-AR')}:\n${c.texto}`;
+    void navigator.clipboard.writeText(texto).then(() => {
+      setCopiado(true);
+      window.setTimeout(() => setCopiado(false), 2500);
+    });
+  };
+  return (
+    <Button variant="secondary" onClick={copiar}>
+      {copiado ? 'Copiado' : 'Copiar texto sin el nombre de quien cargó'}
+    </Button>
   );
 }
 
