@@ -17,6 +17,7 @@ import { errorMessage } from '../../../lib/apiError';
 import { deriveOpRrhh, getOp, getSignature, setOpStatus, signOp, voidOp } from '../api';
 import { OpEstadoBadges, formatFecha } from '../components/OpsTable';
 import { PdfActions } from '../components/PdfActions';
+import { ReopenForm } from '../components/ReopenForm';
 import { SignaturePad } from '../components/SignaturePad';
 import { ESTADO_LABELS, type OpEstado } from '../types';
 
@@ -27,6 +28,7 @@ export function OpsDetailPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [motivo, setMotivo] = useState('');
+  const [reapertura, setReapertura] = useState<OpEstado | null>(null);
   const op = useQuery({ queryKey: ['ops', 'detail', id], queryFn: () => getOp(id) });
   const firma = useQuery({ queryKey: ['ops', 'signature', id], queryFn: () => getSignature(id) });
   const action = useMutation({
@@ -114,15 +116,28 @@ export function OpsDetailPage() {
         <div className={CARD + ' max-w-sm'}>
           <Select
             label="Estado del seguimiento"
-            value={o.estado}
+            value={reapertura ?? o.estado}
             disabled={action.isPending}
             onChange={(e) => {
               // Se lee ANTES del mutate: el select es controlado y React lo devuelve al valor viejo antes de que corra la función.
               const estado = e.target.value as OpEstado;
-              action.mutate(() => setOpStatus(o.id, estado));
+              // Reabrir una OPS cerrada pide primero responsable y plazo (ReopenForm).
+              if (o.estado === 'cerrada') setReapertura(estado === 'cerrada' ? null : estado);
+              else action.mutate(() => setOpStatus(o.id, estado));
             }}
             options={Object.entries(ESTADO_LABELS).map(([value, label]) => ({ value, label }))}
           />
+          {reapertura && o.estado === 'cerrada' && (
+            <ReopenForm
+              key={o.id}
+              op={o}
+              saving={action.isPending}
+              onCancel={() => setReapertura(null)}
+              onConfirm={(seguimiento) =>
+                action.mutate(() => setOpStatus(o.id, reapertura, seguimiento), { onSuccess: () => setReapertura(null) })
+              }
+            />
+          )}
         </div>
       )}
 

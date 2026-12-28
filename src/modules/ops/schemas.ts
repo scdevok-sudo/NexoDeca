@@ -16,6 +16,7 @@ export const opSchema = z
     tipo: z.enum(['positiva', 'negativa'], 'Elegí el tipo'),
     observado_id: z.string().min(1, 'Elegí la persona observada'),
     supervisor_id: z.string(),
+    estado: z.enum(['abierta', 'cerrada'], 'Indicá si queda abierta o cerrada'),
     responsable_id: z.string(),
     obra: texto(200, 'Indicá la obra o proyecto'),
     tarea: texto(200, 'Indicá la tarea'),

@@ -23,6 +23,7 @@ export interface Op {
   observado_id: UUID;
   observado_nombre: string;
   supervisor_nombre: string | null;
+  responsable_id: UUID | null;
   responsable_nombre: string | null;
   obra: string;
   tarea: string;

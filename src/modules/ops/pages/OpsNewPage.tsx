@@ -23,6 +23,7 @@ const vacio = (): OpInput => ({
   tipo: 'negativa',
   observado_id: '',
   supervisor_id: '',
+  estado: 'abierta',
   responsable_id: '',
   obra: '',
   tarea: '',
@@ -77,7 +78,9 @@ export function OpsNewPage() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const datos = { ...v, supervisor_id: supervisorId };
+    // REGLA DE NEGOCIO: una OPS que se carga cerrada no lleva responsable ni plazo (create_op los descarta igual).
+    const sinSeguimiento = v.estado === 'cerrada' ? { responsable_id: '', plazo: '' } : {};
+    const datos = { ...v, ...sinSeguimiento, supervisor_id: supervisorId };
     const result = opSchema.safeParse(datos);
     if (!result.success) {
       setErrors(Object.fromEntries(result.error.issues.map((i) => [String(i.path[0]), i.message])));
@@ -147,8 +150,24 @@ export function OpsNewPage() {
           </label>
         ))}
 
-        <Select label="Responsable del seguimiento" options={options('Sin asignar')} value={v.responsable_id} onChange={(e) => set('responsable_id', e.target.value)} />
-        <Input label="Plazo de seguimiento" type="date" min={v.fecha} value={v.plazo} error={errors.plazo} onChange={(e) => set('plazo', e.target.value)} />
+        <div className="md:col-span-2 md:w-1/2 md:pr-2">
+          <Select
+            label="¿Queda abierta o cerrada?"
+            value={v.estado}
+            error={errors.estado}
+            onChange={(e) => set('estado', e.target.value as OpInput['estado'])}
+            options={[
+              { value: 'abierta', label: 'Abierta (necesita seguimiento)' },
+              { value: 'cerrada', label: 'Cerrada' },
+            ]}
+          />
+        </div>
+        {v.estado === 'abierta' && (
+          <>
+            <Select label="Responsable del seguimiento" options={options('Sin asignar')} value={v.responsable_id} onChange={(e) => set('responsable_id', e.target.value)} />
+            <Input label="Plazo de seguimiento" type="date" min={v.fecha} value={v.plazo} error={errors.plazo} onChange={(e) => set('plazo', e.target.value)} />
+          </>
+        )}
 
         {Object.keys(errors).length > 0 && (
           <Aviso tono="rojo" className="md:col-span-2">
