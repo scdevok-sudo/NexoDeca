@@ -12,6 +12,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Modal } from '../../components/ui/Modal';
 import { Select } from '../../components/ui/Select';
 import { errorMessage } from '../../lib/apiError';
+import { AREAS } from '../../lib/constants';
 import { listPeopleOptions } from '../ops/api';
 import {
   DERIVACIONES,
@@ -32,6 +33,8 @@ const AREA =
   'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500';
 const LABEL = 'mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600';
 const TONO = { recibida: 'warning', en_tratamiento: 'neutral', cerrada: 'success' } as const;
+
+const AREA_OPCIONES = AREAS.map((a) => ({ value: a, label: a }));
 
 const opciones = (mapa: Record<string, string>, vacio?: string) => [
   ...(vacio ? [{ value: '', label: vacio }] : []),
@@ -91,6 +94,7 @@ function Cabecera({ c }: { c: MiConsulta }) {
     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
       <Badge tone={TONO[c.estado]}>{ESTADOS[c.estado]}</Badge>
       <span className="font-semibold text-slate-700">{TIPOS[c.tipo]}</span>
+      <span>Para {c.area}</span>
       <span>{new Date(c.created_at).toLocaleDateString('es-AR')}</span>
     </div>
   );
@@ -123,15 +127,19 @@ function Ingresos() {
   const list = useQuery({ queryKey: ['consultas', 'ingresos'], queryFn: ingresos });
   const [estado, setEstado] = useState('');
   const [tipo, setTipo] = useState('');
+  const [area, setArea] = useState('');
   const [abierta, setAbierta] = useState<Ingreso | null>(null);
 
   if (list.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
   if (list.isError) return <EmptyState tone="error" title="No se pudieron cargar" description={errorMessage(list.error)} />;
-  const rows = (list.data ?? []).filter((c) => (!estado || c.estado === estado) && (!tipo || c.tipo === tipo));
+  const rows = (list.data ?? []).filter(
+    (c) => (!estado || c.estado === estado) && (!tipo || c.tipo === tipo) && (!area || c.area === area),
+  );
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-3">
+        <Select label="Área" value={area} onChange={(e) => setArea(e.target.value)} options={[{ value: '', label: 'Todas' }, ...AREA_OPCIONES]} />
         <Select label="Estado" value={estado} onChange={(e) => setEstado(e.target.value)} options={opciones(ESTADOS, 'Todos')} />
         <Select label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value)} options={opciones(TIPOS, 'Todos')} />
       </div>
@@ -188,6 +196,7 @@ function CopiarSinAutor({ c }: { c: Ingreso }) {
 function NuevaForm({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
   const [tipo, setTipo] = useState<MiConsulta['tipo']>('sugerencia');
+  const [area, setArea] = useState('');
   const [texto, setTexto] = useState('');
   const [invalid, setInvalid] = useState<string | null>(null);
   const crear = useMutation({
@@ -199,7 +208,7 @@ function NuevaForm({ onDone }: { onDone: () => void }) {
   });
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const result = consultaSchema.safeParse({ tipo, texto });
+    const result = consultaSchema.safeParse({ tipo, area, texto });
     setInvalid(result.success ? null : result.error.issues[0].message);
     if (result.success) crear.mutate(result.data);
   };
@@ -207,6 +216,12 @@ function NuevaForm({ onDone }: { onDone: () => void }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <Select label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value as MiConsulta['tipo'])} options={opciones(TIPOS)} />
+      <Select
+        label="Área destino"
+        value={area}
+        onChange={(e) => setArea(e.target.value)}
+        options={[{ value: '', label: 'Elegí el área' }, ...AREA_OPCIONES]}
+      />
       <label className="block text-sm">
         <span className={LABEL}>Detalle</span>
         <textarea className={AREA} rows={5} maxLength={2000} value={texto} onChange={(e) => setTexto(e.target.value)} />

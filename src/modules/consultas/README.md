@@ -9,3 +9,5 @@ Ficha: `docs/spec-fase2-sgi-alcance-cerrado.md` § F12. Base: `supabase/migratio
 - Confidencialidad frente a RRHH: quién cargó queda solo en la pantalla del Gerente y el Resp. de SyH. Para pasar el
   caso a quien lo recibe hay un botón que copia el texto sin el nombre del autor. No hay RRHH como rol del sistema.
 - Fuera de alcance: anónimo, adjuntos, chat entre usuarios, avisos por correo o WhatsApp.
+
+- Cada consulta lleva un Área destino (0047) para filtrar los ingresos; no cambia quién la ve.

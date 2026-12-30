@@ -3,6 +3,7 @@
  * PERMISOS: funciones de 0039. Los ingresos y su autor solo los devuelve la base a Gerente y Resp. de SyH.
  */
 import { z } from 'zod';
+import { AREAS, type Area } from '../../lib/constants';
 import { supabase } from '../../lib/supabase';
 import { ApiError, fromPostgrestError } from '../../lib/apiError';
 
@@ -13,6 +14,7 @@ export const DERIVACIONES = { mejora: 'Mejora', no_conformidad: 'No conformidad'
 export interface MiConsulta {
   id: string;
   tipo: keyof typeof TIPOS;
+  area: Area;
   texto: string;
   estado: keyof typeof ESTADOS;
   respuesta: string | null;
@@ -28,6 +30,7 @@ export interface Ingreso extends MiConsulta {
 
 export const consultaSchema = z.object({
   tipo: z.enum(['sugerencia', 'reclamo']),
+  area: z.enum(AREAS, 'Elegí el área a la que va'),
   texto: z.string().trim().min(1, 'Escribí tu consulta').max(2000),
 });
 
@@ -50,7 +53,7 @@ export const ingresos = () => rpc<Ingreso[]>('consultas_ingresos');
 export async function crearConsulta(input: z.input<typeof consultaSchema>): Promise<void> {
   const parsed = consultaSchema.safeParse(input);
   if (!parsed.success) throw new ApiError(400, parsed.error.issues[0].message);
-  await rpc('create_consulta', { p_tipo: parsed.data.tipo, p_texto: parsed.data.texto });
+  await rpc('create_consulta', { p_tipo: parsed.data.tipo, p_texto: parsed.data.texto, p_area: parsed.data.area });
 }
 
 export const gestionarConsulta = (id: string, g: Gestion) =>
