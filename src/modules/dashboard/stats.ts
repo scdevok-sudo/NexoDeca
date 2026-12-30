@@ -25,11 +25,6 @@ export function ranking(ops: Op[], de: (op: Op) => [id: string, nombre: string])
   return [...map.values()].sort((a, b) => total(b) - total(a) || a.nombre.localeCompare(b.nombre));
 }
 
-/** Por mes (AAAA-MM), en orden cronológico. */
-export function porMes(ops: Op[]): Conteo[] {
-  return ranking(ops, (o) => [o.fecha.slice(0, 7), o.fecha.slice(0, 7)]).sort((a, b) => a.nombre.localeCompare(b.nombre));
-}
-
 /** Desvíos (conductas marcadas en OPS negativas) por mes, las más repetidas primero. */
 export function desvios(ops: Op[]) {
   const meses = new Set<string>();
@@ -81,11 +76,17 @@ export function desviosPeriodo(ops: Op[]): { conductas: Frecuencia[]; categorias
   return { conductas: [...conductas.values()].sort(orden), categorias: [...categorias.values()].sort(orden) };
 }
 
-/** Proceso de las OPS (reunión 08/12): firma del observado, derivación a RRHH y estado del seguimiento. */
-export function proceso(ops: Op[]) {
-  return {
-    firmadas: ops.filter((o) => o.firmado_at).length,
-    sinFirma: ops.filter((o) => !o.firmado_at).length,
-    rrhh: ops.filter((o) => o.derivada_rrhh_at).length,
-  };
+/** Positivas y negativas de los `n` meses que terminan en `hasta` (AAAA-MM-DD), con los meses vacíos en cero. */
+export function ultimosMeses(ops: Op[], hasta: string, n = 6): Conteo[] {
+  const [anio, mes] = hasta.split('-').map(Number);
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(Date.UTC(anio, mes - n + i, 1));
+    const clave = d.toISOString().slice(0, 7);
+    const delMes = ops.filter((o) => o.fecha.startsWith(clave));
+    return {
+      nombre: clave.slice(5) + '/' + clave.slice(2, 4),
+      positivas: delMes.filter((o) => o.tipo === 'positiva').length,
+      negativas: delMes.filter((o) => o.tipo === 'negativa').length,
+    };
+  });
 }
