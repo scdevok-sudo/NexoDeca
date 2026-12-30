@@ -9,16 +9,26 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Input } from '../../components/ui/Input';
-import { errorMessage } from '../../lib/apiError';
+import { errorMessage, fromPostgrestError } from '../../lib/apiError';
+import { supabase } from '../../lib/supabase';
 import { todayISO } from '../../lib/dates';
 import { useUpcomingCompliance } from '../compliance';
 import { listOps } from '../ops/api';
 import { vencida } from '../ops/components/OpsTable';
 import { ESTADO_LABELS, type OpEstado } from '../ops/types';
 import { Bars, ChartCard } from './Charts';
+import { Donut } from './Donut';
 import { desvios, desviosPeriodo, porMes, proceso, ranking } from './stats';
 
 const TOP = 10;
+const COLOR_ESTADO: Record<OpEstado, string> = { abierta: '#f47230', en_seguimiento: '#257de0', cerrada: '#008a17' };
+
+/** Personal activo capacitado vs. sin capacitar (RPC training_coverage, 0049). PERMISOS: Gerente y Resp. SyH. */
+async function trainingCoverage() {
+  const { data, error } = await supabase.rpc('training_coverage');
+  if (error) throw fromPostgrestError(error);
+  return (data as { capacitados: number; sin_capacitar: number }[])[0];
+}
 const mesCorto = (m: string) => m.slice(5) + '/' + m.slice(2, 4);
 
 export function DashboardPage() {
@@ -44,6 +54,13 @@ export function DashboardPage() {
   return (
     <section className="space-y-6">
       <h1 className="text-xl font-semibold text-slate-900">Dashboard</h1>
+
+      <Formacion />
+
+      <div>
+        <h2 className="text-lg font-semibold text-slate-900">Auditorías operativas</h2>
+        <p className="text-sm text-slate-500">OPS del período elegido.</p>
+      </div>
       <div className="grid gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-card sm:grid-cols-2 md:max-w-lg">
         <Input label="Desde" type="date" value={desde} max={hasta} onChange={(e) => setDesde(e.target.value)} />
         <Input label="Hasta" type="date" value={hasta} min={desde} onChange={(e) => setHasta(e.target.value)} />
@@ -65,6 +82,16 @@ export function DashboardPage() {
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
+            <ChartCard title="Estado de las OPS" note="Seguimiento de las OPS del período">
+              <Donut
+                unidad="OPS"
+                porciones={(Object.keys(ESTADO_LABELS) as OpEstado[]).map((e) => ({
+                  nombre: ESTADO_LABELS[e],
+                  valor: ops.filter((o) => o.estado === e).length,
+                  color: COLOR_ESTADO[e],
+                }))}
+              />
+            </ChartCard>
             <ChartCard title="Ranking por empleado" note={`Persona observada · primeros ${TOP}`}>
               <Bars rows={filas(ranking(ops, (o) => [o.observado_id, o.observado_nombre]))} />
             </ChartCard>
@@ -84,18 +111,6 @@ export function DashboardPage() {
                         { nombre: 'Pendientes de firma', valores: [pr.sinFirma] },
                         { nombre: 'Derivadas a RRHH', valores: [pr.rrhh] },
                       ]
-                }
-              />
-            </ChartCard>
-            <ChartCard title="Estado del seguimiento">
-              <Bars
-                rows={
-                  ops.length === 0
-                    ? []
-                    : (Object.keys(ESTADO_LABELS) as OpEstado[]).map((e) => ({
-                        nombre: ESTADO_LABELS[e],
-                        valores: [ops.filter((o) => o.estado === e).length],
-                      }))
                 }
               />
             </ChartCard>
@@ -153,30 +168,53 @@ export function DashboardPage() {
           </ChartCard>
         </>
       )}
-
-      <Formacion />
     </section>
   );
 }
 
 function Formacion() {
   const list = useUpcomingCompliance({});
+  const cobertura = useQuery({ queryKey: ['trainings', 'coverage'], queryFn: trainingCoverage });
   const cuenta = (estado: string) => (list.data ?? []).filter((i) => i.estado === estado).length;
   return (
-    <ChartCard title="Formación obligatoria pendiente" note="Situación de hoy (no depende del período)">
-      {list.isLoading ? (
-        <EmptyState tone="loading" title="Calculando…" />
-      ) : list.isError ? (
-        <EmptyState tone="error" title="No se pudo calcular" description={errorMessage(list.error)} />
-      ) : (
-        <Bars
-          rows={[
-            { nombre: 'Nunca realizada', valores: [cuenta('nunca')] },
-            { nombre: 'Vencida', valores: [cuenta('vencida')] },
-            { nombre: 'Por vencer', valores: [cuenta('por_vencer')] },
-          ]}
-        />
-      )}
-    </ChartCard>
+    <div className="space-y-3">
+      <div>
+        <h2 className="text-lg font-semibold text-slate-900">Formación</h2>
+        <p className="text-sm text-slate-500">Situación de hoy (no depende del período).</p>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <ChartCard title="Personal capacitado" note="Personal activo con al menos un curso aprobado">
+          {cobertura.isLoading ? (
+            <EmptyState tone="loading" title="Calculando…" />
+          ) : cobertura.isError ? (
+            <EmptyState tone="error" title="No se pudo calcular" description={errorMessage(cobertura.error)} />
+          ) : (
+            <Donut
+              unidad="personas"
+              porciones={[
+                { nombre: 'Capacitado', valor: cobertura.data?.capacitados ?? 0, color: '#257de0' },
+                { nombre: 'Sin capacitar', valor: cobertura.data?.sin_capacitar ?? 0, color: '#f47230' },
+              ]}
+            />
+          )}
+        </ChartCard>
+        <ChartCard title="Formación obligatoria pendiente" note="Por persona y curso">
+          {list.isLoading ? (
+            <EmptyState tone="loading" title="Calculando…" />
+          ) : list.isError ? (
+            <EmptyState tone="error" title="No se pudo calcular" description={errorMessage(list.error)} />
+          ) : (
+            <Donut
+              unidad="pendientes"
+              porciones={[
+                { nombre: 'Nunca realizada', valor: cuenta('nunca'), color: '#dc3c3d' },
+                { nombre: 'Vencida', valor: cuenta('vencida'), color: '#eda100' },
+                { nombre: 'Por vencer', valor: cuenta('por_vencer'), color: '#257de0' },
+              ]}
+            />
+          )}
+        </ChartCard>
+      </div>
+    </div>
   );
 }
