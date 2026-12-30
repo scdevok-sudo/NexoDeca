@@ -98,12 +98,19 @@ export async function requestPasswordRecovery(dni: string): Promise<string> {
   return data?.message ?? '';
 }
 
-/** POST functions/change-password — PERMISOS: la propia cuenta (lo verifica la Edge Function). */
-export async function changePassword(input: { actual?: string; nueva: string }): Promise<void> {
+/** ¿La cuenta usa el email interno (@sin-email.invalid)? O sea, la persona todavía no cargó el suyo. */
+export async function sinEmailPropio(): Promise<boolean> {
   const { data } = await supabase.auth.getSession();
-  const email = data.session?.user.email;
-  const { error } = await supabase.functions.invoke('change-password', { body: input });
+  return data.session?.user.email?.endsWith('@sin-email.invalid') ?? false;
+}
+
+/** POST functions/change-password — PERMISOS: la propia cuenta (lo verifica la Edge Function). */
+export async function changePassword(input: { actual?: string; nueva: string; email?: string }): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  const { data: respuesta, error } = await supabase.functions.invoke<{ email?: string }>('change-password', { body: input });
   if (error) throw await fromFunctionsError(error);
+  // Si en este paso cargó su email, la cuenta pasa a ingresar con ese.
+  const email = respuesta?.email ?? data.session?.user.email;
   // Cambiar la contraseña desde el servidor cierra todas las sesiones: se abre una nueva con la que acaba de elegir.
   if (email) await supabase.auth.signInWithPassword({ email, password: input.nueva });
 }

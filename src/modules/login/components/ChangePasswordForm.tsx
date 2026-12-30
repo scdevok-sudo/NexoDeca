@@ -13,13 +13,16 @@ import { passwordNueva } from '../schemas';
 interface Props {
   /** false cuando la sesión viene del enlace de recuperación. */
   pedirActual: boolean;
+  /** Primer ingreso de alguien sin email: se ofrece cargarlo (opcional). */
+  pedirEmail?: boolean;
   onDone: () => void;
 }
 
-export function ChangePasswordForm({ pedirActual, onDone }: Props) {
+export function ChangePasswordForm({ pedirActual, pedirEmail = false, onDone }: Props) {
   const [actual, setActual] = useState('');
   const [nueva, setNueva] = useState('');
   const [repetida, setRepetida] = useState('');
+  const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -31,7 +34,7 @@ export function ChangePasswordForm({ pedirActual, onDone }: Props) {
     setError(null);
     setBusy(true);
     try {
-      await changePassword({ actual: pedirActual ? actual : undefined, nueva });
+      await changePassword({ actual: pedirActual ? actual : undefined, nueva, email: pedirEmail ? email.trim() : undefined });
       onDone();
     } catch (err) {
       setError(errorMessage(err));
@@ -59,6 +62,12 @@ export function ChangePasswordForm({ pedirActual, onDone }: Props) {
         value={repetida}
         onChange={(e) => setRepetida(e.target.value)}
       />
+      {pedirEmail && (
+        <div>
+          <Input label="Tu email (opcional)" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} />
+          <p className="mt-1 text-xs text-slate-500">Sirve para recuperar la contraseña si la olvidás.</p>
+        </div>
+      )}
       {error && <Aviso tono="rojo">{error}</Aviso>}
       <Button type="submit" className="w-full" loading={busy} disabled={(pedirActual && !actual) || !nueva || !repetida}>
         Guardar contraseña

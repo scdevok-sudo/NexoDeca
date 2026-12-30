@@ -3,7 +3,7 @@
  * contraseña provisoria.
  * - Rutas: /cambiar-password (sesión) y /restablecer (enlace de recuperación por email).
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../auth/useAuth';
 import { Aviso } from '../../../components/ui/Aviso';
@@ -11,6 +11,7 @@ import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { LINK_CLASS, buttonClass } from '../../../components/ui/styles';
 import { safeInternalPath } from '../../../lib/forms';
+import { sinEmailPropio } from '../api';
 import { AuthCard } from '../components/AuthCard';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 
@@ -20,6 +21,10 @@ export function ChangePasswordPage({ recovery = false }: { recovery?: boolean })
   const location = useLocation();
   const destino = safeInternalPath((location.state as { from?: unknown } | null)?.from);
   const [done, setDone] = useState(false);
+  const [sinEmail, setSinEmail] = useState(false);
+  useEffect(() => {
+    void sinEmailPropio().then(setSinEmail);
+  }, [user?.mustChangePassword]);
 
   if (loading) return <EmptyState tone="loading" title="Cargando…" />;
   if (!user) {
@@ -48,7 +53,7 @@ export function ChangePasswordPage({ recovery = false }: { recovery?: boolean })
           </Button>
         </div>
       ) : (
-        <ChangePasswordForm pedirActual={!recovery} onDone={() => void reload().then(() => setDone(true))} />
+        <ChangePasswordForm pedirActual={!recovery} pedirEmail={Boolean(user.mustChangePassword) && sinEmail} onDone={() => void reload().then(() => setDone(true))} />
       )}
       <p className="mt-4 text-center text-sm">
         {user.mustChangePassword ? (
