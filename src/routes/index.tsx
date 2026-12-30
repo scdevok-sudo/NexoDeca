@@ -11,7 +11,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireRole } from '../auth/RequireRole';
 import { useAuth } from '../auth/useAuth';
-import { ROLES_AUDITORIAS, ROLES_FRENTES, ROLES_CARGA_AUDITORIAS, ROLES_A_CARGO, TODOS_LOS_ROLES } from '../lib/constants';
+import { ROLES_AUDITORIAS, ROLES_FRENTES, ROLES_CARGA_AUDITORIAS, ROLES_CARGA_FRENTES, ROLES_A_CARGO, TODOS_LOS_ROLES } from '../lib/constants';
 import { AppShell } from '../components/layout/AppShell';
 import { EmptyState } from '../components/ui/EmptyState';
 
@@ -244,7 +244,7 @@ export function AppRoutes() {
         <Route
           path="/auditorias/frentes/nueva"
           element={
-            <RequireRole roles={ROLES_CARGA_AUDITORIAS}>
+            <RequireRole roles={ROLES_CARGA_FRENTES}>
               <AuditNewPage formulario="frente" />
             </RequireRole>
           }

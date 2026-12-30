@@ -5,6 +5,7 @@
  * REGLA DE NEGOCIO: OBRA (celdas combinadas; futura asociación con contratos) y LEGAJO se ignoran por ahora.
  * REGLA DE NEGOCIO: "NOMBRE Y APELLIDO" viene como "Apellido, Nombre". CATEGORIA es el puesto, sin lista cerrada;
  *   si viene vacía, la persona entra con el puesto "Sin categoría" para corregirla después.
+ * REGLA DE NEGOCIO: "Of. Especializado" y "Oficial Especializado" son el mismo puesto: "Of." se lee "Oficial".
  */
 
 import { normalizeHeader, normalizeKey, type CsvRow } from './csv.ts';
@@ -56,7 +57,7 @@ export function parseNomina(rows: CsvRow[]): { personas: PersonaNomina[]; rechaz
     const coma = completo.indexOf(',');
     const apellido = coma === -1 ? null : normalizeName(completo.slice(0, coma));
     const nombre = coma === -1 ? null : normalizeName(completo.slice(coma + 1));
-    const categoria = get('categoria').replace(/\s+/g, ' ');
+    const categoria = get('categoria').replace(/\s+/g, ' ').replace(/^of\.\s*/i, 'Oficial ');
 
     const motivos: string[] = [];
     if (!dni) motivos.push('DNI inválido (7 u 8 dígitos)');

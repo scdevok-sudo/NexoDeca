@@ -13,5 +13,5 @@ Dos formularios reales de Deca (en `docs/plantillas-deca-reales/`), con el mismo
 - **⚠ Polaridad invertida:** en Visitas, el punto 1 (superposición de tareas) tiene SI = problema. Las respuestas se guardan crudas; ojo con cualquier conteo.
 - **No incluye:** `Inspecciones de seguridad` (sigue como placeholder, espera los checklists reales).
 
-- Reunión 29/12: el Capacitador ve las de frentes de trabajo, sin cargar ni anular (0048). Inspecciones de seguridad
+- Reunión 29/12: el Capacitador (técnico de SyH) ve y carga las de frentes de trabajo, sin anular (0048). Inspecciones de seguridad
   salió de este menú: está dentro de Equipos, todavía en construcción.

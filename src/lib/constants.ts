@@ -17,10 +17,11 @@ export const TODOS_LOS_ROLES = Object.keys(ROLE_LABELS) as Role[];
 export const ROLES_A_CARGO = TODOS_LOS_ROLES.filter((r) => r !== 'operario');
 /** Quién VE las auditorías operativas (frentes, visitas, inspecciones). El Supervisor ve solo las de su frente. */
 export const ROLES_AUDITORIAS: Role[] = ['gerente', 'responsable_sht', 'supervisor'];
-/** Frentes de trabajo: además lo ve el Capacitador, sin cargar (reunión 29/12, 0048). */
+/** Frentes de trabajo: además lo ve y carga el Capacitador, que es el técnico de SyH (reunión 29/12, 0048). */
 export const ROLES_FRENTES: Role[] = [...ROLES_AUDITORIAS, 'capacitador'];
 /** Quién CARGA frentes y visitas (reunión 20/11): Dirección y el técnico de SyH. El Supervisor es el observado. */
 export const ROLES_CARGA_AUDITORIAS: Role[] = ['gerente', 'responsable_sht'];
+export const ROLES_CARGA_FRENTES: Role[] = [...ROLES_CARGA_AUDITORIAS, 'capacitador'];
 
 /** Áreas de la empresa (reunión 29/12). Espejo de los CHECK de 0046 (personal) y 0047 (consultas). */
 export const AREAS = ['Dirección', 'Operaciones', 'Seguridad', 'Administración', 'Recursos Humanos', 'Calidad', 'General'] as const;
