@@ -5,10 +5,11 @@
 import { supabase } from '../../lib/supabase';
 import { ApiError, fromFunctionsError, fromPostgrestError } from '../../lib/apiError';
 import { courseSchema, type CourseForm } from './schemas';
-import type { BoardRow, Course, CoursePerson, ExamQuestion, ExamResult, MyCourse, TopicOption } from './types';
+import type { BoardRow, Course, CoursePerson, ExamQuestion, ExamResult, CourseHistoryRow, MyCourse, TrainingType } from './types';
 
 const BUCKET = 'cursos-material';
 const MAX_BYTES = 50 * 1024 * 1024;
+const TOPIC = 'training_topics(nombre, tipo, periodicidad_meses, training_topic_positions(position_id))';
 
 async function rpc<T>(nombre: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(nombre, args);
@@ -48,7 +49,7 @@ export async function materialInlineUrl(path: string): Promise<string> {
 export async function listCourses(): Promise<Course[]> {
   const { data, error } = await supabase
     .from('courses')
-    .select('*, training_topics(nombre, periodicidad_meses)')
+    .select(`*, ${TOPIC}`)
     .order('titulo')
     .order('version', { ascending: false });
   if (error) throw fromPostgrestError(error);
@@ -58,7 +59,7 @@ export async function listCourses(): Promise<Course[]> {
 export async function getCourse(id: string): Promise<{ course: Course; preguntas: CourseForm['preguntas'] }> {
   const { data, error } = await supabase
     .from('courses')
-    .select('*, training_topics(nombre, periodicidad_meses), course_questions(orden, enunciado, opciones, correcta)')
+    .select(`*, ${TOPIC}, course_questions(orden, enunciado, opciones, correcta)`)
     .eq('id', id)
     .order('orden', { referencedTable: 'course_questions' })
     .single();
@@ -72,11 +73,16 @@ export async function getCourse(id: string): Promise<{ course: Course; preguntas
   };
 }
 
-export async function topicOptions(): Promise<TopicOption[]> {
-  const { data, error } = await supabase.from('training_topics').select('id, nombre').eq('activo', true).order('nombre');
+export async function listTrainingTypes(): Promise<TrainingType[]> {
+  const { data, error } = await supabase.from('training_types').select('codigo, nombre, obligatorio, activo').order('orden');
   if (error) throw fromPostgrestError(error);
   return data;
 }
+
+/** Historial de cursos: todo lo dictado. PERMISOS: ven Gerente y Capacitador; activa/desactiva solo el Gerente (0044). */
+export const courseHistory = () => rpc<CourseHistoryRow[]>('course_history');
+export const setTopicActive = (topicId: string, activo: boolean) =>
+  rpc<void>('set_topic_active', { p_topic_id: topicId, p_activo: activo });
 
 /** Guarda el curso y, si se eligió un archivo, lo sube (la ruta necesita el id del curso). */
 export async function saveCourse(id: string | null, form: CourseForm, file: File | null): Promise<string> {
@@ -93,14 +99,8 @@ export async function saveCourse(id: string | null, form: CourseForm, file: File
   const path = `${saved}/${crypto.randomUUID()}/${nombre}`;
   const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
   if (error) throw new ApiError(400, 'El curso se guardó, pero el archivo no se pudo subir (PDF, Word, PowerPoint, imagen o video MP4/WebM)');
-  await save(saved, { ...parsed.data, topic_id: await topicOf(saved), material_path: path, material_nombre: file.name });
+  await save(saved, { ...parsed.data, material_path: path, material_nombre: file.name });
   return saved;
-}
-
-async function topicOf(courseId: string): Promise<string> {
-  const { data, error } = await supabase.from('courses').select('topic_id').eq('id', courseId).single();
-  if (error) throw fromPostgrestError(error);
-  return data.topic_id;
 }
 
 export const setCourseStatus = (id: string, estado: Course['estado'], revisadas = false) =>

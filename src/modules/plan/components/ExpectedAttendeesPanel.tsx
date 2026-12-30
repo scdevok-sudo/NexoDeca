@@ -33,7 +33,7 @@ export function ExpectedAttendeesPanel({ topic }: Props) {
     <div className="space-y-2">
       <p className="text-sm text-slate-700">
         {personas.length === 0
-          ? 'Ninguna persona activa tiene un puesto al que aplique este tema.'
+          ? 'Ninguna persona activa tiene un puesto al que aplique este curso.'
           : `${personas.length} ${personas.length === 1 ? 'persona activa debería' : 'personas activas deberían'} tomarlo, según su puesto actual.`}
       </p>
       {personas.length > 0 && (

@@ -36,7 +36,7 @@ interface PlanRow {
 
 const ERRORS = {
   '23505': 'Ese año ya tiene plan',
-  '23503': 'Alguno de los temas no existe',
+  '23503': 'Alguno de los cursos no existe',
   '23514': 'Hay datos con formato inválido',
   '42501': 'No tenés permiso para modificar el plan',
 };
@@ -59,7 +59,7 @@ function toPlan(r: PlanRow): TrainingPlan {
         .map(
           (i): PlanTopic => ({
             id: i.topic_id,
-            nombre: i.training_topics?.nombre ?? 'Tema desconocido',
+            nombre: i.training_topics?.nombre ?? 'Curso desconocido',
             activo: i.training_topics?.activo ?? false,
           }),
         )
@@ -158,7 +158,7 @@ export async function copyPlan(
   if (!source) throw new ApiError(404, `El año ${origen} no tiene plan para copiar`);
   const target = await fetchPlanRow(destino);
   if (target && target.items.length > 0 && !opts.reemplazar) {
-    throw new ApiError(409, `El año ${destino} ya tiene temas planificados`);
+    throw new ApiError(409, `El año ${destino} ya tiene cursos planificados`);
   }
 
   const activos = source.items.filter((i) => i.training_topics?.activo);
@@ -170,20 +170,27 @@ export async function copyPlan(
 
   return {
     plan,
-    temasOmitidos: [...new Set(omitidos.map((i) => i.training_topics?.nombre ?? 'Tema desconocido'))],
+    temasOmitidos: [...new Set(omitidos.map((i) => i.training_topics?.nombre ?? 'Curso desconocido'))],
   };
 }
 
 /**
- * Temas activos del catálogo, para el selector del plan (sin paginar: es un catálogo chico).
- * PERMISOS: Gerente, Capacitador (RLS: training_topics_select)
- * No está en la spec: hace falta para armar el plan. Se lee la tabla de M4 directo (sin pasar por listTopics,
- * que pagina de a 25).
+ * Cursos para armar el plan: los creados en Cursos online que no estén archivados (borrador incluido: un curso que se
+ * dicta presencial puede no publicarse nunca). El plan guarda la identidad del curso (topic_id), así que una versión
+ * nueva no lo rompe.
+ * PERMISOS: Gerente, Capacitador (RLS: courses_select, training_topics_select)
  */
-export async function listActiveTopicOptions(): Promise<{ id: UUID; nombre: string }[]> {
-  const { data, error } = await supabase.from('training_topics').select('id, nombre').eq('activo', true).order('nombre');
+export async function listCourseOptions(): Promise<{ id: UUID; nombre: string }[]> {
+  const { data, error } = await supabase
+    .from('courses')
+    .select('topic_id, training_topics!inner(nombre, activo)')
+    .neq('estado', 'archivado')
+    .eq('training_topics.activo', true);
   if (error) throw fromPostgrestError(error, ERRORS);
-  return data ?? [];
+  const rows = (data ?? []) as unknown as { topic_id: string; training_topics: { nombre: string } }[];
+  return [...new Map(rows.map((r) => [r.topic_id, { id: r.topic_id, nombre: r.training_topics.nombre }])).values()].sort(
+    (a, b) => a.nombre.localeCompare(b.nombre, 'es'),
+  );
 }
 
 /**

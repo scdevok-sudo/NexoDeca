@@ -8,7 +8,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getPlan, upsertPlan, copyPlan, listActiveTopicOptions, getExpectedAttendees } from './api';
+import { getPlan, upsertPlan, copyPlan, listCourseOptions, getExpectedAttendees } from './api';
 
 const KEY = ['plan'] as const;
 
@@ -19,11 +19,11 @@ export function useGetPlan(...args: Parameters<typeof getPlan>) {
   });
 }
 
-export function useActiveTopicOptions(enabled = true) {
+export function useCourseOptions(enabled = true) {
   return useQuery({
-    // Bajo la clave de temas (M4): si se crea o desactiva un tema, se refresca también acá.
-    queryKey: ['topics', 'activeTopicOptions'],
-    queryFn: listActiveTopicOptions,
+    // Bajo la clave de cursos: si se crea, archiva o desactiva uno, se refresca también acá.
+    queryKey: ['courses', 'planOptions'],
+    queryFn: listCourseOptions,
     enabled,
   });
 }

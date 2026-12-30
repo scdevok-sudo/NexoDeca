@@ -17,7 +17,7 @@ import { Modal } from '../../../components/ui/Modal';
 import { CopyPlanModal } from '../components/CopyPlanModal';
 import { ExpectedAttendeesPanel } from '../components/ExpectedAttendeesPanel';
 import { MES_NOMBRES, PlanMonthColumn } from '../components/PlanMonthColumn';
-import { useActiveTopicOptions, useGetPlan, useUpsertPlan } from '../hooks';
+import { useCourseOptions, useGetPlan, useUpsertPlan } from '../hooks';
 import { PLAN_YEAR_MAX, PLAN_YEAR_MIN } from '../schemas';
 import type { PlanMonth, PlanMonthEntry, PlanTopic } from '../types';
 import { Aviso } from '../../../components/ui/Aviso';
@@ -41,7 +41,7 @@ export function PlanPage() {
   const upsert = useUpsertPlan();
   // null = no se está editando. Mientras se edita, los cambios viven acá hasta "Guardar".
   const [draft, setDraft] = useState<PlanMonthEntry[] | null>(null);
-  const topicOptions = useActiveTopicOptions(canEdit && draft !== null);
+  const topicOptions = useCourseOptions(canEdit && draft !== null);
   const [copying, setCopying] = useState(false);
   const [selected, setSelected] = useState<{ topic: PlanTopic; mes: PlanMonth } | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -128,7 +128,7 @@ export function PlanPage() {
       )}
       {editing && topicOptions.isError && (
         <Aviso tono="rojo" role="alert">
-          No se pudieron cargar los temas del catálogo: {errorMessage(topicOptions.error)}
+          No se pudieron cargar los cursos: {errorMessage(topicOptions.error)}
         </Aviso>
       )}
 
@@ -145,7 +145,7 @@ export function PlanPage() {
         </div>
       ) : (
         <>
-          <p className="text-sm text-slate-500">Hacé clic en un tema para ver quién debería tomarlo.</p>
+          <p className="text-sm text-slate-500">Hacé clic en un curso para ver quién debería tomarlo. Se eligen de los cargados en Cursos online.</p>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {meses.map((entry) => (
               <PlanMonthColumn

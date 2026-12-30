@@ -15,13 +15,13 @@ export const questionSchema = z
   .refine((q) => q.correcta < q.opciones.length, 'Marcá la respuesta correcta de cada pregunta');
 
 export const courseSchema = z.object({
-  titulo: z.string().trim().min(1, 'Ingresá el nombre del curso').max(160),
+  titulo: z.string().trim().min(1, 'Ingresá el nombre del curso').max(150, 'Máximo 150 caracteres'),
   descripcion: z.string().trim().max(2000),
   categoria: z.string().trim().max(60),
-  /** Vacío = crear un tema nuevo en el Catálogo (solo Gerente). */
-  topic_id: z.string(),
+  tipo: z.string().min(1, 'Elegí el tipo de capacitación'),
+  puesto_ids: z.array(z.string()).min(1, 'Elegí al menos un puesto al que aplique el curso'),
   vigencia_meses: z.string().refine((s) => s === '' || /^[1-9]\d{0,2}$/.test(s), 'La vigencia va en meses (o vacía)'),
-  duracion_horas: z.string().refine((s) => Number(s) > 0 && Number(s) < 1000, 'Ingresá la duración en horas'),
+  duracion_horas: z.string().refine((s) => Number(s) > 0 && Number(s) <= 24, 'Ingresá la duración en horas (hasta 24)'),
   puntaje_minimo: z.number().int().min(1, 'El puntaje va de 1 a 100').max(100, 'El puntaje va de 1 a 100'),
   intentos_max: z.number().int().min(1, 'Los intentos van de 1 a 20').max(20, 'Los intentos van de 1 a 20'),
   autoasignable: z.boolean(),
@@ -42,7 +42,8 @@ export const CURSO_VACIO: CourseForm = {
   titulo: '',
   descripcion: '',
   categoria: '',
-  topic_id: '',
+  tipo: '',
+  puesto_ids: [],
   vigencia_meses: '12',
   duracion_horas: '1',
   puntaje_minimo: 60,

@@ -18,7 +18,7 @@ const toNumberOrNull = (v: unknown) => (v === '' || v === null || v === undefine
 
 export const trainingSchema = z.object({
   // 400 si falta el tema o la fecha es inválida (spec §API).
-  topicId: z.uuid('Elegí el tema'),
+  topicId: z.uuid('Elegí el curso'),
   // REGLA DE NEGOCIO (decidido con Lucas, 2026-10-17): se registran cursos ya dictados → no se aceptan fechas futuras.
   fecha: z
     .string()

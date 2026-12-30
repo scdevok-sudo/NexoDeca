@@ -75,11 +75,11 @@ export async function getUpcomingCompliance(filters: ComplianceFilters): Promise
 export async function listExpiringTopics(): Promise<{ id: UUID; nombre: string }[]> {
   const { data, error } = await supabase
     .from('training_topics')
-    .select('id, nombre')
+    .select('id, nombre, training_types!inner(obligatorio)')
     .eq('activo', true)
-    .eq('tipo', 'obligatorio')
+    .eq('training_types.obligatorio', true)
     .not('periodicidad_meses', 'is', null)
     .order('nombre');
   if (error) throw fromPostgrestError(error, ERRORS);
-  return data ?? [];
+  return (data ?? []).map((t) => ({ id: t.id, nombre: t.nombre }));
 }

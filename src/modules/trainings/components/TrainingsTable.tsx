@@ -30,7 +30,7 @@ export function TrainingsTable({ rows, showTrainer }: Props) {
       mono: true,
     },
     { header: 'Fecha', render: (t) => formatDate(t.fecha) },
-    { header: 'Tema', render: (t) => t.topicNombre },
+    { header: 'Curso', render: (t) => t.topicNombre },
   ];
   if (showTrainer)
     columns.push({

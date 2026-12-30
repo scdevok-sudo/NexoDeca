@@ -24,7 +24,6 @@ const AccessPage = lazy(() => import('../modules/personnel').then((m) => ({ defa
 const PersonnelListPage = lazy(() => import('../modules/personnel').then((m) => ({ default: m.PersonnelListPage })));
 const PersonnelDetailPage = lazy(() => import('../modules/personnel').then((m) => ({ default: m.PersonnelDetailPage })));
 const PositionsPage = lazy(() => import('../modules/positions').then((m) => ({ default: m.PositionsPage })));
-const TopicsPage = lazy(() => import('../modules/topics').then((m) => ({ default: m.TopicsPage })));
 const PlanPage = lazy(() => import('../modules/plan').then((m) => ({ default: m.PlanPage })));
 const TrainingsListPage = lazy(() => import('../modules/trainings').then((m) => ({ default: m.TrainingsListPage })));
 const TrainingFormPage = lazy(() => import('../modules/trainings').then((m) => ({ default: m.TrainingFormPage })));
@@ -123,14 +122,8 @@ export function AppRoutes() {
             </RequireRole>
           }
         />
-        <Route
-          path="/topics"
-          element={
-            <RequireRole roles={['gerente', 'capacitador']}>
-              <TopicsPage />
-            </RequireRole>
-          }
-        />
+        {/* El Catálogo de temas se fusionó con los cursos (reunión 29/12). */}
+        <Route path="/topics" element={<Navigate to="/cursos?vista=historial" replace />} />
         <Route
           path="/plan"
           element={

@@ -10,7 +10,6 @@ export type UUID = string;
 export type ISODate = string;
 
 export type Role = 'gerente' | 'capacitador' | 'supervisor' | 'responsable_sht' | 'operario';
-export type TopicType = 'obligatorio' | 'electivo';
 export type AttendanceResult = 'aprobado' | 'no_aprobado';
 // Valores del enum training_status (0014). El "cierre" que dispara los certificados es de M7 (TODO(consultar a Santi)).
 export type TrainingStatus = 'activa' | 'anulada';

@@ -61,7 +61,7 @@ export function ComplianceFilters({ value, onChange }: Props) {
         {...register('puestoId')}
       />
       <Select
-        label="Tema"
+        label="Curso"
         disabled={topics.isLoading || topics.isError}
         options={[{ value: '', label: 'Todos' }].concat((topics.data ?? []).map((t) => ({ value: t.id, label: t.nombre })))}
         {...register('topicId')}

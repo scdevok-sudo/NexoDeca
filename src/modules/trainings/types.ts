@@ -6,7 +6,7 @@
  *  - Ajustar los tipos a lo que devuelva realmente Supabase (database.types.ts).
  */
 
-import type { UUID, ISODate, TrainingStatus, AttendanceResult, Applicability, TopicType } from '../../types/common';
+import type { UUID, ISODate, TrainingStatus, AttendanceResult, Applicability } from '../../types/common';
 
 export interface TrainingAttendee {
   personId: UUID;
@@ -67,7 +67,8 @@ export interface TrainingInput {
 export interface TopicOption {
   id: UUID;
   nombre: string;
-  tipo: TopicType;
+  /** Cómo cuenta para quien le corresponde (training_types.obligatorio). */
+  tipo: 'obligatorio' | 'electivo';
   activo: boolean;
   puestoIds: UUID[];
 }

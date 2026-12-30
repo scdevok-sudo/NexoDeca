@@ -69,12 +69,12 @@ export function CopyPlanModal({ open, year, hasTopics, onClose }: Props) {
           }}
         >
           <p className="text-sm text-slate-700">
-            Se copian los temas de cada mes como punto de partida. El año de origen no se modifica, y los temas que hoy
+            Se copian los cursos de cada mes como punto de partida. El año de origen no se modifica, y los que hoy
             están inactivos no se copian.
           </p>
           {hasTopics && (
             <Aviso tono="ambar" role="alert">
-              {year} ya tiene temas planificados: se van a <strong>reemplazar</strong> por los del año que elijas.
+              {year} ya tiene cursos planificados: se van a <strong>reemplazar</strong> por los del año que elijas.
             </Aviso>
           )}
           <Input

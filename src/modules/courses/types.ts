@@ -54,12 +54,34 @@ export interface Course {
   material_url: string | null;
   material_path: string | null;
   material_nombre: string | null;
-  training_topics: { nombre: string; periodicidad_meses: number | null } | null;
+  training_topics: {
+    nombre: string;
+    tipo: string;
+    periodicidad_meses: number | null;
+    training_topic_positions: { position_id: string }[];
+  } | null;
 }
 
-export interface TopicOption {
-  id: string;
+/** Tipo de capacitación (tabla training_types, 0044): la lista se amplía en la base, no acá. */
+export interface TrainingType {
+  codigo: string;
   nombre: string;
+  obligatorio: boolean;
+  activo: boolean;
+}
+
+/** Una fila del Historial de cursos (course_history, 0044). */
+export interface CourseHistoryRow {
+  topic_id: string;
+  nombre: string;
+  tipo: string;
+  activo: boolean;
+  puestos: number;
+  presenciales: number;
+  online: number;
+  participantes: number;
+  ultima_fecha: string | null;
+  course_id: string | null;
 }
 
 export interface CoursePerson {

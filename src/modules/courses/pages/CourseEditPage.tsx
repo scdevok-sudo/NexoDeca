@@ -7,7 +7,6 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, QrCode, Users } from 'lucide-react';
-import { useAuth } from '../../../auth/useAuth';
 import { Aviso } from '../../../components/ui/Aviso';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
@@ -17,10 +16,11 @@ import { Modal } from '../../../components/ui/Modal';
 import { Select } from '../../../components/ui/Select';
 import { LINK_CLASS, buttonClass } from '../../../components/ui/styles';
 import { errorMessage } from '../../../lib/apiError';
-import { getCourse, newCourseVersion, saveCourse, setCourseStatus, topicOptions } from '../api';
+import { getCourse, listTrainingTypes, newCourseVersion, saveCourse, setCourseStatus } from '../api';
 import { AssignList } from '../components/AssignList';
 import { QrPanel } from '../components/QrPanel';
 import { QuestionsEditor } from '../components/QuestionsEditor';
+import { ScopePicker } from '../components/ScopePicker';
 import { CURSO_VACIO, courseSchema, type CourseForm } from '../schemas';
 import type { Course } from '../types';
 
@@ -58,7 +58,8 @@ const toForm = (c: Course, preguntas: CourseForm['preguntas']): CourseForm => ({
   titulo: c.titulo,
   descripcion: c.descripcion ?? '',
   categoria: c.categoria ?? '',
-  topic_id: c.topic_id,
+  tipo: c.training_topics?.tipo ?? '',
+  puesto_ids: c.training_topics?.training_topic_positions.map((x) => x.position_id) ?? [],
   vigencia_meses: String(c.training_topics?.periodicidad_meses ?? ''),
   duracion_horas: String(c.duracion_horas),
   puntaje_minimo: c.puntaje_minimo,
@@ -72,10 +73,9 @@ const toForm = (c: Course, preguntas: CourseForm['preguntas']): CourseForm => ({
 });
 
 function Formulario({ course, initial }: { course: Course | null; initial: CourseForm }) {
-  const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const topics = useQuery({ queryKey: ['course-topics'], queryFn: topicOptions });
+  const types = useQuery({ queryKey: ['training-types'], queryFn: listTrainingTypes });
   const [v, setV] = useState(initial);
   const [file, setFile] = useState<File | null>(null);
   const [invalid, setInvalid] = useState<string | null>(null);
@@ -87,7 +87,8 @@ function Formulario({ course, initial }: { course: Course | null; initial: Cours
     setV({ ...v, ...patch });
     setDirty(true);
   };
-  const refrescar = () => qc.invalidateQueries({ queryKey: ['courses'] });
+  // 'topics': el plan y el formulario de dictado toman los cursos de ahí.
+  const refrescar = () => Promise.all([qc.invalidateQueries({ queryKey: ['courses'] }), qc.invalidateQueries({ queryKey: ['topics'] })]);
 
   const save = useMutation({
     mutationFn: () => saveCourse(course?.id ?? null, v, file),
@@ -173,24 +174,22 @@ function Formulario({ course, initial }: { course: Course | null; initial: Cours
               onChange={(e) => change({ duracion_horas: e.target.value })}
             />
             <Select
-              label="Tema del Catálogo"
-              value={v.topic_id}
-              onChange={(e) => change({ topic_id: e.target.value })}
-              options={[
-                { value: '', label: user?.rol === 'gerente' ? 'Crear un tema con el nombre del curso' : 'Elegí un tema' },
-                ...(topics.data ?? []).map((t) => ({ value: t.id, label: t.nombre })),
-              ]}
+              label="Tipo de capacitación"
+              value={v.tipo}
+              onChange={(e) => change({ tipo: e.target.value })}
+              error={types.isError ? 'No se pudieron cargar los tipos' : undefined}
+              options={[{ value: '', label: 'Elegí el tipo' }].concat(
+                (types.data ?? [])
+                  .filter((t) => t.activo || t.codigo === v.tipo)
+                  .map((t) => ({ value: t.codigo, label: t.nombre })),
+              )}
             />
-            {v.topic_id ? (
-              <p className="self-end text-xs text-slate-500">La vigencia es la del tema (se cambia en el Catálogo).</p>
-            ) : (
-              <Input
-                label="Vigencia (meses, vacío = no vence)"
-                inputMode="numeric"
-                value={v.vigencia_meses}
-                onChange={(e) => change({ vigencia_meses: e.target.value })}
-              />
-            )}
+            <Input
+              label="Vigencia (meses, vacío = no vence)"
+              inputMode="numeric"
+              value={v.vigencia_meses}
+              onChange={(e) => change({ vigencia_meses: e.target.value })}
+            />
             <Input
               label="Puntaje mínimo (%)"
               type="number"
@@ -208,6 +207,7 @@ function Formulario({ course, initial }: { course: Course | null; initial: Cours
               onChange={(e) => change({ intentos_max: Number(e.target.value) })}
             />
           </div>
+          <ScopePicker value={v.puesto_ids} onChange={(puesto_ids) => change({ puesto_ids })} />
           <label className="flex min-h-11 items-center gap-2 text-sm text-slate-700">
             <input
               type="checkbox"

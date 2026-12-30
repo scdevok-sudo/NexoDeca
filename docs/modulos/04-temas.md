@@ -1,3 +1,6 @@
+> **Reunión 29/12:** el Catálogo de temas se fusionó con Cursos online (`src/modules/courses/`, migración 0044). La pantalla
+> `/topics` ya no existe; la tabla `training_topics` sigue como identidad del curso. Esta ficha queda como antecedente.
+
 # M4 · Catálogo de Capacitaciones (Temas)
 
 - **Horas estimadas:** 5 h

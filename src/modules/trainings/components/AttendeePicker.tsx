@@ -118,7 +118,7 @@ export function AttendeePicker({ topic, value, onChange, error }: Props) {
         <p className="text-sm font-medium text-slate-700">Asistentes ({value.length})</p>
         {noCorresponden > 0 && (
           <Aviso tono="ambar" role="status">
-            A {noCorresponden === 1 ? '1 persona' : `${noCorresponden} personas`} este tema no le correspondía según su
+            A {noCorresponden === 1 ? '1 persona' : `${noCorresponden} personas`} este curso no le correspondía según su
             puesto. Se puede guardar igual: es solo un aviso.
           </Aviso>
         )}

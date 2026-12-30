@@ -3,7 +3,7 @@
  * PERMISOS: el listado es de Gerente y Capacitador; el tablero lo ve además el Resp. de Seg. e Higiene.
  */
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../../auth/useAuth';
 import { Badge } from '../../../components/ui/Badge';
@@ -14,14 +14,19 @@ import { Select } from '../../../components/ui/Select';
 import { Table, type Column } from '../../../components/ui/Table';
 import { buttonClass } from '../../../components/ui/styles';
 import { errorMessage } from '../../../lib/apiError';
-import { courseBoard, listCourses } from '../api';
+import { courseBoard, listCourses, listTrainingTypes } from '../api';
+import { CourseHistory } from '../components/CourseHistory';
 import { EstadoBadge, fecha } from '../components/EstadoBadge';
 import type { BoardRow, Course } from '../types';
 
 export function CoursesPage() {
   const { user } = useAuth();
   const gestiona = user?.rol === 'gerente' || user?.rol === 'capacitador';
-  const [vista, setVista] = useState<'cursos' | 'tablero'>(gestiona ? 'cursos' : 'tablero');
+  // La vista va en la URL: /topics (el Catálogo viejo) redirige al historial.
+  const [params, setParams] = useSearchParams();
+  const pedida = params.get('vista');
+  const vista = !gestiona ? 'tablero' : pedida === 'tablero' || pedida === 'historial' ? pedida : 'cursos';
+  const setVista = (v: string) => setParams(v === 'cursos' ? {} : { vista: v }, { replace: true });
 
   return (
     <section className="space-y-6">
@@ -35,13 +40,16 @@ export function CoursesPage() {
             <Button variant={vista === 'tablero' ? 'primary' : 'secondary'} onClick={() => setVista('tablero')}>
               Tablero por persona
             </Button>
+            <Button variant={vista === 'historial' ? 'primary' : 'secondary'} onClick={() => setVista('historial')}>
+              Historial de cursos
+            </Button>
             <Link to="/cursos/nuevo" className={buttonClass('secondary')}>
               Nuevo curso
             </Link>
           </div>
         )}
       </div>
-      {vista === 'cursos' ? <Cursos /> : <Tablero />}
+      {vista === 'cursos' ? <Cursos /> : vista === 'tablero' ? <Tablero /> : <CourseHistory />}
     </section>
   );
 }
@@ -50,8 +58,11 @@ const ESTADO_CURSO = { borrador: 'warning', publicado: 'success', archivado: 'ne
 
 function Cursos() {
   const list = useQuery({ queryKey: ['courses'], queryFn: listCourses });
+  const types = useQuery({ queryKey: ['training-types'], queryFn: listTrainingTypes });
   const columns: Column<Course>[] = [
     { header: 'Curso', render: (c) => (c.version > 1 ? `${c.titulo} (v${c.version})` : c.titulo) },
+    { header: 'Tipo', render: (c) => types.data?.find((t) => t.codigo === c.training_topics?.tipo)?.nombre ?? '—' },
+    { header: 'Puestos', align: 'right', render: (c) => c.training_topics?.training_topic_positions.length ?? 0 },
     { header: 'Categoría', render: (c) => c.categoria ?? '—' },
     {
       header: 'Vigencia',

@@ -45,7 +45,7 @@ export function PlanMonthColumn({ entry, onSelectTopic, edit }: Props) {
       <h2 className="text-sm font-semibold text-slate-900">{MES_NOMBRES[entry.mes - 1]}</h2>
 
       {entry.topics.length === 0 ? (
-        <p className="text-xs text-slate-500">Sin temas planificados</p>
+        <p className="text-xs text-slate-500">Sin cursos planificados</p>
       ) : (
         <ul className="flex flex-col gap-1">
           {entry.topics.map((t) => (

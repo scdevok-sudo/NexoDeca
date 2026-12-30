@@ -20,7 +20,6 @@ export const ROLES_AUDITORIAS: Role[] = ['gerente', 'responsable_sht', 'supervis
 /** Quién CARGA frentes y visitas (reunión 20/11): Dirección y el técnico de SyH. El Supervisor es el observado. */
 export const ROLES_CARGA_AUDITORIAS: Role[] = ['gerente', 'responsable_sht'];
 
-export const TOPIC_TYPES = ['obligatorio', 'electivo'] as const;
 export const ATTENDANCE_RESULTS = ['aprobado', 'no_aprobado'] as const;
 // Estados del enum training_status (0014). El "cierre" que dispara los certificados es de M7: TODO(consultar a Santi).
 export const TRAINING_STATUSES = ['activa', 'anulada'] as const;

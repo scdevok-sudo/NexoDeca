@@ -184,7 +184,7 @@ export function TrainingDetailPage() {
 
       <dl className="grid gap-4 rounded-lg border border-slate-200 bg-white shadow-card p-4 text-sm md:grid-cols-2 lg:grid-cols-4">
         <div>
-          <dt className="text-slate-500">Tema</dt>
+          <dt className="text-slate-500">Curso</dt>
           <dd className="font-medium text-slate-900">{t.topicNombre}</dd>
         </div>
         <div>

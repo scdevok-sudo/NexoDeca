@@ -15,7 +15,7 @@
 import { supabase } from '../../lib/supabase';
 import { PAGE_SIZE } from '../../lib/constants';
 import { ApiError, fromPostgrestError } from '../../lib/apiError';
-import type { Applicability, AttendanceResult, Paginated, TopicType, TrainingStatus, UUID } from '../../types/common';
+import type { Applicability, AttendanceResult, Paginated, TrainingStatus, UUID } from '../../types/common';
 import type {
   PersonOption,
   TopicOption,
@@ -229,20 +229,20 @@ export async function voidTraining(id: UUID): Promise<void> {
 export async function listTopicOptions(): Promise<TopicOption[]> {
   const { data, error } = await supabase
     .from('training_topics')
-    .select('id, nombre, tipo, activo, training_topic_positions(position_id)')
+    .select('id, nombre, activo, training_types(obligatorio), training_topic_positions(position_id)')
     .order('nombre');
   if (error) throw fromPostgrestError(error, ERRORS);
   const rows = (data ?? []) as unknown as {
     id: string;
     nombre: string;
-    tipo: TopicType;
+    training_types: { obligatorio: boolean } | null;
     activo: boolean;
     training_topic_positions: { position_id: string }[];
   }[];
   return rows.map((t) => ({
     id: t.id,
     nombre: t.nombre,
-    tipo: t.tipo,
+    tipo: t.training_types?.obligatorio ? 'obligatorio' : 'electivo',
     activo: t.activo,
     puestoIds: t.training_topic_positions.map((p) => p.position_id),
   }));

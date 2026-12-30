@@ -95,12 +95,12 @@ export function TrainingForm({ training, onSaved, onCancel }: Props) {
       <div className="grid gap-4 rounded-lg border border-slate-200 bg-white shadow-card p-4 md:grid-cols-2 lg:grid-cols-3">
         <div className="md:col-span-2 lg:col-span-1">
           <Select
-            label="Tema"
+            label="Curso"
             disabled={topics.isLoading}
-            options={[{ value: '', label: topics.isLoading ? 'Cargando temas…' : 'Elegí el tema' }].concat(
+            options={[{ value: '', label: topics.isLoading ? 'Cargando cursos…' : 'Elegí el curso' }].concat(
               selectableTopics.map((t) => ({ value: t.id, label: t.activo ? t.nombre : t.nombre + ' (inactivo)' })),
             )}
-            error={errors.topicId?.message ?? (topics.isError ? 'No se pudieron cargar los temas' : undefined)}
+            error={errors.topicId?.message ?? (topics.isError ? 'No se pudieron cargar los cursos' : undefined)}
             {...register('topicId')}
           />
         </div>
@@ -130,7 +130,7 @@ export function TrainingForm({ training, onSaved, onCancel }: Props) {
 
       <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
         {!selectedTopic && (
-          <p className="mb-3 text-sm text-slate-500">Elegí el tema para ver si a cada persona le correspondía.</p>
+          <p className="mb-3 text-sm text-slate-500">Elegí el curso para ver si a cada persona le correspondía.</p>
         )}
         <Controller
           control={control}

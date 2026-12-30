@@ -64,7 +64,7 @@ export function TrainingFilters({ value, onChange, showTrainerFilter }: Props) {
       role="search"
     >
       <Select
-        label="Tema"
+        label="Curso"
         disabled={topics.isLoading || topics.isError}
         // Todos los temas, también los inactivos: se consultan capacitaciones históricas.
         options={[{ value: '', label: 'Todos' }].concat(
