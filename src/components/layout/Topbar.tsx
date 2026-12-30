@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ROLE_LABELS } from '../../lib/constants';
 import { useAuth } from '../../auth/useAuth';
-import { BookOpen, ClipboardCheck, Settings } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Settings, Users } from 'lucide-react';
 import type { NavItem } from '../../routes/navItems';
 import { useNavItems } from '../../routes/useNavItems';
 import { Button } from '../ui/Button';
@@ -86,6 +86,7 @@ export function Topbar() {
           ))}
           {/* Siempre contra el borde derecho: así el menú (alineado a la derecha) no se sale de la pantalla. */}
           <div className="ml-auto flex">
+            <NavGroupMenu label="Personal" Icono={Users} items={grupo('personal')} />
             <NavGroupMenu label="Formación" Icono={BookOpen} items={grupo('formacion')} />
             <NavGroupMenu label="Auditorías operativas" Icono={ClipboardCheck} items={grupo('auditorias-operativas')} />
             <NavGroupMenu label="Administración" Icono={Settings} items={grupo('administracion')} />

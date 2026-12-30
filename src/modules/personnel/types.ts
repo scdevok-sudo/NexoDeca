@@ -5,6 +5,7 @@
  * TODO(SETUP): cuando exista database.types.ts, tipar las filas con Database['public']['Tables']['personnel'].
  */
 
+import type { Area } from '../../lib/constants';
 import type { UUID, ISODate } from '../../types/common';
 
 /** REGLA DE NEGOCIO: lista cerrada de 4 tipos de contrato (CHECK personnel_tipo_contrato_valido). Opcional. */
@@ -19,6 +20,7 @@ export interface Person {
   puestoId: UUID;
   /** Nombre del puesto actual (solo para mostrar en tabla). */
   puestoNombre?: string;
+  area: Area;
   fechaIngreso: ISODate;
   /** null = sin dato (personal anterior al campo). */
   tipoContrato: TipoContrato | null;
@@ -45,6 +47,7 @@ export interface PersonInput {
   nombre: string;
   apellido: string;
   puestoId: UUID;
+  area: Area;
   fechaIngreso: ISODate;
   tipoContrato?: TipoContrato | null;
   email?: string | null;

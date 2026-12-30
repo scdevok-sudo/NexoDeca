@@ -8,6 +8,7 @@
  */
 
 import { z } from 'zod';
+import { AREAS, AREA_PERSONA_NUEVA } from '../../lib/constants';
 import { FECHA_INGRESO_MIN, todayISO } from '../../lib/dates';
 import { TIPOS_CONTRATO } from './types';
 
@@ -56,6 +57,7 @@ export const personSchema = z.object({
   apellido: nombrePersona('apellido'),
   // REGLA DE NEGOCIO: el puesto debe existir y estar activo (se verifica en el servidor, no solo acá).
   puestoId,
+  area: z.enum(AREAS, 'Elegí el área').default(AREA_PERSONA_NUEVA),
   fechaIngreso,
   // Opcional: lista cerrada de 4 valores (null = sin dato).
   tipoContrato: z.preprocess(

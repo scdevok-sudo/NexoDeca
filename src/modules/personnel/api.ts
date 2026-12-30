@@ -17,7 +17,7 @@ import type { ColumnMapping } from './csvMapping';
 import { IMPORT_MAX_BYTES, personSchema, personnelFiltersSchema } from './schemas';
 
 // El nombre del puesto se embebe con la FK personnel_position_id_fkey (positions existe desde la migración 0011).
-const COLUMNS = 'id, dni, nombre, apellido, position_id, fecha_ingreso, tipo_contrato, email, activo, created_at, updated_at, positions(nombre)';
+const COLUMNS = 'id, dni, nombre, apellido, position_id, area, fecha_ingreso, tipo_contrato, email, activo, created_at, updated_at, positions(nombre)';
 
 interface PersonRow {
   id: string;
@@ -27,6 +27,7 @@ interface PersonRow {
   position_id: string;
   /** Puesto embebido (many-to-one: un objeto, o null si no se pudo leer). */
   positions: { nombre: string } | null;
+  area: Person['area'];
   fecha_ingreso: string;
   tipo_contrato: Person['tipoContrato'];
   email: string | null;
@@ -51,6 +52,7 @@ function toPerson(r: PersonRow): Person {
     apellido: r.apellido,
     puestoId: r.position_id,
     puestoNombre: r.positions?.nombre,
+    area: r.area,
     fechaIngreso: r.fecha_ingreso,
     tipoContrato: r.tipo_contrato,
     email: r.email,
@@ -77,6 +79,7 @@ function parsePersonInput(input: PersonInput) {
     nombre: d.nombre,
     apellido: d.apellido,
     position_id: d.puestoId,
+    area: d.area,
     fecha_ingreso: d.fechaIngreso,
     // null = sin dato (al editar permite borrar el contrato).
     tipo_contrato: d.tipoContrato ?? null,

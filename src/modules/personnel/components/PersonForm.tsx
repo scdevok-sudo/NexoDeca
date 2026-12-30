@@ -10,6 +10,7 @@ import { CHECKBOX_CLASS } from '../../../components/ui/styles';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { errorMessage } from '../../../lib/apiError';
+import { AREAS, AREA_PERSONA_NUEVA } from '../../../lib/constants';
 import { FECHA_INGRESO_MIN, todayISO } from '../../../lib/dates';
 import { parseForm, faltaAlgo } from '../../../lib/forms';
 import { Button } from '../../../components/ui/Button';
@@ -50,6 +51,7 @@ export function PersonForm({ person, onSaved, onCancel }: Props) {
       nombre: person?.nombre ?? '',
       apellido: person?.apellido ?? '',
       puestoId: person?.puestoId ?? '',
+      area: person?.area ?? AREA_PERSONA_NUEVA,
       fechaIngreso: person?.fechaIngreso ?? '',
       tipoContrato: person?.tipoContrato ?? '',
       email: person?.email ?? '',
@@ -116,6 +118,12 @@ export function PersonForm({ person, onSaved, onCancel }: Props) {
         disabled={positions.isLoading}
         error={errors.puestoId?.message ?? (positions.isError ? 'No se pudieron cargar los puestos' : undefined)}
         {...register('puestoId')}
+      />
+      <Select
+        label="Área"
+        options={AREAS.map((a) => ({ value: a, label: a }))}
+        error={errors.area?.message}
+        {...register('area')}
       />
       <Select
         label="Tipo de contrato (opcional)"

@@ -57,6 +57,7 @@ export function PersonnelTable({ rows, canEdit, onDeactivate, selected, onToggle
     },
     { header: 'DNI', render: (p) => p.dni, mono: true },
     { header: 'Puesto', render: (p) => p.puestoNombre ?? 'Sin asignar' },
+    { header: 'Área', render: (p) => p.area },
     { header: 'Contrato', render: (p) => p.tipoContrato ?? '—' },
     { header: 'Ingreso', render: (p) => formatDate(p.fechaIngreso) },
     {

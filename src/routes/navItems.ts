@@ -44,7 +44,7 @@ export interface NavItem {
   /** Placeholder "Disponible en la Fase 2" (sin datos). */
   fase2?: boolean;
   /** En el nav de escritorio va dentro de un desplegable (en la barra mobile queda en la lista plana). */
-  grupo?: 'formacion' | 'auditorias-operativas' | 'administracion';
+  grupo?: 'personal' | 'formacion' | 'auditorias-operativas' | 'administracion';
 }
 
 const AMBOS: Role[] = ['gerente', 'capacitador'];
@@ -52,8 +52,8 @@ const GERENTE: Role[] = ['gerente'];
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', to: '/dashboard', Icono: LayoutDashboard, roles: ['gerente', 'responsable_sht'] },
-  { label: 'Personal', to: '/personnel', Icono: Users, roles: AMBOS },
-  { label: 'Puestos', to: '/positions', Icono: Briefcase, roles: AMBOS },
+  { label: 'Personal', menuLabel: 'Nómina de personal', to: '/personnel', Icono: Users, roles: AMBOS, grupo: 'personal' },
+  { label: 'Puestos', to: '/positions', Icono: Briefcase, roles: AMBOS, grupo: 'personal' },
   { label: 'Equipos', to: '/equipos', Icono: Truck, roles: GERENTE, fase2: true },
   { label: 'Plan Anual', to: '/plan', Icono: Calendar, roles: AMBOS, grupo: 'formacion' },
   { label: 'Formación', menuLabel: 'Formación dictada', to: '/trainings', Icono: BookOpen, roles: AMBOS, grupo: 'formacion' },

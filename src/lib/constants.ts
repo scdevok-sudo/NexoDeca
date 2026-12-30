@@ -20,6 +20,11 @@ export const ROLES_AUDITORIAS: Role[] = ['gerente', 'responsable_sht', 'supervis
 /** Quién CARGA frentes y visitas (reunión 20/11): Dirección y el técnico de SyH. El Supervisor es el observado. */
 export const ROLES_CARGA_AUDITORIAS: Role[] = ['gerente', 'responsable_sht'];
 
+/** Áreas de la empresa (reunión 29/12). Espejo de los CHECK de 0046 (personal) y 0047 (consultas). */
+export const AREAS = ['Dirección', 'Operaciones', 'Seguridad', 'Administración', 'Recursos Humanos', 'Calidad', 'General'] as const;
+export type Area = (typeof AREAS)[number];
+export const AREA_PERSONA_NUEVA: Area = 'Operaciones';
+
 export const ATTENDANCE_RESULTS = ['aprobado', 'no_aprobado'] as const;
 // Estados del enum training_status (0014). El "cierre" que dispara los certificados es de M7: TODO(consultar a Santi).
 export const TRAINING_STATUSES = ['activa', 'anulada'] as const;
