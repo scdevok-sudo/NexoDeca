@@ -22,7 +22,6 @@ export const opSchema = z
     tarea: texto(200, 'Indicá la tarea'),
     observacion: texto(2000, 'Describí la observación'),
     accion_inmediata: opcional,
-    accion_correctiva: opcional,
     medida_preventiva: opcional,
     plazo: z.string(),
     conductas: z.array(z.string()).min(1, 'Marcá al menos una conducta'),

@@ -58,7 +58,8 @@ export function OpsDetailPage() {
     ['Conductas', o.op_selected_behaviors.map((c) => c.op_behaviors?.nombre).join(' · ')],
     ['Observación', o.observacion],
     ['Acción correctiva inmediata', o.accion_inmediata],
-    ['Acción correctiva', o.accion_correctiva],
+    // Ya no se pide en el alta (reunión 29/12): solo se muestra en las OPS que la tienen cargada.
+    ...(o.accion_correctiva ? [['Acción correctiva', o.accion_correctiva] as [string, string]] : []),
     ['Medida preventiva', o.medida_preventiva],
   ];
 

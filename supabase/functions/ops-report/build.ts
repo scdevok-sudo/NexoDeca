@@ -118,7 +118,8 @@ export async function buildOpsPdf(titulo: string, rows: OpRow[]): Promise<Uint8A
     campo('Conductas', op.op_selected_behaviors.map((c) => c.op_behaviors?.nombre).filter(Boolean).join(' · '));
     campo('Observación', op.observacion);
     campo('Acción correctiva inmediata', op.accion_inmediata);
-    campo('Acción correctiva', op.accion_correctiva);
+    // Ya no se pide en el alta (reunión 29/12): solo se imprime en las OPS que la tienen cargada.
+    if (op.accion_correctiva) campo('Acción correctiva', op.accion_correctiva);
     campo('Medida preventiva', op.medida_preventiva);
     campo(
       'Responsable y plazo',

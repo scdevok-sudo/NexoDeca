@@ -29,7 +29,6 @@ const vacio = (): OpInput => ({
   tarea: '',
   observacion: '',
   accion_inmediata: '',
-  accion_correctiva: '',
   medida_preventiva: '',
   plazo: '',
   conductas: [],
@@ -38,7 +37,6 @@ const vacio = (): OpInput => ({
 const AREAS = [
   ['observacion', 'Observación'],
   ['accion_inmediata', 'Acción correctiva inmediata'],
-  ['accion_correctiva', 'Acción correctiva'],
   ['medida_preventiva', 'Medida preventiva'],
 ] as const;
 
