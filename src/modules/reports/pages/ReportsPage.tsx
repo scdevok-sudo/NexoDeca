@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { errorMessage } from '../../../lib/apiError';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { MESES, MonthYearPicker } from '../components/MonthYearPicker';
+import { ReportPreview } from '../components/ReportPreview';
 import { ReportsHistoryList } from '../components/ReportsHistoryList';
 import type { ReportFormat } from '../types';
 import { useDownloadReport, useGenerateMonthlyReport, useListMonthlyReports } from '../hooks';
@@ -22,6 +23,7 @@ export function ReportsPage() {
   const generate = useGenerateMonthlyReport();
   const download = useDownloadReport();
   const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ year: number; month: number; dni: string } | null>(null);
 
   const onGenerate = (year: number, month: number, formato: ReportFormat) => {
     setError(null);
@@ -51,9 +53,15 @@ export function ReportsPage() {
       <div className="rounded-lg border border-slate-200 bg-white shadow-card p-4">
         <MonthYearPicker
           onSubmit={onGenerate}
+          onPreview={(year, month, dni) => setPreview({ year, month, dni })}
           loadingFormat={generate.isPending ? (generate.variables?.[2] ?? 'xlsx') : null}
         />
+        <p className="mt-2 text-xs text-slate-500">
+          Las descargas en Excel y PDF son siempre del mes completo; el DNI filtra solo lo que se ve en pantalla.
+        </p>
       </div>
+
+      {preview && <ReportPreview filtro={preview} />}
 
       {error && (
         <Aviso tono="rojo" role="alert">

@@ -14,7 +14,7 @@
 import { supabase } from '../../lib/supabase';
 import { ApiError, fromFunctionsError, fromPostgrestError } from '../../lib/apiError';
 import type { UUID } from '../../types/common';
-import type { GeneratedReport, MonthlyReport, ReportFormat } from './types';
+import type { GeneratedReport, MonthlyReport, PreviewRow, ReportFormat } from './types';
 import { monthYearSchema } from './schemas';
 
 const ERRORS = {
@@ -63,6 +63,20 @@ export async function generateMonthlyReport(
     formato: data.formato,
     downloadUrl: data.downloadUrl,
   };
+}
+
+/**
+ * Vista previa del mes, en pantalla, opcionalmente de una sola persona (RPC monthly_report_preview, 0045).
+ * PERMISOS: Gerente, Capacitador (lo verifica la función).
+ */
+export async function previewMonthlyReport(year: number, month: number, dni: string): Promise<PreviewRow[]> {
+  const { data, error } = await supabase.rpc('monthly_report_preview', {
+    p_anio: year,
+    p_mes: month,
+    p_dni: dni || null,
+  });
+  if (error) throw fromPostgrestError(error, ERRORS);
+  return data as PreviewRow[];
 }
 
 /**

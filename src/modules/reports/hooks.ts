@@ -8,7 +8,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { generateMonthlyReport, listMonthlyReports, getReportDownloadUrl } from './api';
+import { generateMonthlyReport, listMonthlyReports, getReportDownloadUrl, previewMonthlyReport } from './api';
 
 const KEY = ['reports'] as const;
 
@@ -16,6 +16,14 @@ export function useListMonthlyReports() {
   return useQuery({
     queryKey: [...KEY, 'listMonthlyReports'],
     queryFn: listMonthlyReports,
+  });
+}
+
+export function usePreviewReport(filtro: { year: number; month: number; dni: string } | null) {
+  return useQuery({
+    queryKey: [...KEY, 'preview', filtro],
+    queryFn: () => previewMonthlyReport(filtro!.year, filtro!.month, filtro!.dni),
+    enabled: filtro !== null,
   });
 }
 

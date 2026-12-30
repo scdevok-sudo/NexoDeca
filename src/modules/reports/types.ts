@@ -39,3 +39,16 @@ export interface MonthYear {
   year: number;
   month: number;
 }
+
+/** Una fila de la vista previa: una persona en una capacitación (o la capacitación sola, si está anulada). */
+export interface PreviewRow {
+  numero_registro: number;
+  fecha_dictado: string;
+  curso: string;
+  capacitador: string | null;
+  anulada: boolean;
+  persona: string | null;
+  dni: string | null;
+  puesto: string | null;
+  resultado: 'aprobado' | 'no_aprobado' | null;
+}
