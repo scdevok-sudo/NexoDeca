@@ -11,7 +11,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireRole } from '../auth/RequireRole';
 import { useAuth } from '../auth/useAuth';
-import { ROLES_AUDITORIAS, ROLES_CARGA_AUDITORIAS, ROLES_A_CARGO, TODOS_LOS_ROLES } from '../lib/constants';
+import { ROLES_AUDITORIAS, ROLES_FRENTES, ROLES_CARGA_AUDITORIAS, ROLES_A_CARGO, TODOS_LOS_ROLES } from '../lib/constants';
 import { AppShell } from '../components/layout/AppShell';
 import { EmptyState } from '../components/ui/EmptyState';
 
@@ -236,7 +236,7 @@ export function AppRoutes() {
         <Route
           path="/auditorias/frentes"
           element={
-            <RequireRole roles={ROLES_AUDITORIAS}>
+            <RequireRole roles={ROLES_FRENTES}>
               <AuditsListPage formulario="frente" />
             </RequireRole>
           }
@@ -252,7 +252,7 @@ export function AppRoutes() {
         <Route
           path="/auditorias/frentes/:id"
           element={
-            <RequireRole roles={ROLES_AUDITORIAS}>
+            <RequireRole roles={ROLES_FRENTES}>
               <AuditDetailPage formulario="frente" />
             </RequireRole>
           }
@@ -281,8 +281,9 @@ export function AppRoutes() {
             </RequireRole>
           }
         />
+        <Route path="/auditorias/inspecciones" element={<Navigate to="/inspecciones" replace />} />
         <Route
-          path="/auditorias/inspecciones"
+          path="/inspecciones"
           element={
             <RequireRole roles={ROLES_AUDITORIAS}>
               <InspeccionesPage />
