@@ -45,20 +45,22 @@ on conflict (id) do update set rol = 'gerente';
 - [ ] Entrar con email y contraseña.
 - [ ] Crear los puestos `Capataz` y `Electricista` en Puestos.
 
-## 6. Importación de CSV
+## 6. Importación de la nómina
 
-Guardar como `nomina-prueba.csv` (datos ficticios). La última fila está mal a propósito.
+Guardar como `nomina-prueba.csv` (datos ficticios; en producción se sube el .xlsx tal cual). La última fila está mal a
+propósito.
 
 ```csv
-documento;nombres;apellidos;cargo;ingreso;correo
-90000001;Ana;Prueba;Capataz;2024-03-01;
-90000002;Bruno;Prueba;Electricista;2025-06-15;
-90000003;Carla;Prueba;Electricista;2025-07-01;
-90000004;Dario;Prueba;Puesto inexistente;2025-07-01;
+OBRA;LEGAJO;DNI;NOMBRE Y APELLIDO;CATEGORIA
+Obra de prueba;1;90000001;Prueba, Ana;Capataz
+;2;90000002;Prueba, Bruno;Electricista
+;3;90000003;Prueba, Carla;
+;4;90000004;Prueba sin coma;Electricista
 ```
 
-- [ ] Personal → importar: la pantalla propone las columnas y se pueden corregir.
-- [ ] Entran 3 y se rechaza 1 con el motivo.
+- [ ] Personal → Importar planilla: entran 3 y se rechaza 1 con el motivo.
+- [ ] Los puestos que no existían quedan creados; Carla queda con "Sin categoría".
+- [ ] La fecha de ingreso se ve "A completar" y el área es "Operaciones".
 
 ## 7. Acceso por DNI
 

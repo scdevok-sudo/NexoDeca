@@ -59,9 +59,10 @@ export function useDeactivatePerson() {
 }
 
 export function useImportPersonnel() {
-  const invalidate = useInvalidatePersonnel();
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: (args: Parameters<typeof importPersonnel>) => importPersonnel(...args),
-    onSuccess: invalidate,
+    // La importación también puede crear puestos.
+    onSettled: () => Promise.all([qc.invalidateQueries({ queryKey: KEY }), qc.invalidateQueries({ queryKey: ['positions'] })]),
   });
 }

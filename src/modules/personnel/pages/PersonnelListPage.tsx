@@ -103,7 +103,7 @@ export function PersonnelListPage() {
               Accesos y contraseñas
             </Link>
             <Button variant="secondary" onClick={() => setImporting(true)}>
-              Importar CSV
+              Importar planilla
             </Button>
             <Button onClick={() => setCreating(true)}>Nueva persona</Button>
           </div>

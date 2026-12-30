@@ -10,6 +10,7 @@
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Table, type Column } from '../../../components/ui/Table';
+import { FECHA_SIN_DATO } from '../../../lib/dates';
 import type { Person } from '../types';
 
 interface Props {
@@ -23,6 +24,7 @@ interface Props {
 
 /** AAAA-MM-DD → DD/MM/AAAA sin pasar por Date (evita corrimientos de zona horaria). */
 export function formatDate(iso: string): string {
+  if (iso === FECHA_SIN_DATO) return 'A completar';
   const [y, m, d] = iso.split('-');
   return d && m && y ? `${d}/${m}/${y}` : iso;
 }

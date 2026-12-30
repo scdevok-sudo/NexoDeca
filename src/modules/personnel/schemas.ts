@@ -72,13 +72,6 @@ export const personSchema = z.object({
   activo: z.boolean().optional(),
 });
 
-// TODO(M2): definir el formato exacto del CSV (columnas y separador). TODO(consultar a Santi) si Juan ya tiene una planilla modelo.
-export const importRowSchema = personSchema.extend({
-  // En el CSV el puesto puede venir por nombre; la Edge Function lo resuelve a id.
-  puestoId: z.string().optional(),
-  puesto: z.string().min(1),
-});
-
 /** Filtros de GET /personnel. Un valor inválido es un 400, no se ignora en silencio. */
 export const personnelFiltersSchema = z.object({
   // Prefijo de DNI: solo dígitos, así no se cuelan comodines de LIKE (% _).

@@ -14,7 +14,8 @@
 
 - CRUD de personal: DNI, nombre y apellido, puesto, fecha de ingreso, activo, fechas de creación/modificación (spec §2).
 - DNI único; el puesto debe existir y estar activo.
-- Importación masiva por CSV con informe: procesados, importados y rechazados con el motivo de cada rechazo.
+- Importación masiva desde la planilla de Deca (.xlsx o .csv: OBRA, LEGAJO, DNI, NOMBRE Y APELLIDO, CATEGORIA; formato de
+  la reunión 29/12) con informe: procesados, importados y rechazados con el motivo de cada rechazo.
 - Búsqueda por DNI, nombre/apellido, puesto y estado; orden por apellido+nombre y por fecha de ingreso.
 - Paginación del lado del servidor, 25 por página.
 - No se elimina a quien tiene capacitaciones o certificados: se desactiva.

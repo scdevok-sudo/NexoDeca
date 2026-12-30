@@ -13,3 +13,6 @@ export function todayISO(): string {
 /** Pisos de fecha (espejo de los CHECK de la migración 0027). */
 export const FECHA_INGRESO_MIN = '1950-01-01';
 export const FECHA_DICTADO_MIN = '2020-01-01';
+
+/** Fecha de ingreso de quien se importó sin ese dato (la planilla de nómina no la trae). Se muestra "A completar". */
+export const FECHA_SIN_DATO = FECHA_INGRESO_MIN;

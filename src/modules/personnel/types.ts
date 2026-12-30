@@ -65,4 +65,7 @@ export interface ImportReport {
   procesados: number;
   importados: number;
   rechazados: ImportRejection[];
+  puestosCreados: string[];
+  /** Importadas sin CATEGORIA en la planilla (quedan con el puesto "Sin categoría"). */
+  sinCategoria: number;
 }

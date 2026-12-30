@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { errorMessage } from '../../../lib/apiError';
 import { AREAS, AREA_PERSONA_NUEVA } from '../../../lib/constants';
-import { FECHA_INGRESO_MIN, todayISO } from '../../../lib/dates';
+import { FECHA_INGRESO_MIN, FECHA_SIN_DATO, todayISO } from '../../../lib/dates';
 import { parseForm, faltaAlgo } from '../../../lib/forms';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -110,6 +110,11 @@ export function PersonForm({ person, onSaved, onCancel }: Props) {
         error={errors.fechaIngreso?.message}
         {...register('fechaIngreso')}
       />
+      {person?.fechaIngreso === FECHA_SIN_DATO && (
+        <p className="text-xs text-slate-500 md:col-span-2">
+          La fecha de ingreso 01/01/1950 es la que queda al importar sin ese dato: reemplazala por la real.
+        </p>
+      )}
       <Input label="Nombre" autoComplete="off" maxLength={80} error={errors.nombre?.message} {...register('nombre')} />
       <Input label="Apellido" autoComplete="off" maxLength={80} error={errors.apellido?.message} {...register('apellido')} />
       <Select
