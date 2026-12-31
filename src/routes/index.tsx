@@ -40,6 +40,7 @@ const CoursesPage = lazy(() => import('../modules/courses').then((m) => ({ defau
 const CourseEditPage = lazy(() => import('../modules/courses').then((m) => ({ default: m.CourseEditPage })));
 const ReportsPage = lazy(() => import('../modules/reports').then((m) => ({ default: m.ReportsPage })));
 const DashboardPage = lazy(() => import('../modules/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const MyProfilePage = lazy(() => import('../modules/profile').then((m) => ({ default: m.MyProfilePage })));
 const EquiposPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) => ({ default: m.EquiposPage })));
 const OpsListPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsListPage })));
 const OpsNewPage = lazy(() => import('../modules/ops').then((m) => ({ default: m.OpsNewPage })));
@@ -83,6 +84,7 @@ export function AppRoutes() {
         }
       >
         <Route path="/" element={<Home />} />
+        <Route path="/perfil" element={<MyProfilePage />} />
         <Route
           path="/personnel/accesos"
           element={

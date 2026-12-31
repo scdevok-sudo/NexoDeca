@@ -26,6 +26,7 @@ import {
   ShieldCheck,
   Truck,
   UserCheck,
+  UserRound,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -68,6 +69,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Procedimientos', to: '/procedimientos', Icono: FileText, roles: TODOS_LOS_ROLES },
   { label: 'Consultas', to: '/comunicaciones', Icono: MessageCircle, roles: TODOS_LOS_ROLES },
   { label: 'Historial', to: '/historial', Icono: History, roles: GERENTE, fase2: true },
+  // Para el resto de los roles se entra por el avatar (Topbar).
+  { label: 'Mi perfil', to: '/perfil', Icono: UserRound, roles: GERENTE, grupo: 'administracion' },
   { label: 'Capacitadores', to: '/trainers', Icono: GraduationCap, roles: GERENTE, grupo: 'administracion' },
   { label: 'Firma certificados', to: '/certificate-signature', Icono: FileSignature, roles: GERENTE, grupo: 'administracion' },
 ];

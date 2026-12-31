@@ -53,9 +53,9 @@ export function Topbar() {
               </span>
             )}
             <Link
-              to="/cambiar-password"
-              title="Cambiar mi contraseña"
-              aria-label="Cambiar mi contraseña"
+              to="/perfil"
+              title="Mi perfil"
+              aria-label="Mi perfil"
               className="flex min-w-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-brand-300"
             >
               <span className="hidden min-w-0 text-right leading-tight sm:block">
