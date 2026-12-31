@@ -7,7 +7,15 @@ import { Button } from '../../../components/ui/Button';
 const W = 600;
 const H = 200;
 
-export function SignaturePad({ onSave, saving }: { onSave: (png: string) => void; saving: boolean }) {
+interface Props {
+  onSave: (png: string) => void;
+  saving: boolean;
+  /** Nombre accesible del lienzo. */
+  label?: string;
+  saveLabel?: string;
+}
+
+export function SignaturePad({ onSave, saving, label = 'Firma de la persona observada', saveLabel = 'Guardar firma' }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const [empty, setEmpty] = useState(true);
@@ -45,7 +53,7 @@ export function SignaturePad({ onSave, saving }: { onSave: (png: string) => void
         ref={ref}
         width={W}
         height={H}
-        aria-label="Firma de la persona observada"
+        aria-label={label}
         className="w-full max-w-xl touch-none rounded-md border border-dashed border-slate-400 bg-white"
         onPointerDown={down}
         onPointerMove={move}
@@ -53,11 +61,11 @@ export function SignaturePad({ onSave, saving }: { onSave: (png: string) => void
         onPointerCancel={() => (drawing.current = false)}
       />
       <div className="flex gap-2">
-        <Button variant="secondary" onClick={clear} disabled={empty}>
+        <Button type="button" variant="secondary" onClick={clear} disabled={empty}>
           Borrar
         </Button>
-        <Button loading={saving} disabled={empty} onClick={() => ref.current && onSave(ref.current.toDataURL('image/png'))}>
-          Guardar firma
+        <Button type="button" loading={saving} disabled={empty} onClick={() => ref.current && onSave(ref.current.toDataURL('image/png'))}>
+          {saveLabel}
         </Button>
       </div>
     </div>
