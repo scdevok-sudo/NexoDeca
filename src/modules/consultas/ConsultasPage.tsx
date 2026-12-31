@@ -59,10 +59,10 @@ export function ConsultasPage() {
         <div className="flex flex-wrap gap-2">
           {gestiona && (
             <>
-              <Button variant={vista === 'ingresos' ? 'primary' : 'secondary'} onClick={() => setVista('ingresos')}>
+              <Button aria-pressed={vista === 'ingresos'} variant={vista === 'ingresos' ? 'tonal' : 'secondary'} onClick={() => setVista('ingresos')}>
                 Ingresos
               </Button>
-              <Button variant={vista === 'mias' ? 'primary' : 'secondary'} onClick={() => setVista('mias')}>
+              <Button aria-pressed={vista === 'mias'} variant={vista === 'mias' ? 'tonal' : 'secondary'} onClick={() => setVista('mias')}>
                 Las mías
               </Button>
             </>

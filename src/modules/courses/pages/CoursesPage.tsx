@@ -34,13 +34,13 @@ export function CoursesPage() {
         <h1 className="text-xl font-semibold text-slate-900">{gestiona ? 'Cursos online' : 'Cursos online (solo consulta)'}</h1>
         {gestiona && (
           <div className="flex flex-wrap gap-2">
-            <Button variant={vista === 'cursos' ? 'primary' : 'secondary'} onClick={() => setVista('cursos')}>
+            <Button aria-pressed={vista === 'cursos'} variant={vista === 'cursos' ? 'tonal' : 'secondary'} onClick={() => setVista('cursos')}>
               Cursos
             </Button>
-            <Button variant={vista === 'tablero' ? 'primary' : 'secondary'} onClick={() => setVista('tablero')}>
+            <Button aria-pressed={vista === 'tablero'} variant={vista === 'tablero' ? 'tonal' : 'secondary'} onClick={() => setVista('tablero')}>
               Tablero por persona
             </Button>
-            <Button variant={vista === 'historial' ? 'primary' : 'secondary'} onClick={() => setVista('historial')}>
+            <Button aria-pressed={vista === 'historial'} variant={vista === 'historial' ? 'tonal' : 'secondary'} onClick={() => setVista('historial')}>
               Historial de cursos
             </Button>
             <Link to="/cursos/nuevo" className={buttonClass('primary')}>

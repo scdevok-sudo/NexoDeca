@@ -5,7 +5,7 @@
  * Los `hover:` están acotados a (hover: hover) and (pointer: fine) en index.css (@custom-variant).
  */
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'danger';
 
 export const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500';
 
@@ -19,6 +19,8 @@ const BUTTON_BASE =
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900',
   secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100',
+  // Vista elegida en un selector: se distingue sin competir con la acción principal (primary).
+  tonal: 'border border-brand-700 bg-brand-100 text-brand-800 hover:bg-brand-200 active:bg-brand-200',
   danger: 'bg-red-600 text-white hover:bg-red-500 active:bg-red-700',
 };
 
