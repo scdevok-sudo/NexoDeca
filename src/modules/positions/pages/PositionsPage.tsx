@@ -21,6 +21,7 @@ import { PositionForm } from '../components/PositionForm';
 import { PositionsTable } from '../components/PositionsTable';
 import { useListPositions } from '../hooks';
 import type { Position } from '../types';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 
 export function PositionsPage() {
   const { user } = useAuth();
@@ -52,7 +53,7 @@ export function PositionsPage() {
 
       <div className="rounded-lg border border-slate-200 bg-white shadow-card p-2">
         {list.isLoading ? (
-          <EmptyState tone="loading" title="Cargando…" />
+          <TableSkeleton columns={4} />
         ) : list.isError ? (
           <EmptyState tone="error" title="No se pudieron cargar los puestos" description={errorMessage(list.error)} />
         ) : (

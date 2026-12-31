@@ -17,6 +17,7 @@ import { errorMessage } from '../../../lib/apiError';
 import { getAudit, listItems, voidAudit } from '../api';
 import { FORMULARIOS, type Formulario } from '../types';
 import { formatFecha } from './AuditsListPage';
+import { CardsSkeleton } from '../../../components/ui/Skeleton';
 
 const CARD = 'rounded-lg border border-slate-200 bg-white p-4 shadow-card';
 
@@ -33,7 +34,7 @@ export function AuditDetailPage({ formulario }: { formulario: Formulario }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['audits'] }),
   });
 
-  if (audit.isLoading || items.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (audit.isLoading || items.isLoading) return <CardsSkeleton lines={4} />;
   if (!audit.data) return <EmptyState tone="error" title="No se pudo cargar" description={errorMessage(audit.error)} />;
   const a = audit.data;
   const puedeAnular = user?.rol === 'gerente' || user?.rol === 'responsable_sht';

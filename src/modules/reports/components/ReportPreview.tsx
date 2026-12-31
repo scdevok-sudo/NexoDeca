@@ -9,6 +9,7 @@ import { errorMessage } from '../../../lib/apiError';
 import { usePreviewReport } from '../hooks';
 import type { PreviewRow } from '../types';
 import { MESES } from './MonthYearPicker';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 
 const fecha = (iso: string) => iso.split('-').reverse().join('/');
 
@@ -59,7 +60,7 @@ export function ReportPreview({ filtro }: { filtro: { year: number; month: numbe
         )}
       </div>
       {list.isLoading ? (
-        <EmptyState tone="loading" title="Cargando…" />
+        <TableSkeleton rows={4} />
       ) : list.isError ? (
         <EmptyState tone="error" title="No se pudo armar la vista previa" description={errorMessage(list.error)} />
       ) : (

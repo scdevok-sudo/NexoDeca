@@ -21,6 +21,7 @@ import type { Role } from '../../../types/common';
 import { listAccounts, manageAccount, type Account, type AccountAction } from '../api';
 import { useListPersonnel } from '../hooks';
 import type { Person } from '../types';
+import { CardsSkeleton } from '../../../components/ui/Skeleton';
 
 export function AccessPage() {
   const [params] = useSearchParams();
@@ -47,7 +48,7 @@ export function AccessPage() {
       {people.isError || accounts.isError ? (
         <EmptyState tone="error" title="No se pudo cargar" description={errorMessage(people.error ?? accounts.error)} />
       ) : !people.data || !accounts.data ? (
-        <EmptyState tone="loading" title="Cargando…" />
+        <CardsSkeleton count={2} />
       ) : people.data.data.length === 0 ? (
         <EmptyState title="No hay personas activas con esa búsqueda" />
       ) : (
@@ -68,7 +69,7 @@ export function AccessPage() {
 export function PersonAccessPanel({ person }: { person: Person }) {
   const accounts = useQuery({ queryKey: ['accounts'], queryFn: listAccounts });
   if (accounts.isError) return <EmptyState tone="error" title="No se pudo cargar" description={errorMessage(accounts.error)} />;
-  if (!accounts.data) return <EmptyState tone="loading" title="Cargando…" />;
+  if (!accounts.data) return <CardsSkeleton count={2} />;
   return (
     <ul>
       <PersonAccess person={person} accounts={accounts.data} />

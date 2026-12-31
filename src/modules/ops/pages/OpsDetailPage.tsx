@@ -20,6 +20,7 @@ import { PdfActions } from '../components/PdfActions';
 import { ReopenForm } from '../components/ReopenForm';
 import { SignaturePad } from '../components/SignaturePad';
 import { ESTADO_LABELS, type OpEstado } from '../types';
+import { CardsSkeleton } from '../../../components/ui/Skeleton';
 
 const CARD = 'rounded-lg border border-slate-200 bg-white p-4 shadow-card';
 
@@ -36,7 +37,7 @@ export function OpsDetailPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['ops'] }),
   });
 
-  if (op.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (op.isLoading) return <CardsSkeleton lines={4} />;
   if (!op.data) return <EmptyState tone="error" title="No se pudo cargar la OPS" description={errorMessage(op.error)} />;
   const o = op.data;
   // PERMISOS: Gerente y Resp. de SyH anulan cualquiera; quien la cargó, la suya (void_op, 0040).

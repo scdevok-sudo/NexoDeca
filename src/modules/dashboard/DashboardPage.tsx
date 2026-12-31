@@ -25,6 +25,7 @@ import { Donut } from './Donut';
 import { KpiCard, type Tono } from './KpiCard';
 import { NeedsAction } from './NeedsAction';
 import { desvios, desviosPeriodo, ranking, ultimosMeses, type Conteo } from './stats';
+import { CardsSkeleton, DonutSkeleton, Skeleton } from '../../components/ui/Skeleton';
 
 const TOP = 10;
 const COLOR_ESTADO: Record<OpEstado, string> = { abierta: COLOR.naranja, en_seguimiento: COLOR.azul, cerrada: COLOR.verde };
@@ -38,6 +39,25 @@ async function trainingCoverage() {
   return (data as { capacitados: number; sin_capacitar: number }[])[0];
 }
 const mesCorto = (m: string) => m.slice(5) + '/' + m.slice(2, 4);
+
+/** Forma de los indicadores de OPS: seis tarjetas, dos donuts y el gráfico por mes. */
+function DashboardOpsSkeleton() {
+  return (
+    <>
+      <CardsSkeleton count={6} className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" />
+      <div className="grid gap-4 lg:grid-cols-2">
+        {['Estado de las OPS', 'Proceso de las OPS'].map((titulo) => (
+          <ChartCard key={titulo} title={titulo}>
+            <DonutSkeleton />
+          </ChartCard>
+        ))}
+      </div>
+      <ChartCard title="OPS por mes">
+        <Skeleton className="h-48 w-full" />
+      </ChartCard>
+    </>
+  );
+}
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -70,6 +90,9 @@ export function DashboardPage() {
     <section className="space-y-8">
       <h1 className="text-xl font-semibold text-slate-900">Dashboard</h1>
 
+      {(query.isLoading || formacion.isLoading) && (
+        <CardsSkeleton count={4} lines={3} className="grid gap-3 md:grid-cols-2 xl:grid-cols-4" />
+      )}
       {query.isSuccess && formacion.isSuccess && (
         <NeedsAction ops={query.data} formacionVencida={cuenta('vencida')} puedeVerVencimientos={user?.rol === 'gerente'} />
       )}
@@ -82,7 +105,7 @@ export function DashboardPage() {
         <div className="grid gap-4 lg:grid-cols-2">
           <ChartCard title="Personal capacitado" note="Personal activo con al menos un curso aprobado">
             {cobertura.isLoading ? (
-              <EmptyState tone="loading" title="Calculando…" />
+              <DonutSkeleton />
             ) : cobertura.isError ? (
               <EmptyState tone="error" title="No se pudo calcular" description={errorMessage(cobertura.error)} />
             ) : (
@@ -97,7 +120,7 @@ export function DashboardPage() {
           </ChartCard>
           <ChartCard title="Formación obligatoria pendiente" note="Por persona y curso">
             {formacion.isLoading ? (
-              <EmptyState tone="loading" title="Calculando…" />
+              <DonutSkeleton />
             ) : formacion.isError ? (
               <EmptyState tone="error" title="No se pudo calcular" description={errorMessage(formacion.error)} />
             ) : (
@@ -127,7 +150,7 @@ export function DashboardPage() {
         </div>
 
         {query.isLoading ? (
-          <EmptyState tone="loading" title="Calculando…" />
+          <DashboardOpsSkeleton />
         ) : query.isError ? (
           <EmptyState tone="error" title="No se pudieron calcular los indicadores" description={errorMessage(query.error)} />
         ) : (

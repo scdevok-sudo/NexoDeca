@@ -16,6 +16,7 @@ import { ReportsHistoryList } from '../components/ReportsHistoryList';
 import type { ReportFormat } from '../types';
 import { useDownloadReport, useGenerateMonthlyReport, useListMonthlyReports } from '../hooks';
 import { Aviso } from '../../../components/ui/Aviso';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 
 // PERMISOS: gerente, capacitador (guard en routes/index.tsx; lo verifican RLS y las Edge Functions).
 export function ReportsPage() {
@@ -78,7 +79,7 @@ export function ReportsPage() {
       <div className="space-y-2 rounded-lg border border-slate-200 bg-white shadow-card p-2">
         <h2 className="px-2 pt-2 font-medium text-slate-900">Reportes generados</h2>
         {history.isLoading ? (
-          <EmptyState tone="loading" title="Cargando…" />
+          <TableSkeleton rows={3} columns={4} />
         ) : history.isError ? (
           <EmptyState tone="error" title="No se pudo cargar el historial" description={errorMessage(history.error)} />
         ) : (

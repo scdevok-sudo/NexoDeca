@@ -20,6 +20,7 @@ import { errorMessage } from '../../../lib/apiError';
 import { courseHistory, setTopicActive } from '../api';
 import type { CourseHistoryRow } from '../types';
 import { fecha } from './EstadoBadge';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 
 export function CourseHistory() {
   const { user } = useAuth();
@@ -69,7 +70,11 @@ export function CourseHistory() {
       : []),
   ];
 
-  if (list.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (list.isLoading) return (
+      <div className="rounded-lg border border-slate-200 bg-white p-2 shadow-card">
+        <TableSkeleton columns={7} />
+      </div>
+    );
   if (list.isError) return <EmptyState tone="error" title="No se pudo cargar el historial" description={errorMessage(list.error)} />;
 
   return (

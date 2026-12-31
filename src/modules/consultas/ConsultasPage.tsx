@@ -27,6 +27,7 @@ import {
   type Ingreso,
   type MiConsulta,
 } from './api';
+import { CardsSkeleton } from '../../components/ui/Skeleton';
 
 const CARD = 'space-y-2 rounded-lg border border-slate-200 bg-white p-4 shadow-card';
 const AREA =
@@ -102,7 +103,7 @@ function Cabecera({ c }: { c: MiConsulta }) {
 
 function Mias() {
   const list = useQuery({ queryKey: ['consultas', 'mias'], queryFn: misConsultas });
-  if (list.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (list.isLoading) return <CardsSkeleton />;
   if (list.isError) return <EmptyState tone="error" title="No se pudieron cargar" description={errorMessage(list.error)} />;
   if (!list.data?.length) return <EmptyState title="Todavía no cargaste ninguna consulta" />;
   return (
@@ -130,7 +131,7 @@ function Ingresos() {
   const [area, setArea] = useState('');
   const [abierta, setAbierta] = useState<Ingreso | null>(null);
 
-  if (list.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (list.isLoading) return <CardsSkeleton />;
   if (list.isError) return <EmptyState tone="error" title="No se pudieron cargar" description={errorMessage(list.error)} />;
   const rows = (list.data ?? []).filter(
     (c) => (!estado || c.estado === estado) && (!tipo || c.tipo === tipo) && (!area || c.area === area),

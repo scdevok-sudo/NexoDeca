@@ -24,6 +24,7 @@ import { PersonnelTable } from '../components/PersonnelTable';
 import { useDeactivatePerson, useListPersonnel } from '../hooks';
 import { TIPOS_CONTRATO, type Person, type PersonnelFilters as Filters } from '../types';
 import { Aviso } from '../../../components/ui/Aviso';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 
 const ESTADOS = ['activos', 'inactivos', 'todos'] as const;
 const ORDENES = ['apellido_nombre', 'fecha_ingreso'] as const;
@@ -137,7 +138,7 @@ export function PersonnelListPage() {
 
       <div className="rounded-lg border border-slate-200 bg-white shadow-card p-2">
         {list.isLoading ? (
-          <EmptyState tone="loading" title="Cargando…" />
+          <TableSkeleton rows={8} columns={7} />
         ) : list.isError ? (
           <EmptyState tone="error" title="No se pudo cargar el personal" description={errorMessage(list.error)} />
         ) : (

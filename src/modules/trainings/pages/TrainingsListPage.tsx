@@ -18,6 +18,7 @@ import { TrainingFilters } from '../components/TrainingFilters';
 import { TrainingsTable } from '../components/TrainingsTable';
 import { useListTrainings } from '../hooks';
 import type { TrainingFilters as Filters } from '../types';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 
 const ESTADOS = ['activa', 'anulada'] as const;
 
@@ -74,7 +75,7 @@ export function TrainingsListPage() {
 
       <div className="rounded-lg border border-slate-200 bg-white shadow-card p-2">
         {list.isLoading ? (
-          <EmptyState tone="loading" title="Cargando…" />
+          <TableSkeleton rows={8} columns={6} />
         ) : list.isError ? (
           <EmptyState tone="error" title="No se pudieron cargar las capacitaciones" description={errorMessage(list.error)} />
         ) : (

@@ -18,6 +18,7 @@ import { courseBoard, listCourses, listTrainingTypes } from '../api';
 import { CourseHistory } from '../components/CourseHistory';
 import { EstadoBadge, fecha } from '../components/EstadoBadge';
 import type { BoardRow, Course } from '../types';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 
 export function CoursesPage() {
   const { user } = useAuth();
@@ -77,7 +78,12 @@ function Cursos() {
       ),
     },
   ];
-  if (list.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (list.isLoading)
+    return (
+      <div className="rounded-lg border border-slate-200 bg-white p-2 shadow-card">
+        <TableSkeleton columns={6} />
+      </div>
+    );
   if (list.isError) return <EmptyState tone="error" title="No se pudieron cargar" description={errorMessage(list.error)} />;
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-2 shadow-card">
@@ -112,7 +118,12 @@ function Tablero() {
         r.vence_el ? `Vence ${fecha(r.vence_el)}` : r.aprobado_el ? `Aprobó ${fecha(r.aprobado_el)}` : r.fecha_limite ? `Límite ${fecha(r.fecha_limite)}` : '—',
     },
   ];
-  if (board.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (board.isLoading)
+    return (
+      <div className="rounded-lg border border-slate-200 bg-white p-2 shadow-card">
+        <TableSkeleton columns={6} />
+      </div>
+    );
   if (board.isError) return <EmptyState tone="error" title="No se pudo cargar" description={errorMessage(board.error)} />;
   return (
     <div className="space-y-3">

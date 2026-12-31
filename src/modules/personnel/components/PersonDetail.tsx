@@ -21,6 +21,7 @@ import { PersonForm } from './PersonForm';
 import { formatDate } from './PersonnelTable';
 import { useGetPerson } from '../hooks';
 import { PersonAccessPanel } from '../pages/AccessPage';
+import { CardsSkeleton } from '../../../components/ui/Skeleton';
 
 interface Props {
   id: string;
@@ -38,7 +39,7 @@ export function PersonDetail({ id, enPopup = false }: Props) {
   // PERMISOS: asignan cursos online el Gerente y el Capacitador (assign_course, 0037).
   const canAssign = user?.rol === 'gerente' || user?.rol === 'capacitador';
 
-  if (person.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (person.isLoading) return <CardsSkeleton lines={4} />;
   if (person.isError || !person.data) {
     const notFound = person.error instanceof ApiError && person.error.status === 404;
     return <EmptyState title={notFound ? 'La persona no existe' : 'No se pudo cargar la ficha'} description={notFound ? undefined : errorMessage(person.error)} />;

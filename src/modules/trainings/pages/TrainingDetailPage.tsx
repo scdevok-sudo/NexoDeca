@@ -34,6 +34,7 @@ import { VoidTrainingModal } from '../components/VoidTrainingModal';
 import { useGetTraining } from '../hooks';
 import type { TrainingAttendee } from '../types';
 import { Aviso } from '../../../components/ui/Aviso';
+import { CardsSkeleton } from '../../../components/ui/Skeleton';
 
 const baseColumns: Column<TrainingAttendee>[] = [
   { header: 'Apellido y nombre', render: (a) => `${a.apellido}, ${a.nombre}` },
@@ -79,7 +80,7 @@ export function TrainingDetailPage() {
     </Link>
   );
 
-  if (training.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (training.isLoading) return <CardsSkeleton lines={4} />;
   if (training.isError || !training.data) {
     return (
       <section className="space-y-6">

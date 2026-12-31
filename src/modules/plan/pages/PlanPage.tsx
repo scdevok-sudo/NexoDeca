@@ -21,6 +21,7 @@ import { useCourseOptions, useGetPlan, useUpsertPlan } from '../hooks';
 import { PLAN_YEAR_MAX, PLAN_YEAR_MIN } from '../schemas';
 import type { PlanMonth, PlanMonthEntry, PlanTopic } from '../types';
 import { Aviso } from '../../../components/ui/Aviso';
+import { CardsSkeleton } from '../../../components/ui/Skeleton';
 
 const MESES: PlanMonth[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -133,7 +134,7 @@ export function PlanPage() {
       )}
 
       {plan.isLoading ? (
-        <EmptyState tone="loading" title="Cargando…" />
+        <CardsSkeleton count={12} className="grid gap-3 md:grid-cols-2 lg:grid-cols-4" />
       ) : plan.isError ? (
         <EmptyState tone="error" title="No se pudo cargar el plan" description={errorMessage(plan.error)} />
       ) : !meses ? (

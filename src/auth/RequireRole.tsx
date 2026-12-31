@@ -16,6 +16,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import type { Role } from '../types/common';
 import { useAuth } from './useAuth';
 import { EmptyState } from '../components/ui/EmptyState';
+import { PageSkeleton } from '../components/ui/Skeleton';
 
 interface Props {
   roles: Role[];
@@ -26,7 +27,11 @@ export function RequireRole({ roles, children }: Props) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) return <EmptyState tone="loading" title="Cargando sesión…" />;
+  if (loading) return (
+      <div className="mx-auto w-full max-w-[90rem] p-4 lg:p-6">
+        <PageSkeleton />
+      </div>
+    );
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }

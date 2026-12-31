@@ -17,6 +17,7 @@ import { buttonClass } from '../../components/ui/styles';
 import { errorMessage } from '../../lib/apiError';
 import { todayISO } from '../../lib/dates';
 import { listProcedures, procedureSchema, publishProcedure, type Procedure, type ProcedureInput } from './api';
+import { TableSkeleton } from '../../components/ui/Skeleton';
 
 const VACIO = (): ProcedureInput => ({ codigo: '', titulo: '', version: '', fecha: todayISO(), drive_url: '' });
 
@@ -72,7 +73,7 @@ export function ProceduresPage() {
 
       <div className="rounded-lg border border-slate-200 bg-white p-2 shadow-card">
         {list.isLoading ? (
-          <EmptyState tone="loading" title="Cargando…" />
+          <TableSkeleton columns={4} />
         ) : list.isError ? (
           <EmptyState tone="error" title="No se pudieron cargar" description={errorMessage(list.error)} />
         ) : (

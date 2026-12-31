@@ -14,6 +14,7 @@ import { useAuth } from '../auth/useAuth';
 import { ROLES_AUDITORIAS, ROLES_FRENTES, ROLES_CARGA_AUDITORIAS, ROLES_CARGA_FRENTES, ROLES_A_CARGO, TODOS_LOS_ROLES } from '../lib/constants';
 import { AppShell } from '../components/layout/AppShell';
 import { EmptyState } from '../components/ui/EmptyState';
+import { PageSkeleton } from '../components/ui/Skeleton';
 
 // Cada página se carga bajo demanda (code splitting por ruta) para que el bundle inicial no pese casi 1 MB.
 const LoginPage = lazy(() => import('../modules/login').then((m) => ({ default: m.LoginPage })));
@@ -66,7 +67,7 @@ function Home() {
 
 export function AppRoutes() {
   return (
-    <Suspense fallback={<p role="status" className="p-6 text-sm text-slate-600">Cargando...</p>}>
+    <Suspense fallback={<div className="p-4 lg:p-6"><PageSkeleton /></div>}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/consulta" element={<PublicLookupPage />} />

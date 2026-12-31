@@ -14,6 +14,7 @@ import { listOps } from '../api';
 import { OpsTable } from '../components/OpsTable';
 import { PdfActions } from '../components/PdfActions';
 import { ESTADO_LABELS, type OpEstado, type OpTipo } from '../types';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 
 export function OpsListPage() {
   const [params, setParams] = useSearchParams();
@@ -69,7 +70,7 @@ export function OpsListPage() {
 
       <div className="rounded-lg border border-slate-200 bg-white p-2 shadow-card">
         {ops.isLoading ? (
-          <EmptyState tone="loading" title="Cargando…" />
+          <TableSkeleton columns={7} />
         ) : ops.isError ? (
           <EmptyState tone="error" title="No se pudieron cargar las OPS" description={errorMessage(ops.error)} />
         ) : (

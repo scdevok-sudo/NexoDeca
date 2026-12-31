@@ -15,6 +15,7 @@ import { errorMessage } from '../../../lib/apiError';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { TrainingForm } from '../components/TrainingForm';
 import { useGetTraining } from '../hooks';
+import { CardsSkeleton } from '../../../components/ui/Skeleton';
 
 // PERMISOS: gerente, capacitador (guard en routes/index.tsx). La verificación real la hacen las RPC de 0019:
 //   solo quien la cargó la edita, y solo si está activa y sin certificados.
@@ -44,7 +45,7 @@ export function TrainingFormPage() {
     );
   }
 
-  if (training.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (training.isLoading) return <CardsSkeleton lines={4} />;
   if (training.isError || !training.data) {
     return (
       <section className="space-y-6">

@@ -10,6 +10,7 @@ import { errorMessage } from '../../../lib/apiError';
 import { myCourses } from '../api';
 import { EstadoBadge, fecha } from '../components/EstadoBadge';
 import type { MyCourse } from '../types';
+import { CardsSkeleton } from '../../../components/ui/Skeleton';
 
 const GRUPOS: { titulo: string; incluye: (c: MyCourse) => boolean }[] = [
   { titulo: 'Pendientes', incluye: (c) => c.estado === 'pendiente' },
@@ -24,7 +25,7 @@ export function MyCoursesPage() {
     <section className="space-y-6">
       <h1 className="text-xl font-semibold text-slate-900">Mis cursos</h1>
       {list.isLoading ? (
-        <EmptyState tone="loading" title="Cargando…" />
+        <CardsSkeleton />
       ) : list.isError ? (
         <EmptyState tone="error" title="No se pudieron cargar" description={errorMessage(list.error)} />
       ) : !list.data?.length ? (

@@ -21,6 +21,7 @@ import { Modal } from '../../../components/ui/Modal';
 import { SignatureForm } from '../components/SignatureForm';
 import { useSetSignatureActivo, useSetSignatureEnUso, useSignatures } from '../hooks';
 import type { CertificateSignature } from '../types';
+import { CardsSkeleton } from '../../../components/ui/Skeleton';
 
 // PERMISOS: solo Gerente (guard en routes/index.tsx; la verificación real es RLS, 0029).
 // REGLA DE NEGOCIO: es una imagen estática, no firma digital. Elegir otra firma aplica a los certificados que se generen
@@ -38,7 +39,7 @@ export function SignatureSettingsPage() {
     p.catch((err: unknown) => setError(errorMessage(err)));
   };
 
-  if (list.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (list.isLoading) return <CardsSkeleton />;
   if (list.isError) return <EmptyState tone="error" title="No se pudieron cargar las firmas" description={errorMessage(list.error)} />;
 
   const all = list.data ?? [];

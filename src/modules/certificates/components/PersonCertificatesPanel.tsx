@@ -12,6 +12,7 @@ import { EmptyState } from '../../../components/ui/EmptyState';
 import { useDownloadCertificate, useListPersonCertificates } from '../hooks';
 import { CertificateList } from './CertificateList';
 import { Aviso } from '../../../components/ui/Aviso';
+import { CardsSkeleton } from '../../../components/ui/Skeleton';
 
 export function PersonCertificatesPanel({ personId }: { personId: string }) {
   const list = useListPersonCertificates(personId);
@@ -31,7 +32,7 @@ export function PersonCertificatesPanel({ personId }: { personId: string }) {
     }
   };
 
-  if (list.isLoading) return <EmptyState tone="loading" title="Cargando…" />;
+  if (list.isLoading) return <CardsSkeleton count={2} />;
   if (list.isError) return <EmptyState tone="error" title="No se pudieron cargar los certificados" description={errorMessage(list.error)} />;
 
   return (

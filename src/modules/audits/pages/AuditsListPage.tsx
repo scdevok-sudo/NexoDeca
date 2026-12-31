@@ -13,6 +13,7 @@ import { buttonClass } from '../../../components/ui/styles';
 import { errorMessage } from '../../../lib/apiError';
 import { listAudits } from '../api';
 import { FORMULARIOS, type Formulario } from '../types';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 
 export const formatFecha = (iso: string) => iso.split('-').reverse().join('/');
 
@@ -36,7 +37,9 @@ export function AuditsListPage({ formulario }: { formulario: Formulario }) {
         )}
       </div>
       {list.isLoading ? (
-        <EmptyState tone="loading" title="Cargando…" />
+        <div className="rounded-lg border border-slate-200 bg-white p-2 shadow-card">
+          <TableSkeleton columns={6} />
+        </div>
       ) : list.isError ? (
         <EmptyState tone="error" title="No se pudieron cargar" description={errorMessage(list.error)} />
       ) : (

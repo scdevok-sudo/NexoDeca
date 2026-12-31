@@ -18,6 +18,7 @@ import { ComplianceTable } from '../components/ComplianceTable';
 import { useUpcomingCompliance } from '../hooks';
 import { DEFAULT_DIAS } from '../schemas';
 import type { ComplianceFilters as Filters } from '../types';
+import { CardsSkeleton, TableSkeleton } from '../../../components/ui/Skeleton';
 
 function readFilters(params: URLSearchParams): Filters {
   const dias = Number(params.get('dias'));
@@ -66,7 +67,12 @@ export function CompliancePage() {
       </div>
 
       {list.isLoading ? (
-        <EmptyState tone="loading" title="Calculando…" />
+        <>
+          <CardsSkeleton count={3} lines={1} className="grid gap-3 md:grid-cols-3" />
+          <div className="rounded-lg border border-slate-200 bg-white shadow-card p-2">
+            <TableSkeleton columns={6} />
+          </div>
+        </>
       ) : list.isError ? (
         <EmptyState tone="error" title="No se pudieron calcular los vencimientos" description={errorMessage(list.error)} />
       ) : items.length === 0 ? (
