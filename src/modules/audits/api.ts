@@ -62,3 +62,15 @@ export async function voidAudit(id: UUID, motivo: string): Promise<void> {
   const { error } = await supabase.rpc('void_field_audit', { p_id: id, p_motivo: motivo });
   if (error) throw fromPostgrestError(error);
 }
+
+/** Firma guardada del usuario que está en sesión (o null). PERMISOS: RLS de 0050, cada uno la suya. */
+export async function getMySignature(userId: UUID): Promise<string | null> {
+  const { data, error } = await supabase.from('user_signatures').select('png').eq('user_id', userId).maybeSingle();
+  if (error) throw fromPostgrestError(error);
+  return data?.png ?? null;
+}
+
+export async function saveMySignature(userId: UUID, png: string): Promise<void> {
+  const { error } = await supabase.from('user_signatures').upsert({ user_id: userId, png });
+  if (error) throw fromPostgrestError(error);
+}

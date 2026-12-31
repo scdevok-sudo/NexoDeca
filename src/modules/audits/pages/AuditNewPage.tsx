@@ -3,7 +3,7 @@
  * REGLA DE NEGOCIO: se responden todos los ítems y se firma al cargar; después no se edita (solo se anula).
  * PERMISOS: la RPC create_field_audit verifica el rol y valida todo.
  */
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
@@ -16,7 +16,7 @@ import { Select } from '../../../components/ui/Select';
 import { TEXTAREA_CLASS, buttonClass } from '../../../components/ui/styles';
 import { errorMessage } from '../../../lib/apiError';
 import { todayISO } from '../../../lib/dates';
-import { SignaturePad } from '../../ops/components/SignaturePad';
+import { SignatureField } from '../components/SignatureField';
 import { createAudit, listItems, listPeopleOptions } from '../api';
 import { auditSchema, type AuditInput } from '../schemas';
 import { FORMULARIOS, type AuditItem, type Formulario, type Respuesta } from '../types';
@@ -54,6 +54,7 @@ export function AuditNewPage({ formulario }: { formulario: Formulario }) {
   });
 
   const set = <K extends keyof typeof v>(key: K, value: (typeof v)[K]) => setV((prev) => ({ ...prev, [key]: value }));
+  const setFirma = useCallback((png: string) => setV((prev) => ({ ...prev, firma_png: png })), []);
   const options = (primera: string) =>
     [{ value: '', label: primera }].concat((people.data ?? []).map((p) => ({ value: p.id, label: p.nombre })));
   const setItem = (id: string, cambio: Partial<{ respuesta: Respuesta; observacion: string }>) =>
@@ -122,7 +123,7 @@ export function AuditNewPage({ formulario }: { formulario: Formulario }) {
             <legend className="sr-only">{b.nombre ?? 'Puntos'}</legend>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold text-slate-900">{b.nombre ? `${orden}. ${b.nombre}` : 'Descripción de los puntos'}</h2>
-              <Button variant="secondary" onClick={() => b.items.forEach((i) => setItem(i.id, { respuesta: 'na' }))}>
+              <Button type="button" variant="secondary" onClick={() => b.items.forEach((i) => setItem(i.id, { respuesta: 'na' }))}>
                 Todo {f.respuestas.na}
               </Button>
             </div>
@@ -177,16 +178,7 @@ export function AuditNewPage({ formulario }: { formulario: Formulario }) {
           <Input label={f.firmante} maxLength={200} value={v.realizado_por} error={errors.realizado_por} onChange={(e) => set('realizado_por', e.target.value)} />
           <div>
             <span className={LABEL}>Firma</span>
-            {v.firma_png ? (
-              <div className="space-y-2">
-                <img src={v.firma_png} alt="Firma cargada" className="max-h-32 rounded-md border border-slate-200" />
-                <Button variant="secondary" onClick={() => set('firma_png', '')}>
-                  Volver a firmar
-                </Button>
-              </div>
-            ) : (
-              <SignaturePad saving={false} onSave={(png) => set('firma_png', png)} />
-            )}
+            <SignatureField value={v.firma_png} onChange={setFirma} firmante={v.realizado_por} />
             {errors.firma_png && <span className="mt-1 block text-xs text-red-600">{errors.firma_png}</span>}
           </div>
         </div>
