@@ -6,6 +6,8 @@
  * celdas con aire (px-4 py-3). Columnas numéricas con `align: 'right'` (+ `mono` para DNI, horas, cantidades).
  * `rowHref` agrega al final una columna "Ver detalle" visible y hace clickeable toda la fila (stretched-link: un solo
  * link por fila para teclado y lectores de pantalla). Los botones de otras celdas necesitan `relative z-10`.
+ * En tablas con selección (checkboxes) va `filaClickeable={false}`: se navega solo desde "Ver detalle", porque un clic
+ * cerca del checkbox abría el detalle y se perdía la selección.
  *
  * TODO(SETUP): orden por columna (las tablas de M2 piden orden por apellido/nombre y fecha de ingreso).
  * Mobile (<768px): en vez de la tabla se muestra una lista de tarjetas, una por fila: la primera columna es el título,
@@ -37,6 +39,8 @@ interface Props<T> {
   /** Si se pasa, cada fila navega a esa ruta y suma la columna "Ver detalle". */
   rowHref?: (row: T) => string;
   actionLabel?: string;
+  /** false = solo "Ver detalle" navega, no toda la fila (tablas con selección). */
+  filaClickeable?: boolean;
 }
 
 function cellClass<T>(c: Column<T>): string {
@@ -50,7 +54,10 @@ export function Table<T>({
   emptyText = 'Todavía no hay nada para mostrar',
   rowHref,
   actionLabel = 'Ver detalle',
+  filaClickeable = true,
 }: Props<T>) {
+  const estirado = filaClickeable ? "after:absolute after:inset-0 after:content-[''] " : '';
+  const clickeable = rowHref && filaClickeable;
   if (rows.length === 0) return <EmptyState title={emptyText} />;
   return (
     <>
@@ -76,7 +83,7 @@ export function Table<T>({
               key={rowKey(row)}
               className={
                 'border-b border-slate-100 transition-colors duration-150 hover:bg-slate-50 motion-reduce:transition-none' +
-                (rowHref ? ' relative cursor-pointer' : '')
+                (clickeable ? ' relative cursor-pointer' : '')
               }
             >
               {columns.map((c) => (
@@ -88,7 +95,7 @@ export function Table<T>({
                 <td className="px-4 py-3 text-right whitespace-nowrap">
                   <Link
                     to={rowHref(row)}
-                    className="inline-flex items-center gap-1 rounded-md font-medium text-brand-700 after:absolute after:inset-0 after:content-[''] transition-colors duration-150 hover:text-brand-900 active:text-brand-900 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-brand-500"
+                    className={estirado + 'inline-flex items-center gap-1 rounded-md font-medium text-brand-700 transition-colors duration-150 hover:text-brand-900 active:text-brand-900 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-brand-500'}
                   >
                     {actionLabel}
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -108,7 +115,7 @@ export function Table<T>({
           return (
             <li
               key={rowKey(row)}
-              className={'relative rounded-lg border border-slate-200 bg-white p-3 ' + (rowHref ? 'cursor-pointer' : '')}
+              className={'relative rounded-lg border border-slate-200 bg-white p-3 ' + (clickeable ? 'cursor-pointer' : '')}
             >
               {titleCol && <div className="font-semibold text-slate-900">{titleCol.render(row)}</div>}
               {rest.length > 0 && (
@@ -133,7 +140,7 @@ export function Table<T>({
               {rowHref && (
                 <Link
                   to={rowHref(row)}
-                  className="mt-3 inline-flex items-center gap-1 rounded-md text-sm font-medium text-brand-700 after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-brand-500"
+                  className={estirado + 'mt-3 inline-flex items-center gap-1 rounded-md text-sm font-medium text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-500'}
                 >
                   {actionLabel}
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />

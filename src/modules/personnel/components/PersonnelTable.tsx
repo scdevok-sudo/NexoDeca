@@ -40,7 +40,7 @@ export function PersonnelTable({ rows, canEdit, onDeactivate, selected, onToggle
               p.activo ? (
                 <input
                   type="checkbox"
-                  className="relative z-10 h-5 w-5"
+                  className="h-5 w-5"
                   aria-label={`Elegir a ${p.apellido}, ${p.nombre}`}
                   checked={selected.has(p.id)}
                   onChange={() => onToggle(p)}
@@ -87,6 +87,8 @@ export function PersonnelTable({ rows, canEdit, onDeactivate, selected, onToggle
       rows={rows}
       rowKey={(p) => p.id}
       rowHref={(p) => `/personnel/${p.id}`}
+      // Con selección múltiple, un clic en la fila no puede navegar.
+      filaClickeable={!selected}
       emptyText="No hay personas con esos filtros"
     />
   );
