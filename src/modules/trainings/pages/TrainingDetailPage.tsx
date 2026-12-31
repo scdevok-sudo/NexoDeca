@@ -75,7 +75,7 @@ export function TrainingDetailPage() {
   const back = (
     <Link to="/trainings" className={buttonClass('secondary', 'self-start')}>
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-      Volver al listado
+      Volver a Formación dictada
     </Link>
   );
 

@@ -64,6 +64,18 @@ export function AccessPage() {
   );
 }
 
+/** Acceso de una sola persona, para el popup de la ficha. */
+export function PersonAccessPanel({ person }: { person: Person }) {
+  const accounts = useQuery({ queryKey: ['accounts'], queryFn: listAccounts });
+  if (accounts.isError) return <EmptyState tone="error" title="No se pudo cargar" description={errorMessage(accounts.error)} />;
+  if (!accounts.data) return <EmptyState tone="loading" title="Cargando…" />;
+  return (
+    <ul>
+      <PersonAccess person={person} accounts={accounts.data} />
+    </ul>
+  );
+}
+
 function PersonAccess({ person, accounts }: { person: Person; accounts: Account[] }) {
   const qc = useQueryClient();
   const account = accounts.find((a) => a.personnelId === person.id);

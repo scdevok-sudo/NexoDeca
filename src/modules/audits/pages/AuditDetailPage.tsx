@@ -55,7 +55,7 @@ export function AuditDetailPage({ formulario }: { formulario: Formulario }) {
       <div className="no-print flex flex-wrap gap-2">
         <Link to={f.ruta} className={buttonClass('secondary')}>
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Volver
+          {formulario === 'frente' ? 'Volver a Frentes' : 'Volver a Visitas'}
         </Link>
         <Button variant="secondary" onClick={() => window.print()}>
           <Printer className="h-4 w-4" aria-hidden="true" />

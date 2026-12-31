@@ -9,6 +9,8 @@
  * En tablas con selección (checkboxes) va `filaClickeable={false}`: se navega solo desde "Ver detalle", porque un clic
  * cerca del checkbox abría el detalle y se perdía la selección.
  *
+ * `onRowAction` es lo mismo pero sin navegar (abre un popup): "Ver detalle" es un botón.
+ *
  * TODO(SETUP): orden por columna (las tablas de M2 piden orden por apellido/nombre y fecha de ingreso).
  * Mobile (<768px): en vez de la tabla se muestra una lista de tarjetas, una por fila: la primera columna es el título,
  * las demás van como "etiqueta: valor" y las columnas con `actions: true` (botones: Desactivar, Descargar…) quedan al pie
@@ -38,6 +40,8 @@ interface Props<T> {
   emptyText?: string;
   /** Si se pasa, cada fila navega a esa ruta y suma la columna "Ver detalle". */
   rowHref?: (row: T) => string;
+  /** Alternativa a `rowHref`: "Ver detalle" llama a esto en vez de navegar. */
+  onRowAction?: (row: T) => void;
   actionLabel?: string;
   /** false = solo "Ver detalle" navega, no toda la fila (tablas con selección). */
   filaClickeable?: boolean;
@@ -53,11 +57,31 @@ export function Table<T>({
   rowKey,
   emptyText = 'Todavía no hay nada para mostrar',
   rowHref,
+  onRowAction,
   actionLabel = 'Ver detalle',
   filaClickeable = true,
 }: Props<T>) {
   const estirado = filaClickeable ? "after:absolute after:inset-0 after:content-[''] " : '';
-  const clickeable = rowHref && filaClickeable;
+  const conDetalle = Boolean(rowHref || onRowAction);
+  const clickeable = conDetalle && filaClickeable;
+  const detalle = (row: T, extra: string) => {
+    const className = estirado + extra + 'inline-flex items-center gap-1 rounded-md font-medium text-brand-700 transition-colors duration-150 hover:text-brand-900 active:text-brand-900 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-brand-500';
+    const contenido = (
+      <>
+        {actionLabel}
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+      </>
+    );
+    return rowHref ? (
+      <Link to={rowHref(row)} className={className}>
+        {contenido}
+      </Link>
+    ) : (
+      <button type="button" onClick={() => onRowAction?.(row)} className={className + ' cursor-pointer'}>
+        {contenido}
+      </button>
+    );
+  };
   if (rows.length === 0) return <EmptyState title={emptyText} />;
   return (
     <>
@@ -70,7 +94,7 @@ export function Table<T>({
                 {c.header}
               </th>
             ))}
-            {rowHref && (
+            {conDetalle && (
               <th className="px-4 py-3">
                 <span className="sr-only">Acciones</span>
               </th>
@@ -91,17 +115,7 @@ export function Table<T>({
                   {c.render(row)}
                 </td>
               ))}
-              {rowHref && (
-                <td className="px-4 py-3 text-right whitespace-nowrap">
-                  <Link
-                    to={rowHref(row)}
-                    className={estirado + 'inline-flex items-center gap-1 rounded-md font-medium text-brand-700 transition-colors duration-150 hover:text-brand-900 active:text-brand-900 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-brand-500'}
-                  >
-                    {actionLabel}
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </td>
-              )}
+              {conDetalle && <td className="px-4 py-3 text-right whitespace-nowrap">{detalle(row, '')}</td>}
             </tr>
           ))}
         </tbody>
@@ -137,15 +151,7 @@ export function Table<T>({
                   ))}
                 </div>
               )}
-              {rowHref && (
-                <Link
-                  to={rowHref(row)}
-                  className={estirado + 'mt-3 inline-flex items-center gap-1 rounded-md text-sm font-medium text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-500'}
-                >
-                  {actionLabel}
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              )}
+              {conDetalle && detalle(row, 'mt-3 text-sm ')}
             </li>
           );
         })}

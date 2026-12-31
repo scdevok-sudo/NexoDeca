@@ -1,12 +1,13 @@
 /**
  * pages/ForgotPasswordPage.tsx — Recuperación por DNI. Ruta: /olvide-contrasena · público.
  */
+import { ArrowLeft } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Aviso } from '../../../components/ui/Aviso';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
-import { LINK_CLASS } from '../../../components/ui/styles';
+import { buttonClass } from '../../../components/ui/styles';
 import { errorMessage } from '../../../lib/apiError';
 import { requestPasswordRecovery } from '../api';
 import { AuthCard } from '../components/AuthCard';
@@ -43,7 +44,8 @@ export function ForgotPasswordPage() {
         </Button>
       </form>
       <p className="mt-4 text-center text-sm">
-        <Link to="/login" className={LINK_CLASS}>
+        <Link to="/login" className={buttonClass('secondary')}>
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Volver al ingreso
         </Link>
       </p>

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Aviso } from '../../../components/ui/Aviso';
+import { CHECKBOX_CLASS } from '../../../components/ui/styles';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Input } from '../../../components/ui/Input';
@@ -46,7 +47,7 @@ export function AssignList({ courseId, onDone }: { courseId: string; onDone: () 
             <label className="flex min-h-11 items-center gap-2 px-3 py-1.5 text-sm">
               <input
                 type="checkbox"
-                className="h-4 w-4 shrink-0"
+                className={CHECKBOX_CLASS + ' disabled:cursor-not-allowed'}
                 disabled={p.estado === 'aprobado'}
                 checked={elegidas.includes(p.person_id)}
                 onChange={(e) =>

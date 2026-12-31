@@ -80,7 +80,7 @@ export function ProceduresPage() {
         )}
       </div>
 
-      <Modal open={Boolean(form)} title="Publicar procedimiento" onClose={() => setForm(null)}>
+      <Modal open={Boolean(form)} title={form?.codigo ? 'Nueva versión' : 'Nuevo procedimiento'} onClose={() => setForm(null)}>
         {form && <PublishForm initial={form} onDone={() => setForm(null)} />}
       </Modal>
     </section>

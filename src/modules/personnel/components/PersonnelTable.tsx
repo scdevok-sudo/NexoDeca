@@ -8,6 +8,7 @@
  */
 
 import { Badge } from '../../../components/ui/Badge';
+import { CHECKBOX_CLASS } from '../../../components/ui/styles';
 import { Button } from '../../../components/ui/Button';
 import { Table, type Column } from '../../../components/ui/Table';
 import { FECHA_SIN_DATO } from '../../../lib/dates';
@@ -40,7 +41,7 @@ export function PersonnelTable({ rows, canEdit, onDeactivate, selected, onToggle
               p.activo ? (
                 <input
                   type="checkbox"
-                  className="h-5 w-5"
+                  className={CHECKBOX_CLASS}
                   aria-label={`Elegir a ${p.apellido}, ${p.nombre}`}
                   checked={selected.has(p.id)}
                   onChange={() => onToggle(p)}

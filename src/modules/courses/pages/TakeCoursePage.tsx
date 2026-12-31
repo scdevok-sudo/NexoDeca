@@ -9,7 +9,7 @@ import { ArrowLeft, Download, ExternalLink, Lock } from 'lucide-react';
 import { Aviso } from '../../../components/ui/Aviso';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { LINK_CLASS, buttonClass } from '../../../components/ui/styles';
+import { CHECKBOX_CLASS, buttonClass } from '../../../components/ui/styles';
 import { errorMessage } from '../../../lib/apiError';
 import { certificateUrl, confirmReading, examQuestions, materialInlineUrl, materialUrl, myCourses, openCourse, submitExam } from '../api';
 import { EstadoBadge, fecha } from '../components/EstadoBadge';
@@ -30,9 +30,9 @@ export function TakeCoursePage() {
 
   return (
     <section className="mx-auto max-w-2xl space-y-4">
-      <Link to="/mis-cursos" className={LINK_CLASS + ' inline-flex items-center gap-1 text-sm'}>
+      <Link to="/mis-cursos" className={buttonClass('secondary')}>
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Mis cursos
+        Volver a Mis cursos
       </Link>
       {curso.isLoading ? (
         <EmptyState tone="loading" title="Cargando…" />
@@ -160,7 +160,7 @@ function Curso({ c }: { c: MyCourse }) {
             puedeRendir && (
               <>
                 <label className="flex min-h-11 items-center gap-2 text-sm text-slate-700">
-                  <input type="checkbox" className="h-4 w-4" checked={leido} onChange={(e) => setLeido(e.target.checked)} />
+                  <input type="checkbox" className={CHECKBOX_CLASS} checked={leido} onChange={(e) => setLeido(e.target.checked)} />
                   {verbo}
                 </label>
                 <Button disabled={!leido} loading={confirmar.isPending} onClick={() => confirmar.mutate()}>

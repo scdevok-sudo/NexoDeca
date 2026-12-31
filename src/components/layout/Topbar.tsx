@@ -6,7 +6,7 @@
  */
 
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { ROLE_LABELS } from '../../lib/constants';
 import { useAuth } from '../../auth/useAuth';
 import { BookOpen, ClipboardCheck, Settings, Truck, Users } from 'lucide-react';
@@ -19,6 +19,7 @@ import logoBlanco from '../../assets/logo-deca-blanco.png';
 
 export function Topbar() {
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const items = useNavItems();
   const mainItems = items.filter((i) => !i.grupo);
@@ -27,7 +28,12 @@ export function Topbar() {
     setBusy(true);
     void signOut()
       .catch(() => undefined)
-      .finally(() => setBusy(false));
+      .finally(() => {
+        setBusy(false);
+        // Salir a propósito no recuerda la pantalla: el próximo ingreso va al inicio de su rol.
+        // (Un link directo sin sesión, como el QR de un curso, sí se respeta: lo maneja RequireRole.)
+        navigate('/login', { replace: true });
+      });
   };
   return (
     <header className="no-print sticky top-0 z-30 bg-brand-900 text-sm text-white">

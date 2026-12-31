@@ -17,11 +17,13 @@ interface Props {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Para contenido con tablas (ficha de persona). */
+  ancho?: boolean;
 }
 
 const TRANSITION = { duration: 0.12, ease: 'easeOut' } as const;
 
-export function Modal({ open, title, onClose, children }: Props) {
+export function Modal({ open, title, onClose, children, ancho = false }: Props) {
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <MotionConfig reducedMotion="user">
@@ -40,7 +42,10 @@ export function Modal({ open, title, onClose, children }: Props) {
               <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
                 <Dialog.Content asChild forceMount aria-describedby={undefined}>
                   <motion.div
-                    className="pointer-events-auto max-h-full w-full max-w-lg overflow-y-auto rounded-lg border border-slate-200 bg-white p-6 shadow-lg focus:outline-none"
+                    className={
+                      'pointer-events-auto max-h-full w-full overflow-y-auto rounded-lg border border-slate-200 bg-white p-6 shadow-lg focus:outline-none ' +
+                      (ancho ? 'max-w-3xl' : 'max-w-lg')
+                    }
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 6 }}

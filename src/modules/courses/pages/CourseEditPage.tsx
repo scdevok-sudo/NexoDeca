@@ -14,7 +14,7 @@ import { FileInput } from '../../../components/ui/FileInput';
 import { Input } from '../../../components/ui/Input';
 import { Modal } from '../../../components/ui/Modal';
 import { Select } from '../../../components/ui/Select';
-import { LINK_CLASS, buttonClass } from '../../../components/ui/styles';
+import { CHECKBOX_CLASS, buttonClass } from '../../../components/ui/styles';
 import { errorMessage } from '../../../lib/apiError';
 import { getCourse, listTrainingTypes, newCourseVersion, saveCourse, setCourseStatus } from '../api';
 import { AssignList } from '../components/AssignList';
@@ -33,9 +33,9 @@ export function CourseEditPage() {
 
   return (
     <section className="mx-auto max-w-3xl space-y-4">
-      <Link to="/cursos" className={LINK_CLASS + ' inline-flex items-center gap-1 text-sm'}>
+      <Link to="/cursos" className={buttonClass('secondary')}>
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Cursos online
+        Volver a Cursos online
       </Link>
       {nuevo ? (
         <Formulario key="nuevo" course={null} initial={CURSO_VACIO} />
@@ -211,7 +211,7 @@ function Formulario({ course, initial }: { course: Course | null; initial: Cours
           <label className="flex min-h-11 items-center gap-2 text-sm text-slate-700">
             <input
               type="checkbox"
-              className="h-4 w-4 shrink-0"
+              className={CHECKBOX_CLASS}
               checked={v.autoasignable}
               onChange={(e) => change({ autoasignable: e.target.checked })}
             />
@@ -254,7 +254,7 @@ function Formulario({ course, initial }: { course: Course | null; initial: Cours
         <div className={CARD}>
           <h2 className="font-semibold text-slate-900">Publicar</h2>
           <label className="flex min-h-11 items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" className="h-4 w-4 shrink-0" checked={revisadas} onChange={(e) => setRevisadas(e.target.checked)} />
+            <input type="checkbox" className={CHECKBOX_CLASS} checked={revisadas} onChange={(e) => setRevisadas(e.target.checked)} />
             Revisé que la respuesta marcada como correcta en cada pregunta es la correcta
           </label>
           <Button disabled={!revisadas || dirty} loading={status.isPending} onClick={() => status.mutate('publicado')}>

@@ -67,7 +67,7 @@ export function ConsultasPage() {
               </Button>
             </>
           )}
-          <Button variant={gestiona ? 'secondary' : 'primary'} onClick={() => setNueva(true)}>
+          <Button onClick={() => setNueva(true)}>
             Nueva consulta
           </Button>
         </div>

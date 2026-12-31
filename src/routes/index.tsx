@@ -54,7 +54,7 @@ const HistorialPage = lazy(() => import('../modules/fase2/Fase2Pages').then((m) 
 function Home() {
   const { user } = useAuth();
   const INICIO: Record<string, string> = {
-    gerente: '/trainings',
+    gerente: '/dashboard',
     capacitador: '/trainings',
     responsable_sht: '/dashboard',
     supervisor: '/ops',

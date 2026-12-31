@@ -10,6 +10,7 @@ export * from './hooks';
 export { PersonnelTable } from './components/PersonnelTable';
 export { PersonnelFilters } from './components/PersonnelFilters';
 export { PersonForm } from './components/PersonForm';
+export { PersonDetail } from './components/PersonDetail';
 export { PersonnelImportModal } from './components/PersonnelImportModal';
 export { PersonnelListPage } from './pages/PersonnelListPage';
 export { PersonnelDetailPage } from './pages/PersonnelDetailPage';

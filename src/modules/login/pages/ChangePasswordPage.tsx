@@ -3,6 +3,7 @@
  * contraseña provisoria.
  * - Rutas: /cambiar-password (sesión) y /restablecer (enlace de recuperación por email).
  */
+import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../auth/useAuth';
@@ -61,8 +62,9 @@ export function ChangePasswordPage({ recovery = false }: { recovery?: boolean })
             Salir
           </button>
         ) : (
-          <Link to="/" className={LINK_CLASS}>
-            Volver
+          <Link to="/" className={buttonClass('secondary')}>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Volver al inicio
           </Link>
         )}
       </p>

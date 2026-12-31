@@ -29,7 +29,7 @@ export function TrainingFormPage() {
     <div className="flex flex-col gap-1">
       <Link to={backTo} className={buttonClass('secondary', 'self-start')}>
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Volver
+        {id ? 'Volver a la capacitación' : 'Volver a Formación dictada'}
       </Link>
       <h1 className="text-xl font-semibold text-slate-900">{title}</h1>
     </div>

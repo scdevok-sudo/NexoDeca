@@ -27,7 +27,7 @@ export function buttonClass(variant: ButtonVariant = 'primary', extra = ''): str
   return BUTTON_BASE + ' ' + BUTTON_VARIANTS[variant] + (extra ? ' ' + extra : '');
 }
 
-/** Link de texto (volver, consultá por DNI, etc.). */
+/** Link de texto (consultá por DNI, etc.). Los "volver" no: van con buttonClass('secondary') y ArrowLeft. */
 export const LINK_CLASS =
   'rounded-sm text-brand-700 underline underline-offset-2 transition-colors duration-150 ' +
   'hover:text-brand-900 active:text-brand-900 motion-reduce:transition-none ' +

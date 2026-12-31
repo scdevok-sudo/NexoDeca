@@ -56,7 +56,7 @@ export function PersonnelFilters({ value, onChange }: Props) {
   };
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-3 md:grid-cols-3 lg:grid-cols-4" role="search">
+    <form onSubmit={onSubmit} className="grid gap-3 md:grid-cols-3 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]" role="search">
       <Input label="DNI" inputMode="numeric" maxLength={10} {...register('dni')} />
       <Input label="Nombre o apellido" maxLength={100} {...register('q')} />
       <Select
@@ -73,15 +73,15 @@ export function PersonnelFilters({ value, onChange }: Props) {
         options={[{ value: '', label: 'Todos' }].concat(TIPOS_CONTRATO.map((t) => ({ value: t, label: t })))}
         {...register('tipoContrato')}
       />
-      <div className="flex items-end gap-2 md:col-span-3 lg:col-span-2">
-        <Button type="submit" className="flex-1">
+      <div className="flex items-end gap-2 md:col-span-2 lg:col-span-1">
+        <Button type="submit" className="flex-1 md:flex-none">
           Buscar
         </Button>
         <Button type="button" variant="secondary" onClick={clear}>
           Limpiar
         </Button>
       </div>
-      <div className="flex flex-col gap-2 md:col-span-3 lg:col-span-4 sm:flex-row sm:flex-wrap sm:gap-x-6">
+      <div className="flex flex-col gap-2 md:col-span-3 lg:col-span-5 sm:flex-row sm:flex-wrap sm:gap-x-6">
         <FilterChipGroup label="Estado">
           {([['activos', 'Activos'], ['inactivos', 'Inactivos'], ['todos', 'Todos']] as const).map(([v, l]) => (
             <FilterChip key={v} active={estado === v} onClick={() => applyChip({ estado: v })}>

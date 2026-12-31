@@ -42,7 +42,12 @@ const columns: Column<ComplianceItem>[] = [
   { header: 'Estado', render: (i) => <Badge tone={ESTADOS[i.estado].tone}>{ESTADOS[i.estado].label}</Badge> },
 ];
 
-export function ComplianceTable({ items }: { items: ComplianceItem[] }) {
+interface Props {
+  items: ComplianceItem[];
+  onVerPersona: (personId: string) => void;
+}
+
+export function ComplianceTable({ items, onVerPersona }: Props) {
   // Agrupado por tema, en el orden en que vienen (la RPC ordena por tema y por urgencia).
   const grupos = new Map<string, { nombre: string; items: ComplianceItem[] }>();
   for (const i of items) {
@@ -66,7 +71,7 @@ export function ComplianceTable({ items }: { items: ComplianceItem[] }) {
             columns={columns}
             rows={g.items}
             rowKey={(i) => `${i.personId}-${i.topicId}`}
-            rowHref={(i) => `/personnel/${i.personId}`}
+            onRowAction={(i) => onVerPersona(i.personId)}
           />
         </section>
       ))}

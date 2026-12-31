@@ -7,10 +7,12 @@
  *  - Ruta: /compliance · roles: gerente, capacitador
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { errorMessage } from '../../../lib/apiError';
 import { EmptyState } from '../../../components/ui/EmptyState';
+import { Modal } from '../../../components/ui/Modal';
+import { PersonDetail } from '../../personnel';
 import { ComplianceFilters } from '../components/ComplianceFilters';
 import { ComplianceTable } from '../components/ComplianceTable';
 import { useUpcomingCompliance } from '../hooks';
@@ -43,6 +45,8 @@ export function CompliancePage() {
   const filters = useMemo(() => readFilters(new URLSearchParams(paramsKey)), [paramsKey]);
   const list = useUpcomingCompliance(filters);
   const items = list.data ?? [];
+  // La ficha se abre en un popup para no perder filtros ni posición en la lista.
+  const [personaId, setPersonaId] = useState<string | null>(null);
   const dias = filters.dias ?? DEFAULT_DIAS;
 
   const cuenta = (estado: string) => items.filter((i) => i.estado === estado).length;
@@ -76,9 +80,14 @@ export function CompliancePage() {
             <Resumen label="Vencidas" valor={cuenta('vencida')} />
             <Resumen label={`Vencen en ${dias} ${dias === 1 ? 'día' : 'días'}`} valor={cuenta('por_vencer')} />
           </div>
-          <ComplianceTable items={items} />
+          <ComplianceTable items={items} onVerPersona={setPersonaId} />
         </>
       )}
+
+      {/* Fuera del listado: si al refrescar cambian los resultados, el popup no se cierra solo. */}
+      <Modal ancho open={personaId !== null} title="Ficha de la persona" onClose={() => setPersonaId(null)}>
+        {personaId && <PersonDetail id={personaId} enPopup />}
+      </Modal>
     </section>
   );
 }

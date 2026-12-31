@@ -88,7 +88,7 @@ export function AuditNewPage({ formulario }: { formulario: Formulario }) {
     <section className="space-y-6">
       <Link to={f.ruta} className={buttonClass('secondary')}>
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Volver
+        {formulario === 'frente' ? 'Volver a Frentes' : 'Volver a Visitas'}
       </Link>
       <div className="space-y-1">
         <h1 className="text-xl font-semibold text-slate-900">Nueva · {f.titulo}</h1>

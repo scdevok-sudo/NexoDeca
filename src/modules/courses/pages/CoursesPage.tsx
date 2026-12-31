@@ -43,7 +43,7 @@ export function CoursesPage() {
             <Button variant={vista === 'historial' ? 'primary' : 'secondary'} onClick={() => setVista('historial')}>
               Historial de cursos
             </Button>
-            <Link to="/cursos/nuevo" className={buttonClass('secondary')}>
+            <Link to="/cursos/nuevo" className={buttonClass('primary')}>
               Nuevo curso
             </Link>
           </div>
